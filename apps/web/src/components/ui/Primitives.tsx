@@ -92,15 +92,15 @@ export function Panel({
   return (
     <section className={`bg-white border border-[#DDD9CE] rounded-[8px] overflow-hidden ${className}`}>
       {(title || action) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#EDEAE0] bg-[#FAF9F5]">
+        <header className="flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 border-b border-[#EDEAE0] bg-[#FAF9F5]">
           <div className="min-w-0">
-            {title && <h2 className="text-[15px] font-bold text-[#0B1F3A] text-balance">{title}</h2>}
-            {subtitle && <p className="text-[12px] text-[#4B5563]">{subtitle}</p>}
+            {title && <h2 className="text-[14px] sm:text-[15px] font-bold text-[#0B1F3A] text-balance">{title}</h2>}
+            {subtitle && <p className="text-[12px] text-[#4B5563] break-words">{subtitle}</p>}
           </div>
-          {action && <div className="shrink-0 flex items-center gap-2">{action}</div>}
+          {action && <div className="shrink-0 flex flex-wrap items-center gap-1.5">{action}</div>}
         </header>
       )}
-      <div className="p-4">{children}</div>
+      <div className="p-3 sm:p-4">{children}</div>
     </section>
   );
 }

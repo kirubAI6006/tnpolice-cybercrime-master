@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { CheckCheck, MessageSquare, Send } from "lucide-react";
-import { apiFetch } from "../lib/api";
+import { apiFetch, IS_STATIC_DEMO } from "../lib/api";
 import { useAuth } from "./AuthContext";
 import { Button, Panel, StatusBadge } from "../components/ui/Primitives";
 
@@ -39,6 +39,10 @@ export function MessagesPage() {
   }, [channel]);
 
   useEffect(() => {
+    if (IS_STATIC_DEMO) {
+      setWsLive(false);
+      return;
+    }
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
     let ws: WebSocket | null = null;
     try {

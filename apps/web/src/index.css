@@ -2,7 +2,6 @@
 
 /* Tamil Nadu Police Official Operations Palette — Three-Layer Tokens (WCAG AA/AAA) */
 :root {
-  /* Primitive */
   --tnp-navy-950: #071528;
   --tnp-navy-900: #0B1F3A;
   --tnp-navy-800: #132F56;
@@ -27,7 +26,6 @@
   --tnp-blue-800: #1E40AF;
   --tnp-blue-50: #EFF6FF;
 
-  /* Semantic */
   --bg-canvas: var(--tnp-khaki-50);
   --bg-surface: var(--tnp-white);
   --bg-subtle: var(--tnp-khaki-100);
@@ -58,6 +56,15 @@ body {
   -webkit-tap-highlight-color: rgba(11, 31, 58, 0.12);
 }
 
+/* Prevent iOS Safari auto-zoom on form field focus */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 .mono {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -79,17 +86,42 @@ body {
   background: var(--accent-strip);
 }
 
+/* Single-row swipeable tab strip on mobile (keeps content above the fold) */
+.tab-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.375rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.tab-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.tab-strip > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 button,
 a,
 input,
 select,
 textarea {
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease, transform 120ms ease;
 }
 
 button:not(:disabled),
 select:not(:disabled) {
   cursor: pointer;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.99);
 }
 
 :focus-visible {
@@ -117,7 +149,9 @@ select:not(:disabled) {
 dialog.tnp-dialog {
   margin: auto;
   max-width: 480px;
-  width: calc(100% - 2rem);
+  width: calc(100% - 1.5rem);
+  max-height: 90dvh;
+  overflow-y: auto;
   border-radius: 8px;
   border: 1px solid var(--border-default);
   background: var(--bg-surface);

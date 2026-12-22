@@ -53,7 +53,7 @@ export function AdminAuditPage() {
         )}
       </div>
 
-      <div className="flex flex-wrap gap-1 border-b border-[#DDD9CE] pb-2" role="tablist">
+      <div className="tab-strip" role="tablist">
         {(
           [
             ["audit", "Audit & Models"],
@@ -111,7 +111,22 @@ export function AdminAuditPage() {
           </div>
 
           <Panel title="Immutable Audit Events (Latest 80)">
-            <div className="overflow-x-auto">
+            {/* Mobile ledger cards */}
+            <div className="space-y-2 md:hidden">
+              {(audit?.events || []).map((ev: any) => (
+                <div key={ev.log_id} className="border border-[#DDD9CE] rounded-[6px] p-3 bg-[#FAF9F5] space-y-1 text-[12px]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#0B1F3A]">#{ev.log_id} · {ev.module_name}</span>
+                    <span className="text-[#4B5563]">{ev.client_surface}</span>
+                  </div>
+                  <div className="font-semibold text-[#111827]">{ev.action_type}</div>
+                  <div className="text-[#4B5563]">{ev.actor_role || "SYSTEM"}{ev.case_ref ? ` · ${ev.case_ref}` : ""}</div>
+                  <HashBadge value={ev.entry_hash} />
+                </div>
+              ))}
+            </div>
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-[12px] border-collapse">
                 <thead>
                   <tr className="border-b border-[#DDD9CE] text-[#4B5563]">

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Check, Download, Globe, Pause, Play, Plus, Send, ShieldAlert, ShieldCheck, Square, UserCheck, X } from "lucide-react";
-import { apiDownload, apiFetch } from "../../lib/api";
+import { apiDownload, apiFetch, IS_STATIC_DEMO } from "../../lib/api";
 import { useAuth } from "../../core/AuthContext";
 import { Button, ConfirmDialog, Panel, StatusBadge } from "../../components/ui/Primitives";
 
@@ -69,8 +69,12 @@ export function HoneypotPage() {
     if (activeId) loadDetail(activeId);
   }, [activeId]);
 
-  // Live WebSocket auto-refresh hook
+  // Live WebSocket auto-refresh hook (skipped in static GitHub Pages preview)
   useEffect(() => {
+    if (IS_STATIC_DEMO) {
+      setWsLive(false);
+      return;
+    }
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
     let ws: WebSocket | null = null;
     try {
@@ -225,7 +229,7 @@ export function HoneypotPage() {
         </Panel>
       )}
 
-      <div className="flex flex-wrap gap-1 border-b border-[#DDD9CE] pb-2" role="tablist">
+      <div className="tab-strip" role="tablist">
         {(
           [
             ["inbox", `Inbox (${convs.length})`],

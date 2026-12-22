@@ -234,7 +234,7 @@ export function InvestigatePage() {
         </Panel>
       )}
 
-      <div className="flex flex-wrap gap-1 border-b border-[#DDD9CE] pb-2" role="tablist">
+      <div className="tab-strip" role="tablist">
         {(
           [
             ["chat", "Chat & Intake"],

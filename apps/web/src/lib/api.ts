@@ -31,7 +31,9 @@ export class ApiError extends Error {
   }
 }
 
-export const IS_STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === "true";
+export const IS_STATIC_DEMO =
+  import.meta.env.VITE_STATIC_DEMO === "true" ||
+  (typeof window !== "undefined" && window.location.hostname.endsWith("github.io"));
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (IS_STATIC_DEMO) {
@@ -60,6 +62,23 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 }
 
 export async function apiDownload(path: string, filename: string): Promise<void> {
+  if (IS_STATIC_DEMO) {
+    const blob = new Blob(
+      [
+        `TN-CIIP Static Preview Export (${filename})\n` +
+          `Generated from synthetic client-side demo data only.\n` +
+          `For real SHA-256 hashed PDF/DOCX/XLSX evidence exports, run the on-premise FastAPI backend (127.0.0.1:8080).\n`,
+      ],
+      { type: "text/plain;charset=utf-8" }
+    );
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename.endsWith(".csv") ? filename : `${filename}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    return;
+  }
   const token = getToken();
   const headers = new Headers();
   if (token) headers.set("Authorization", `Bearer ${token}`);

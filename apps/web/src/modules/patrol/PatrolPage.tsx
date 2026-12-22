@@ -183,7 +183,7 @@ export function PatrolPage() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1 border-b border-[#DDD9CE] pb-2" role="tablist">
+      <div className="tab-strip" role="tablist">
         {(
           [
             ["queue", `Domains (${domains.length})`],
@@ -397,7 +397,24 @@ export function PatrolPage() {
               placeholder="Filter by type, value, or NCRP ref…"
               className="w-full sm:w-80 min-h-[40px] rounded-[6px] border border-[#DDD9CE] px-3 text-[13px]"
             />
-            <div className="overflow-x-auto">
+            {/* Mobile ledger cards */}
+            <div className="space-y-2 md:hidden">
+              {filteredIndicators.map((i) => (
+                <div key={i.id} className="border border-[#DDD9CE] rounded-[6px] p-3 bg-[#FAF9F5] space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-[12px] font-bold text-[#0B1F3A]">{i.indicator_type}</span>
+                    <StatusBadge label={i.correlation_status} />
+                  </div>
+                  <div className="mono text-[13px] text-[#111827] break-all" translate="no">{i.normalized_value}</div>
+                  <div className="flex items-center justify-between text-[11px] text-[#4B5563]">
+                    <span className="mono">{i.ncrp_ref}</span>
+                    <span className="tabular-nums">span {i.span_start}–{i.span_end}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-[12px] border-collapse">
                 <thead>
                   <tr className="border-b border-[#DDD9CE] text-[#4B5563]">

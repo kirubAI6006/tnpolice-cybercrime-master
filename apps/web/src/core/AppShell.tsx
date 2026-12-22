@@ -17,7 +17,7 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import { apiFetch } from "../lib/api";
+import { apiFetch, IS_STATIC_DEMO } from "../lib/api";
 import { useAuth } from "./AuthContext";
 import { Button, TnpShieldMark } from "../components/ui/Primitives";
 
@@ -118,7 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F5F0]">
+    <div className="min-h-[100dvh] flex flex-col bg-[#F6F5F0]">
       <a href="#main-content" className="skip-link">
         {t("skipToMain")}
       </a>
@@ -126,9 +126,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Global Top Authority Strip */}
       <div className="authority-strip shrink-0" />
 
-      {/* Demo Banner */}
+      {/* Demo / Static Preview Banner */}
       <div className="bg-[#FDF8EC] border-b border-[#E7D3A3] px-3 py-1 text-center text-[11px] font-semibold text-[#854D0E] tracking-wide">
-        {t("demoBanner")}
+        {IS_STATIC_DEMO
+          ? "STATIC PREVIEW (GitHub Pages) · Client synthetic demo only — live API/DB stays on-premise (NC-3)"
+          : t("demoBanner")}
       </div>
 
       {!online && (
@@ -202,13 +204,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Main Column */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Top Bar */}
-          <header className="sticky top-0 z-30 bg-[#0B1F3A] text-white border-b border-[#1A355C] px-3 lg:px-6 py-2.5 flex items-center justify-between gap-2 safe-top">
-            <div className="flex items-center gap-2.5 min-w-0">
+          <header className="sticky top-0 z-30 bg-[#0B1F3A] text-white border-b border-[#1A355C] px-3 sm:px-5 lg:px-6 py-2.5 flex items-center justify-between gap-2 safe-top">
+            <div className="flex items-center gap-2 min-w-0">
               <TnpShieldMark className="w-8 h-8 shrink-0 lg:hidden" />
               <div className="min-w-0">
-                <div className="text-[14px] lg:text-[15px] font-bold leading-tight truncate">{t("subtitle")}</div>
+                <div className="text-[14px] lg:text-[15px] font-bold leading-tight truncate sm:hidden">{t("brand")} · TN Police</div>
+                <div className="hidden sm:block text-[14px] lg:text-[15px] font-bold leading-tight truncate">{t("subtitle")}</div>
                 <div className="text-[11px] text-[#D4A23C] font-medium truncate">
-                  {user?.role.replace(/_/g, " ")} · Zones A/C Online · Zone B Loopback Only
+                  {user?.role.replace(/_/g, " ")}<span className="hidden sm:inline"> · Zones A/C Online · Zone B Loopback Only</span>
                 </div>
               </div>
             </div>
@@ -291,9 +294,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile More Drawer */}
       {moreOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-[#0B1F3A]/60 flex items-end" onClick={() => setMoreOpen(false)}>
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-[#0B1F3A]/60 flex items-end"
+          onClick={() => setMoreOpen(false)}
+          onKeyDown={(e) => e.key === "Escape" && setMoreOpen(false)}
+        >
           <div
-            className="w-full bg-white rounded-t-[12px] border-t-4 border-[#D4A23C] p-4 space-y-3 safe-bottom"
+            className="w-full max-h-[85dvh] overflow-y-auto overscroll-contain bg-white rounded-t-[12px] border-t-4 border-[#D4A23C] p-4 space-y-3 safe-bottom"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

@@ -34,14 +34,14 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F5F0] flex flex-col">
+    <div className="min-h-[100dvh] bg-[#F6F5F0] flex flex-col">
       <div className="authority-strip" />
-      <header className="bg-[#0B1F3A] text-white px-4 lg:px-8 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <TnpShieldMark className="w-9 h-9" />
-          <div>
-            <div className="text-[15px] font-bold">Tamil Nadu Police · Cyber Crime Wing</div>
-            <div className="text-[11px] text-[#D4A23C]">TN-CIIP Unified Command & Investigation Platform</div>
+      <header className="bg-[#0B1F3A] text-white px-3 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-2 safe-top">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <TnpShieldMark className="w-9 h-9 shrink-0" />
+          <div className="min-w-0">
+            <div className="text-[14px] sm:text-[15px] font-bold truncate">Tamil Nadu Police · Cyber Crime Wing</div>
+            <div className="text-[11px] text-[#D4A23C] truncate">TN-CIIP Unified Platform</div>
           </div>
         </div>
         <button

@@ -101,7 +101,7 @@ export function DirectoryPage() {
         Seeded entries use synthetic <span className="mono">.example</span> placeholders. Replace with official TN Police Cyber Crime Wing nodal sheet prior to operational use.
       </div>
 
-      <div className="flex flex-wrap gap-1 border-b border-[#DDD9CE] pb-2" role="tablist">
+      <div className="tab-strip" role="tablist">
         <button role="tab" aria-selected={tab === "nodal"} type="button" onClick={() => setTab("nodal")} className={`min-h-[40px] lg:min-h-[34px] px-3.5 rounded-[6px] text-[13px] font-semibold ${tab === "nodal" ? "bg-[#0B1F3A] text-white" : "bg-white border border-[#DDD9CE] text-[#0B1F3A]"}`}>
           Nodal & Intermediary Desks ({contacts.length})
         </button>
