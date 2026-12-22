@@ -1,0 +1,56 @@
+name: TN-CIIP CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests:
+    name: Backend pytest & NC-1 guardrails
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: NC-1 check (zero external cloud LLM SDK imports)
+        run: |
+          ! grep -rnE "^\s*(import|from)\s+(openai|anthropic|google\.generativeai|cohere)\b" app/
+      - name: Run pytest suite (RBAC, triggers, 25 Policy Guard rules, P1/P2/P3)
+        run: python -m pytest -v
+
+  frontend-build:
+    name: Frontend typecheck & Vite build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+      - name: Upload built dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tnciip-web-dist
+          path: apps/web/dist
+          retention-days: 14
