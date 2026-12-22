@@ -1,0 +1,37 @@
+# Environment & Secrets (NEVER commit real values)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Node / Frontend
+node_modules/
+apps/web/dist/
+apps/web/.vite/
+*.tsbuildinfo
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime Databases & Generated Evidence / Outputs
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/output/*
+data/exports/*
+data/captures/*
+data/evidence_readonly/*
+!data/**/.gitkeep
+
+# Graphify ephemeral caches (keep graph.json)
+graphify-out/cache/
+graphify-out/.graphify_*
+
+# OS
+.DS_Store

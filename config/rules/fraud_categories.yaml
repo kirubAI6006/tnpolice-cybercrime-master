@@ -1,0 +1,65 @@
+version: "1.0.0"
+categories:
+  - code: PHISHING
+    label_en: "Phishing / Fake Login"
+    label_ta: "ஃபிஷிங் / போலி உள்நுழைவு"
+  - code: FAKE_BANK
+    label_en: "Fake Bank / KYC Impersonation"
+    label_ta: "போலி வங்கி / KYC ஆள்மாறாட்டம்"
+  - code: FAKE_GOVT
+    label_en: "Government / Police Impersonation"
+    label_ta: "அரசு / காவல்துறை ஆள்மாறாட்டம்"
+  - code: INVESTMENT_SCAM
+    label_en: "Investment / Trading Scam"
+    label_ta: "முதலீடு / வர்த்தக மோசடி"
+  - code: CRYPTO_SCAM
+    label_en: "Cryptocurrency / VDA Fraud"
+    label_ta: "கிரிப்டோ / VDA மோசடி"
+  - code: JOB_SCAM
+    label_en: "Fake Job / Recruitment Scam"
+    label_ta: "போலி வேலைவாய்ப்பு மோசடி"
+  - code: TASK_SCAM
+    label_en: "Task / Rating / Part-Time Scam"
+    label_ta: "பணி / மதிப்பீட்டு மோசடி"
+  - code: ECOMMERCE_FRAUD
+    label_en: "Fraudulent E-Commerce / Storefront"
+    label_ta: "போலி இணைய வணிகத் தளம்"
+  - code: LOAN_FRAUD
+    label_en: "Instant Loan / Fee Fraud"
+    label_ta: "உடனடி கடன் / கட்டண மோசடி"
+  - code: CUSTOMER_CARE
+    label_en: "Customer Care Impersonation"
+    label_ta: "வாடிக்கையாளர் சேவை ஆள்மாறாட்டம்"
+  - code: COURIER_CUSTOMS
+    label_en: "Courier / Customs / Digital Arrest"
+    label_ta: "கூரியர் / சுங்கம் / டிஜிட்டல் கைது மோசடி"
+  - code: LOTTERY_PRIZE
+    label_en: "Lottery / Prize / Gift Scam"
+    label_ta: "லாட்டரி / பரிசு மோசடி"
+  - code: ROMANCE_EXTORTION
+    label_en: "Romance / Sextortion"
+    label_ta: "காதல் / மிரட்டல் மோசடி"
+  - code: TECH_SUPPORT
+    label_en: "Remote Access / Tech Support Scam"
+    label_ta: "தொலைநிலை தொழில்நுட்ப ஆதரவு மோசடி"
+  - code: RENTAL_CLASSIFIED
+    label_en: "Rental / Classifieds Advance Fraud"
+    label_ta: "வாடகை / விளம்பர முன்பண மோசடி"
+  - code: MATRIMONIAL_FRAUD
+    label_en: "Matrimonial Fraud"
+    label_ta: "திருமண மோசடி"
+  - code: CHARITY_DONATION
+    label_en: "Fake Charity / Donation Appeal"
+    label_ta: "போலி நன்கொடை மோசடி"
+  - code: TICKET_TRAVEL
+    label_en: "Fake Ticket / Travel Booking"
+    label_ta: "போலி பயணச்சீட்டு / முன்பதிவு"
+  - code: MALWARE_APK
+    label_en: "Malicious APK / Link Distribution"
+    label_ta: "தீங்கிழைக்கும் APK / இணைப்பு"
+  - code: PAYMENT_GATEWAY_CLONE
+    label_en: "Fake Payment Gateway / QR"
+    label_ta: "போலி கட்டண நுழைவாயில் / QR"
+  - code: OTHER
+    label_en: "Other / Requires Further Review"
+    label_ta: "பிற / மேலும் ஆய்வு தேவை"

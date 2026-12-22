@@ -1,0 +1,55 @@
+# TN-CIIP On-Premise Deployment (Zone A/C + Optional Air-Gapped Zone B & Local Ollama)
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tnciip}
+      POSTGRES_USER: ${POSTGRES_USER:-tnciip_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./services/api/migrations/sql/001_phase1_core_schema.sql:/docker-entrypoint-initdb.d/01_core.sql:ro
+    networks: [internal]
+
+  api:
+    image: python:3.12-slim
+    working_dir: /app/services/api
+    volumes:
+      - ./:/app
+      - ./data/evidence_readonly:/app/data/evidence_readonly:ro
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-tnciip_admin}:${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_DB_PASSWORD}@postgres:5432/${POSTGRES_DB:-tnciip}
+      DEV_SQLITE_TEST_MODE: "false"
+      ZONE_MODE: ${ZONE_MODE:-UNIFIED_LOCAL}
+      OLLAMA_BASE_URL: http://ollama:11434
+    command: sh -c "pip install -q -e '.[pg]' && uvicorn app.main:app --host 127.0.0.1 --port 8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: [postgres]
+    networks: [internal]
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["llm"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    networks: [internal]
+
+  capture-worker:
+    image: mcr.microsoft.com/playwright/python:v1.49.0-noble
+    profiles: ["p1-capture"]
+    user: "1000:1000"
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    networks: [egress]
+
+volumes:
+  pgdata:
+
+networks:
+  internal:
+    internal: true
+  egress: {}

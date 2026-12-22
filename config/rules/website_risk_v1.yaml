@@ -1,0 +1,19 @@
+version: "website-1.0.0"
+thresholds_note: "Initial demonstration thresholds. Requires authorised approval."
+thresholds: {MEDIUM: 25, HIGH: 50, CRITICAL: 75}
+categories:
+  INTEL: 1.3
+  DOMAIN: 1.0
+  CONTENT: 1.0
+  PAYMENT: 1.1
+rules:
+  - {code: WEB-01, category: INTEL, weight: 9, title: "Exact match in confirmed blacklist", explain: "Listed in a configured confirmed source (intelligence indicator, not final determination)."}
+  - {code: WEB-02, category: INTEL, weight: 6, title: "Reported in multiple complaints", explain: "Indicator appears in 2+ complaints."}
+  - {code: WEB-03, category: DOMAIN, weight: 5, title: "Look-alike of known brand/government domain", explain: "Typosquat/homoglyph similarity; possible relationship only."}
+  - {code: WEB-04, category: DOMAIN, weight: 4, title: "Recently registered domain", explain: "Registration age below configured days."}
+  - {code: WEB-05, category: DOMAIN, weight: 3, title: "Privacy-masked registrant with high-risk TLD", explain: "Combination often seen in fraud; weak alone."}
+  - {code: WEB-06, category: CONTENT, weight: 6, title: "Credential or OTP collection form", explain: "Form requests passwords/OTP/card data (observed, not submitted)."}
+  - {code: WEB-07, category: CONTENT, weight: 5, title: "Impersonation of brand/government marks", explain: "Uses official names/logos without verification."}
+  - {code: WEB-08, category: CONTENT, weight: 4, title: "Unrealistic returns or urgency language", explain: "Guaranteed returns / urgent payment language."}
+  - {code: WEB-09, category: PAYMENT, weight: 6, title: "Payment risk HIGH or CRITICAL", explain: "Linked payment risk score high."}
+  - {code: WEB-10, category: DOMAIN, weight: 3, title: "Shares infrastructure with flagged domain", explain: "Shared IP/NS/cert — possible relationship, not ownership."}

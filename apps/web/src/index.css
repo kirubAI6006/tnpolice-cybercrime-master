@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* Tamil Nadu Police Official Operations Palette — Three-Layer Tokens (WCAG AA/AAA) */
+:root {
+  /* Primitive */
+  --tnp-navy-950: #071528;
+  --tnp-navy-900: #0B1F3A;
+  --tnp-navy-800: #132F56;
+  --tnp-navy-100: #E6ECF4;
+  --tnp-crimson-700: #7F1D1D;
+  --tnp-crimson-600: #9B1C1C;
+  --tnp-crimson-50: #FEF2F2;
+  --tnp-brass-700: #926212;
+  --tnp-brass-600: #B47B1A;
+  --tnp-brass-400: #D4A23C;
+  --tnp-brass-50: #FDF8EC;
+  --tnp-khaki-100: #EDEAE0;
+  --tnp-khaki-50: #F6F5F0;
+  --tnp-white: #FFFFFF;
+  --tnp-slate-300: #DDD9CE;
+  --tnp-ink-900: #111827;
+  --tnp-ink-600: #4B5563;
+  --tnp-green-800: #166534;
+  --tnp-green-50: #F0FDF4;
+  --tnp-amber-800: #854D0E;
+  --tnp-amber-50: #FEFCE8;
+  --tnp-blue-800: #1E40AF;
+  --tnp-blue-50: #EFF6FF;
+
+  /* Semantic */
+  --bg-canvas: var(--tnp-khaki-50);
+  --bg-surface: var(--tnp-white);
+  --bg-subtle: var(--tnp-khaki-100);
+  --bg-command: var(--tnp-navy-900);
+  --fg-primary: var(--tnp-ink-900);
+  --fg-secondary: var(--tnp-ink-600);
+  --border-default: var(--tnp-slate-300);
+  --accent-authority: var(--tnp-brass-600);
+  --accent-strip: var(--tnp-brass-400);
+  --focus-ring: var(--tnp-navy-900);
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+html,
+body {
+  overflow-x: hidden;
+  background: var(--bg-canvas);
+  color: var(--fg-primary);
+  font-family: "Atkinson Hyperlegible", "Inter", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(11, 31, 58, 0.12);
+}
+
+.mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.authority-strip {
+  height: 3px;
+  background: var(--accent-strip);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+button:not(:disabled),
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 60;
+  background: var(--tnp-navy-900);
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+  border-radius: 6px;
+}
+
+dialog.tnp-dialog {
+  margin: auto;
+  max-width: 480px;
+  width: calc(100% - 2rem);
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--fg-primary);
+  padding: 0;
+  overscroll-behavior: contain;
+  box-shadow: 0 20px 45px -12px rgba(11, 31, 58, 0.35);
+}
+
+dialog.tnp-dialog::backdrop {
+  background: rgba(11, 31, 58, 0.58);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

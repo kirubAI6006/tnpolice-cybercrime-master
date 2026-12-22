@@ -1,0 +1,340 @@
+{
+  "apps/web/package.json": {
+    "mtime": 1797877430.2917619,
+    "seen": 1797877722.1405818,
+    "ast_hash": "8949fbf3b0c201d1f2d5295321390a4d",
+    "semantic_hash": "8949fbf3b0c201d1f2d5295321390a4d"
+  },
+  "apps/web/public/sw.js": {
+    "mtime": 1797877435.5319207,
+    "seen": 1797877722.140727,
+    "ast_hash": "c1935982f4edf47bc5216c6f87af1eff",
+    "semantic_hash": "c1935982f4edf47bc5216c6f87af1eff"
+  },
+  "apps/web/src/App.tsx": {
+    "mtime": 1797878773.7727962,
+    "seen": 1797878928.9930618,
+    "ast_hash": "3c39774c281bf3f6cbce63c9978d871b",
+    "semantic_hash": "3c39774c281bf3f6cbce63c9978d871b"
+  },
+  "apps/web/src/components/ui/Primitives.tsx": {
+    "mtime": 1797877481.8095956,
+    "seen": 1797877722.1408482,
+    "ast_hash": "daba85b34de184e3142ff03eebf5a434",
+    "semantic_hash": "daba85b34de184e3142ff03eebf5a434"
+  },
+  "apps/web/src/core/AdminAuditPage.tsx": {
+    "mtime": 1797878810.9495168,
+    "seen": 1797878928.9931872,
+    "ast_hash": "e78c8c5a1a3d472b2e2e199102158f9b",
+    "semantic_hash": "e78c8c5a1a3d472b2e2e199102158f9b"
+  },
+  "apps/web/src/core/AppShell.tsx": {
+    "mtime": 1797877484.0660262,
+    "seen": 1797877722.140993,
+    "ast_hash": "74615d5838676df562733ecfe38ae958",
+    "semantic_hash": "74615d5838676df562733ecfe38ae958"
+  },
+  "apps/web/src/core/AuthContext.tsx": {
+    "mtime": 1797877483.0692205,
+    "seen": 1797877722.14105,
+    "ast_hash": "517ce5068e0af42b8e96a0d8f2b4fa4f",
+    "semantic_hash": "517ce5068e0af42b8e96a0d8f2b4fa4f"
+  },
+  "apps/web/src/core/DashboardPage.tsx": {
+    "mtime": 1797877524.6195729,
+    "seen": 1797877722.141106,
+    "ast_hash": "82861ad48aa8eef9496b516229cdd0c7",
+    "semantic_hash": "82861ad48aa8eef9496b516229cdd0c7"
+  },
+  "apps/web/src/core/LoginPage.tsx": {
+    "mtime": 1797878776.2646194,
+    "seen": 1797878928.9934762,
+    "ast_hash": "285c396a07926b86a980c7dd5ba90481",
+    "semantic_hash": "285c396a07926b86a980c7dd5ba90481"
+  },
+  "apps/web/src/core/SearchPage.tsx": {
+    "mtime": 1797877561.8097441,
+    "seen": 1797877722.141222,
+    "ast_hash": "52d03a9e972a1eb1a44f4a1a1361be32",
+    "semantic_hash": "52d03a9e972a1eb1a44f4a1a1361be32"
+  },
+  "apps/web/src/i18n/strings.ts": {
+    "mtime": 1797877479.7929113,
+    "seen": 1797877722.141278,
+    "ast_hash": "b23afa0d848f5efc5d122480240d771e",
+    "semantic_hash": "b23afa0d848f5efc5d122480240d771e"
+  },
+  "apps/web/src/lib/api.ts": {
+    "mtime": 1797877480.739148,
+    "seen": 1797877722.141334,
+    "ast_hash": "247b3b1b6cbac4f8316b2a786f0b9ba4",
+    "semantic_hash": "247b3b1b6cbac4f8316b2a786f0b9ba4"
+  },
+  "apps/web/src/main.tsx": {
+    "mtime": 1797877565.0777812,
+    "seen": 1797877722.1413949,
+    "ast_hash": "627114a08f54e3c96d0d1a27fde8d48e",
+    "semantic_hash": "627114a08f54e3c96d0d1a27fde8d48e"
+  },
+  "apps/web/src/modules/honeypot/HoneypotPage.tsx": {
+    "mtime": 1797878858.2406132,
+    "seen": 1797878928.9938052,
+    "ast_hash": "fe523b89df9135f157b21e01d48e9570",
+    "semantic_hash": "fe523b89df9135f157b21e01d48e9570"
+  },
+  "apps/web/src/modules/investigate/InvestigatePage.tsx": {
+    "mtime": 1797878857.034385,
+    "seen": 1797878928.9938078,
+    "ast_hash": "17a8dd6eef1e819d31b44467ebfdc4c8",
+    "semantic_hash": "17a8dd6eef1e819d31b44467ebfdc4c8"
+  },
+  "apps/web/src/modules/patrol/PatrolPage.tsx": {
+    "mtime": 1797878809.7979305,
+    "seen": 1797878928.993809,
+    "ast_hash": "e05e4478b2ce6d4b83ed18f414575ea9",
+    "semantic_hash": "e05e4478b2ce6d4b83ed18f414575ea9"
+  },
+  "apps/web/tsconfig.json": {
+    "mtime": 1797877431.3473275,
+    "seen": 1797877722.1418,
+    "ast_hash": "c7b1d42e866e843c845d40766997117e",
+    "semantic_hash": "c7b1d42e866e843c845d40766997117e"
+  },
+  "apps/web/vite.config.ts": {
+    "mtime": 1797877432.39881,
+    "seen": 1797877722.1418612,
+    "ast_hash": "a403f2efb0635847c8dd871add32d097",
+    "semantic_hash": "a403f2efb0635847c8dd871add32d097"
+  },
+  "config/rules/VERSION.yaml": {
+    "mtime": 1797877120.778976,
+    "seen": 1797877722.141912,
+    "ast_hash": "ee10ac32c1d393b1d57c421737189d32",
+    "semantic_hash": "ee10ac32c1d393b1d57c421737189d32"
+  },
+  "config/rules/fraud_categories.yaml": {
+    "mtime": 1797877121.8385348,
+    "seen": 1797877722.141963,
+    "ast_hash": "e2bcfb15fe63b9ad25864e5aaeea0377",
+    "semantic_hash": "e2bcfb15fe63b9ad25864e5aaeea0377"
+  },
+  "config/rules/payment_risk_v1.yaml": {
+    "mtime": 1797877119.6530359,
+    "seen": 1797877722.142018,
+    "ast_hash": "9a1e08df9a29fde8d8b6c41eaddf4b6c",
+    "semantic_hash": "9a1e08df9a29fde8d8b6c41eaddf4b6c"
+  },
+  "config/rules/website_risk_v1.yaml": {
+    "mtime": 1797877119.6463363,
+    "seen": 1797877722.142097,
+    "ast_hash": "dce6f5a4444a588277640195f3dcd49e",
+    "semantic_hash": "dce6f5a4444a588277640195f3dcd49e"
+  },
+  "docker-compose.yml": {
+    "mtime": 1797877126.0694108,
+    "seen": 1797877722.142208,
+    "ast_hash": "a317e5a6eecea029c7cb29309c03c817",
+    "semantic_hash": "a317e5a6eecea029c7cb29309c03c817"
+  },
+  "packages/shared-contracts/disclaimers.json": {
+    "mtime": 1797877122.8839533,
+    "seen": 1797877722.142258,
+    "ast_hash": "fcea368ec48ab3800522a300f0c7a64a",
+    "semantic_hash": "fcea368ec48ab3800522a300f0c7a64a",
+    "ast_empty": true
+  },
+  "packages/shared-contracts/indicators.json": {
+    "mtime": 1797877123.991852,
+    "seen": 1797877722.1423109,
+    "ast_hash": "74d0f3f63a9f368455d0e50d10f6ca85",
+    "semantic_hash": "74d0f3f63a9f368455d0e50d10f6ca85",
+    "ast_empty": true
+  },
+  "services/api/app/__init__.py": {
+    "mtime": 1797877891.56844,
+    "seen": 1797878928.994386,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
+    "semantic_hash": "68b329da9893e34099c7d8ad5cb9c940"
+  },
+  "services/api/app/core/__init__.py": {
+    "mtime": 1797877891.6983614,
+    "seen": 1797878928.9943879,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
+    "semantic_hash": "68b329da9893e34099c7d8ad5cb9c940"
+  },
+  "services/api/app/core/audit.py": {
+    "mtime": 1797877170.560918,
+    "seen": 1797877722.1424818,
+    "ast_hash": "66dad4d757708b9d4bcf863a4fc4f2a8",
+    "semantic_hash": "66dad4d757708b9d4bcf863a4fc4f2a8"
+  },
+  "services/api/app/core/auth.py": {
+    "mtime": 1797877171.6656456,
+    "seen": 1797877722.142539,
+    "ast_hash": "86f39913983dbf2f0803e49365e0472b",
+    "semantic_hash": "86f39913983dbf2f0803e49365e0472b"
+  },
+  "services/api/app/core/config.py": {
+    "mtime": 1797877166.3156915,
+    "seen": 1797877722.1425972,
+    "ast_hash": "d89fdecf513d4e62194d0472c09bfddd",
+    "semantic_hash": "d89fdecf513d4e62194d0472c09bfddd"
+  },
+  "services/api/app/core/db.py": {
+    "mtime": 1797877167.4050128,
+    "seen": 1797877722.142653,
+    "ast_hash": "cc7ad8a806b2435d65c835f5637d7522",
+    "semantic_hash": "cc7ad8a806b2435d65c835f5637d7522"
+  },
+  "services/api/app/core/evidence.py": {
+    "mtime": 1797877169.5875936,
+    "seen": 1797877722.142807,
+    "ast_hash": "eea9978f2062486c4a74aaad764c2130",
+    "semantic_hash": "eea9978f2062486c4a74aaad764c2130"
+  },
+  "services/api/app/core/llm_gateway.py": {
+    "mtime": 1797877172.6931705,
+    "seen": 1797877722.1429272,
+    "ast_hash": "d6ee22ebabc5ab330ab335353b9fa962",
+    "semantic_hash": "d6ee22ebabc5ab330ab335353b9fa962"
+  },
+  "services/api/app/core/models.py": {
+    "mtime": 1797877168.5723507,
+    "seen": 1797877722.1430242,
+    "ast_hash": "78c22294e0f49c96f771f4c2fd2cfbe1",
+    "semantic_hash": "78c22294e0f49c96f771f4c2fd2cfbe1"
+  },
+  "services/api/app/core/router.py": {
+    "mtime": 1797877236.9421945,
+    "seen": 1797877722.143084,
+    "ast_hash": "dd7c0d4e7fe3e76a179cb21a439f575e",
+    "semantic_hash": "dd7c0d4e7fe3e76a179cb21a439f575e"
+  },
+  "services/api/app/core/rules.py": {
+    "mtime": 1797877173.7773702,
+    "seen": 1797877722.143143,
+    "ast_hash": "c876a3fafc0c0d180bf7a973bcc2011a",
+    "semantic_hash": "c876a3fafc0c0d180bf7a973bcc2011a"
+  },
+  "services/api/app/main.py": {
+    "mtime": 1797877349.7025201,
+    "seen": 1797877722.143202,
+    "ast_hash": "af35c018c055a1b682df0addcba4e640",
+    "semantic_hash": "af35c018c055a1b682df0addcba4e640"
+  },
+  "services/api/app/modules/__init__.py": {
+    "mtime": 1797877892.8903482,
+    "seen": 1797878928.995175,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
+    "semantic_hash": "68b329da9893e34099c7d8ad5cb9c940"
+  },
+  "services/api/app/modules/honeypot/__init__.py": {
+    "mtime": 1797877892.8923573,
+    "seen": 1797878928.995177,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
+    "semantic_hash": "68b329da9893e34099c7d8ad5cb9c940"
+  },
+  "services/api/app/modules/honeypot/models.py": {
+    "mtime": 1797877345.4358404,
+    "seen": 1797877722.143434,
+    "ast_hash": "a9ac7eb5c1a55f18152750338f635955",
+    "semantic_hash": "a9ac7eb5c1a55f18152750338f635955"
+  },
+  "services/api/app/modules/honeypot/router.py": {
+    "mtime": 1797878744.785108,
+    "seen": 1797878928.995279,
+    "ast_hash": "62095cab5debfb2849afed2b60ab6c72",
+    "semantic_hash": "62095cab5debfb2849afed2b60ab6c72"
+  },
+  "services/api/app/modules/honeypot/services.py": {
+    "mtime": 1797877346.5996249,
+    "seen": 1797877722.14356,
+    "ast_hash": "fde05e790341f4345f41a147dfb64f67",
+    "semantic_hash": "fde05e790341f4345f41a147dfb64f67"
+  },
+  "services/api/app/modules/investigate/__init__.py": {
+    "mtime": 1797877893.2767136,
+    "seen": 1797878928.995371,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
+    "semantic_hash": "68b329da9893e34099c7d8ad5cb9c940"
+  },
+  "services/api/app/modules/investigate/models.py": {
+    "mtime": 1797877287.4980242,
+    "seen": 1797877722.1436858,
+    "ast_hash": "92ed5338dcc5445a85c19c5791336414",
+    "semantic_hash": "92ed5338dcc5445a85c19c5791336414"
+  },
+  "services/api/app/modules/investigate/router.py": {
+    "mtime": 1797878726.937104,
+    "seen": 1797878928.995508,
+    "ast_hash": "77e3a7d0ad4a77148ca9dd9916c1289a",
+    "semantic_hash": "77e3a7d0ad4a77148ca9dd9916c1289a"
+  },
+  "services/api/app/modules/investigate/services.py": {
+    "mtime": 1797878723.300589,
+    "seen": 1797878928.99551,
+    "ast_hash": "0e3240dabdee78e007333bc8aea99d71",
+    "semantic_hash": "0e3240dabdee78e007333bc8aea99d71"
+  },
+  "services/api/app/modules/patrol/__init__.py": {
+    "mtime": 1797877893.6248477,
+    "seen": 1797878928.995512,
+    "ast_hash": "68b329da9893e34099c7d8ad5cb9c940",
+    "semantic_hash": "68b329da9893e34099c7d8ad5cb9c940"
+  },
+  "services/api/app/modules/patrol/models.py": {
+    "mtime": 1797877240.3350868,
+    "seen": 1797877722.143946,
+    "ast_hash": "3a3ee0b9cfe0774f60af468a6ae3f37c",
+    "semantic_hash": "3a3ee0b9cfe0774f60af468a6ae3f37c"
+  },
+  "services/api/app/modules/patrol/router.py": {
+    "mtime": 1797878722.093617,
+    "seen": 1797878928.995596,
+    "ast_hash": "5c27ecd1b3789a0d4721dc88434dd72d",
+    "semantic_hash": "5c27ecd1b3789a0d4721dc88434dd72d"
+  },
+  "services/api/app/modules/patrol/services.py": {
+    "mtime": 1797877391.0743756,
+    "seen": 1797877722.144074,
+    "ast_hash": "fa446e6af5e86be4178f6c90995fb533",
+    "semantic_hash": "fa446e6af5e86be4178f6c90995fb533"
+  },
+  "services/api/app/seed.py": {
+    "mtime": 1797877348.719134,
+    "seen": 1797877722.144138,
+    "ast_hash": "e4f555c77754968944cfc90d4d83f02e",
+    "semantic_hash": "e4f555c77754968944cfc90d4d83f02e"
+  },
+  "services/api/pyproject.toml": {
+    "mtime": 1797877125.0323093,
+    "seen": 1797877722.144195,
+    "ast_hash": "97b8300ff5a6a5db706763389adb7853",
+    "semantic_hash": "97b8300ff5a6a5db706763389adb7853"
+  },
+  "services/api/tests/test_tnciip_suite.py": {
+    "mtime": 1797878870.9425373,
+    "seen": 1797878928.995892,
+    "ast_hash": "14b45c7c1b593ba1df8d8c6d393b70d5",
+    "semantic_hash": "14b45c7c1b593ba1df8d8c6d393b70d5"
+  },
+  "apps/p2-desktop/src-tauri/tauri.conf.json": {
+    "mtime": 1797878684.5653613,
+    "seen": 1797878928.992438,
+    "ast_hash": "acf74c7c56d0d01b6985f3fa34388fb3",
+    "semantic_hash": "acf74c7c56d0d01b6985f3fa34388fb3"
+  },
+  "apps/web/src/core/PublicInfoPage.tsx": {
+    "mtime": 1797878772.6605997,
+    "seen": 1797878928.9934778,
+    "ast_hash": "82e3f0a3872e03bc92c744e4a923c07b",
+    "semantic_hash": "82e3f0a3872e03bc92c744e4a923c07b"
+  },
+  "services/api/app/modules/honeypot/connectors.py": {
+    "mtime": 1797878687.544103,
+    "seen": 1797878928.995179,
+    "ast_hash": "fd5723886882229fc60bf7859c7935be",
+    "semantic_hash": "fd5723886882229fc60bf7859c7935be"
+  }
+}

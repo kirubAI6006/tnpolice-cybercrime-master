@@ -1,0 +1,9 @@
+{
+  "global_en": "This system provides investigative intelligence and decision support. AI-generated outputs, risk scores, classifications and correlations are not conclusive findings of fraud, identity or guilt. All findings require review by authorised personnel and must be assessed with the original evidence and applicable law.",
+  "global_ta": "இந்த அமைப்பு புலனாய்வு நுண்ணறிவு மற்றும் முடிவு ஆதரவை மட்டுமே வழங்குகிறது. AI வெளியீடுகள், ஆபத்து மதிப்பெண்கள், வகைப்பாடுகள் மற்றும் தொடர்புகள் குற்றம் அல்லது அடையாளத்தின் இறுதி முடிவுகள் அல்ல. அனைத்து முடிவுகளையும் அங்கீகரிக்கப்பட்ட அதிகாரிகள் மூல ஆதாரங்களுடன் சரிபார்க்க வேண்டும்.",
+  "p2_report_exact": "This document is a processed extract. Original files are preserved unaltered.",
+  "p2_legal_advisory_en": "Advisory only — Legal Cell verification required. Does not constitute legal opinion or statutory determination.",
+  "p2_legal_advisory_ta": "ஆலோசனை மட்டுமே — சட்டப்பிரிவு சரிபார்ப்பு அவசியம்.",
+  "p2_refusal_en": "The stored records do not contain this information.",
+  "p2_refusal_ta": "சேமிக்கப்பட்ட பதிவுகளில் இந்தத் தகவல் இல்லை."
+}

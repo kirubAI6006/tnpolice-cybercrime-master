@@ -1,0 +1,92 @@
+version: payment-1.0.0
+thresholds_note: Initial demonstration thresholds. Requires authorised approval.
+thresholds:
+  MEDIUM: 25
+  HIGH: 50
+  CRITICAL: 75
+categories:
+  ANONYMITY: 1.2
+  ACCOUNT: 1.0
+  GATEWAY: 1.1
+  CONSISTENCY: 0.9
+rules:
+- code: PAY-01
+  category: ANONYMITY
+  weight: 8.0
+  title: Anonymous fund transfer mechanism
+  explain: Payment route hides beneficiary identity.
+- code: PAY-02
+  category: ACCOUNT
+  weight: 7
+  title: Payment to personal/individual bank account
+  explain: Business-facing page directs payment to an individual account.
+- code: PAY-03
+  category: ACCOUNT
+  weight: 7
+  title: Payment to unrelated third-party account
+  explain: Beneficiary name unrelated to claimed entity.
+- code: PAY-04
+  category: CONSISTENCY
+  weight: 6
+  title: UPI ID inconsistent with claimed entity
+  explain: VPA handle does not reflect claimed business.
+- code: PAY-05
+  category: ACCOUNT
+  weight: 6
+  title: Multiple unrelated UPI IDs/accounts
+  explain: Several unrelated payment identifiers shown.
+- code: PAY-06
+  category: GATEWAY
+  weight: 7
+  title: Payment link redirects to unknown/suspicious domain
+  explain: Payment link leaves site to an unrecognised domain.
+- code: PAY-07
+  category: GATEWAY
+  weight: 6
+  title: Suspicious or unidentified payment gateway
+  explain: Gateway not identifiable from public information.
+- code: PAY-08
+  category: GATEWAY
+  weight: 5
+  title: Unauthorised gateway integration indicator (requires verification)
+  explain: Indicator only; legality not determined.
+- code: PAY-09
+  category: GATEWAY
+  weight: 5
+  title: Payment gateway/domain mismatch
+  explain: Merchant identity at gateway differs from site.
+- code: PAY-10
+  category: GATEWAY
+  weight: 6
+  title: Payment page on different suspicious domain
+  explain: Checkout hosted on separate suspicious domain.
+- code: PAY-11
+  category: ANONYMITY
+  weight: 8
+  title: Crypto-only or hard-to-trace payment
+  explain: Only cryptocurrency or untraceable methods offered.
+- code: PAY-12
+  category: ANONYMITY
+  weight: 8
+  title: Gift-card/voucher payment request
+  explain: Requests payment via gift cards/vouchers.
+- code: PAY-13
+  category: ACCOUNT
+  weight: 6
+  title: QR code with unidentified beneficiary
+  explain: QR shown without identifiable beneficiary.
+- code: PAY-14
+  category: CONSISTENCY
+  weight: 5
+  title: Payment method inconsistent with claimed business
+  explain: Method unusual for stated business type.
+- code: PAY-15
+  category: CONSISTENCY
+  weight: 5
+  title: Repeated changes in payment identifiers
+  explain: Identifiers changed across captures.
+- code: PAY-16
+  category: CONSISTENCY
+  weight: 4
+  title: Payment details embedded in image/text, not recognised interface
+  explain: Manual payment details instead of a checkout.
