@@ -31,6 +31,7 @@ jobs:
         working-directory: apps/web
         env:
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_STATIC_DEMO: "true"
         run: |
           npm install --no-audit --no-fund
           npm run build

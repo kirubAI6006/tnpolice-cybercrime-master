@@ -33,7 +33,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     apiFetch<Summary>("/api/core/dashboard/summary").then(setData).catch(() => {});
-    fetch("/api/core/health").then((r) => r.json()).then(setHealth).catch(() => {});
+    apiFetch<any>("/api/core/health").then(setHealth).catch(() => {});
   }, []);
 
   const k = data?.kpis;

@@ -1,0 +1,258 @@
+/**
+ * Isolated client-side synthetic fixture adapter for GitHub Pages STATIC PREVIEW ONLY.
+ * Active ONLY when VITE_STATIC_DEMO === "true" (set solely in .github/workflows/pages.yml).
+ * Local/on-prem builds ALWAYS call the real FastAPI backend (NC-3).
+ */
+import type { UserInfo } from "./api";
+
+const USERS: Record<string, UserInfo> = {
+  "patrol@demo.local": {
+    user_id: "demo-patrol",
+    username: "patrol@demo.local",
+    full_name: "SI Kavitha Rajan",
+    role: "PATROL_ANALYST",
+    badge_number: "TN-CCW-1042",
+    station_name: "Cyber Crime PS",
+    district: "Chennai",
+    preferred_lang: "en",
+  },
+  "io@demo.local": {
+    user_id: "demo-io",
+    username: "io@demo.local",
+    full_name: "Insp. Karthik Subramanian",
+    role: "INVESTIGATING_OFFICER",
+    badge_number: "TN-CCW-2081",
+    station_name: "CCW South",
+    district: "Coimbatore",
+    preferred_lang: "en",
+  },
+  "supervisor@demo.local": {
+    user_id: "demo-sup",
+    username: "supervisor@demo.local",
+    full_name: "DSP Muruganandam V",
+    role: "SUPERVISOR",
+    badge_number: "TN-CCW-0091",
+    station_name: "TN-S4C HQ",
+    district: "Chennai",
+    preferred_lang: "en",
+  },
+  "legal@demo.local": {
+    user_id: "demo-legal",
+    username: "legal@demo.local",
+    full_name: "Adv. Priya Narayanan",
+    role: "LEGAL_CELL",
+    badge_number: "TN-LEG-0014",
+    station_name: "Legal Cell HQ",
+    district: "Chennai",
+    preferred_lang: "en",
+  },
+  "admin@demo.local": {
+    user_id: "demo-admin",
+    username: "admin@demo.local",
+    full_name: "System Admin (Restricted)",
+    role: "ADMIN",
+    badge_number: "TN-IT-0001",
+    station_name: "IT Cell HQ",
+    district: "Chennai",
+    preferred_lang: "en",
+  },
+};
+
+function currentDemoUser(): UserInfo {
+  const email = sessionStorage.getItem("tnciip_demo_user") || "supervisor@demo.local";
+  return USERS[email] || USERS["supervisor@demo.local"];
+}
+
+const DOMAINS = [
+  {
+    id: "d1",
+    fqdn: "sbi-kyc-update-alert.xyz",
+    correlation_status: "BLACKLISTED_CONFIRMED",
+    lookalike_of: "sbi.co.in",
+    dns_ip: "NOT_RUN_OFFLINE",
+    capture_status: "NOT_RUN_OFFLINE",
+    capture_sha256: "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    payment_modes: ["UPI"],
+    payment_flags: ["PAY-04"],
+    payment_risk_pct: 20.0,
+    website_flags: ["WEB-01", "WEB-03", "WEB-06", "WEB-07", "WEB-08"],
+    risk_pct: 64.5,
+    risk_level: "HIGH",
+    ai_category: "FAKE_BANK",
+    ai_confidence: 0.86,
+    ai_rationale: "Banking/KYC impersonation indicators detected in synthetic complaint narrative.",
+    human_status: "PENDING_VERIFICATION",
+    flagged_for_web: false,
+    complaint_count: 1,
+    reviewer_remarks: "",
+    website_score_detail: {
+      breakdown: [
+        { code: "WEB-01", title: "Exact match in confirmed blacklist", explain: "Synthetic feed match.", triggered: true },
+        { code: "WEB-03", title: "Look-alike of known brand/government domain", explain: "Possible similarity to sbi.co.in.", triggered: true },
+        { code: "WEB-06", title: "Credential or OTP collection form", explain: "Observed in narrative only.", triggered: true },
+      ],
+    },
+    payment_score_detail: {
+      breakdown: [{ code: "PAY-04", title: "UPI ID inconsistent with claimed entity", explain: "sbi.verify@okhdfcbank.", triggered: true }],
+    },
+  },
+  {
+    id: "d2",
+    fqdn: "flashdeal-electronics-demo.shop",
+    correlation_status: "SUSPECTED",
+    lookalike_of: null,
+    dns_ip: "NOT_RUN_OFFLINE",
+    capture_status: "NOT_RUN_OFFLINE",
+    capture_sha256: "f0e1d2c3b4a5968778695a4b3c2d1e0ff0e1d2c3b4a5968778695a4b3c2d1e0f",
+    payment_modes: ["UPI"],
+    payment_flags: ["PAY-04", "PAY-05", "PAY-16"],
+    payment_risk_pct: 38.0,
+    website_flags: ["WEB-07"],
+    risk_pct: 32.0,
+    risk_level: "MEDIUM",
+    ai_category: "ECOMMERCE_FRAUD",
+    ai_confidence: 0.78,
+    ai_rationale: "Prepaid storefront offer with multiple UPI IDs in synthetic demo.",
+    human_status: "CONFIRMED",
+    flagged_for_web: false,
+    complaint_count: 2,
+    reviewer_remarks: "Verified synthetic demo entry.",
+    website_score_detail: { breakdown: [] },
+    payment_score_detail: {
+      breakdown: [
+        { code: "PAY-04", title: "UPI ID inconsistent with claimed entity", explain: "flashdeal.pay@okaxis", triggered: true },
+        { code: "PAY-05", title: "Multiple unrelated UPI IDs/accounts", explain: "2 distinct VPAs", triggered: true },
+      ],
+    },
+  },
+];
+
+const CONNECTORS = [
+  { platform: "LOCAL_MOCKSITE", status: "CONNECTED", can_send: true, status_reason: "Authorised synthetic storefronts site_a.html & site_b.html (static preview).", integration_mode: "ADAPTIVE_DOM_RUNNER" },
+  { platform: "TELEGRAM", status: "PENDING_APPROVAL", can_send: false, status_reason: "TELEGRAM_BOT_TOKEN not configured (on-prem only).", integration_mode: "OFFICIAL_API_ADAPTER" },
+  { platform: "WHATSAPP_CLOUD", status: "PENDING_APPROVAL", can_send: false, status_reason: "Meta WhatsApp Cloud API credentials pending.", integration_mode: "OFFICIAL_API_ADAPTER" },
+  { platform: "INSTAGRAM_DM", status: "RESTRICTED", can_send: false, status_reason: "Meta App Review required.", integration_mode: "OFFICIAL_API_ADAPTER" },
+  { platform: "FACEBOOK_MESSENGER", status: "RESTRICTED", can_send: false, status_reason: "Meta App Review required.", integration_mode: "OFFICIAL_API_ADAPTER" },
+  { platform: "X_DM", status: "PENDING_APPROVAL", can_send: false, status_reason: "X API v2 DM tier approval required.", integration_mode: "OFFICIAL_API_ADAPTER" },
+];
+
+const CONVS = [
+  {
+    id: "cv1",
+    case_id: "hc1",
+    complaint_ref: "NCRP-2026-TN-9002",
+    sanction_ref: "SAN-CCW-2026-019",
+    platform: "LOCAL_MOCKSITE",
+    counterparty_handle: "@flashdeal_seller",
+    status: "ACTIVE",
+    kill_switch_active: false,
+    turns_today: 1,
+    suggested_mo: "ECOMMERCE_FRAUD",
+    last_message: "Special 4K TV offer Rs 9,999 prepaid only. UPI flashdeal.pay@okaxis.",
+  },
+  {
+    id: "cv2",
+    case_id: "hc2",
+    complaint_ref: "NCRP-2026-TN-9004",
+    sanction_ref: "SAN-CCW-2026-021",
+    platform: "LOCAL_MOCKSITE",
+    counterparty_handle: "quickmart-imports-test",
+    status: "AWAITING_APPROVAL",
+    kill_switch_active: false,
+    turns_today: 0,
+    suggested_mo: "ECOMMERCE_FRAUD",
+    last_message: "Smartphone bundle from Chennai branch. UPI flashdeal.pay@okaxis.",
+  },
+];
+
+const CONTACTS = [
+  { id: "c1", name: "TN-S4C Cyber Crime HQ Desk", role_title: "Nodal Officer", organization: "TN Police CCW", category: "POLICE_STATION", district: "Chennai", phone: "000-000-0101", email: "ccw-hq.demo@tnpolice.example", notes: "Placeholder entry", is_synthetic_placeholder: true },
+  { id: "c2", name: "Legal Cell Advisory Desk", role_title: "Senior Legal Adviser", organization: "TN Police Legal Cell", category: "LEGAL_CELL", district: "Chennai", phone: "000-000-0201", email: "legal-cell.demo@tnpolice.example", notes: "Reviews Sec 79(3)(b) wording", is_synthetic_placeholder: true },
+  { id: "c3", name: "Telecom Nodal Officer (Demo)", role_title: "LEA Nodal Desk", organization: "Telecom Provider", category: "TELECOM_NODAL", district: "TN Circle", phone: "000-000-0301", email: "lea-nodal.demo@telecom.example", notes: "CDR/IPDR/CAF desk", is_synthetic_placeholder: true },
+  { id: "c4", name: "Bank Nodal Desk (Demo)", role_title: "Fraud Nodal Officer", organization: "Commercial Bank", category: "BANK_NODAL", district: "Statewide", phone: "000-000-0401", email: "nodal-fraud.demo@bank.example", notes: "Beneficiary KYC", is_synthetic_placeholder: true },
+];
+
+const MESSAGES = [
+  { id: "m1", channel: "supervisor-escalations", sender_id: "demo-sup", sender_name: "DSP Muruganandam V", sender_role: "SUPERVISOR", case_ref: "NCRP-2026-TN-9001", priority: "HIGH", body: "Please verify look-alike domain sbi-kyc-update-alert.xyz on desktop before drafting Sec 79(3)(b) notice.", is_read: false, created_at: "2026-12-22T06:00:00Z" },
+  { id: "m2", channel: "patrol-triage", sender_id: "demo-patrol", sender_name: "SI Kavitha Rajan", sender_role: "PATROL_ANALYST", case_ref: "NCRP-2026-TN-9002", priority: "NORMAL", body: "UPI flashdeal.pay@okaxis linked across P1 and P3.", is_read: false, created_at: "2026-12-22T06:10:00Z" },
+];
+
+export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const url = path.split("?")[0];
+  const qs = new URLSearchParams(path.includes("?") ? path.split("?")[1] : "");
+  const method = (init.method || "GET").toUpperCase();
+  const body = typeof init.body === "string" ? JSON.parse(init.body) : {};
+
+  if (url === "/api/core/auth/login" && method === "POST") {
+    const email = (body.username || "supervisor@demo.local").toLowerCase();
+    const u = USERS[email] || USERS["supervisor@demo.local"];
+    sessionStorage.setItem("tnciip_demo_user", u.username);
+    return { access_token: "static-demo-token", token_type: "bearer", user: u, is_screen_locked: false } as T;
+  }
+  if (url === "/api/core/auth/me") return { user: currentDemoUser(), is_screen_locked: false, is_loopback_client: false } as T;
+  if (url === "/api/core/auth/logout") return { logged_out: true } as T;
+  if (url === "/api/core/auth/lock") return { is_screen_locked: true } as T;
+  if (url === "/api/core/auth/unlock") return { is_screen_locked: false } as T;
+  if (url === "/api/core/health") return { status: "ok", zone_mode: "STATIC_PAGES_PREVIEW", dev_sqlite_test_mode: false, ollama: { status: "NOT_RUN_OFFLINE" } } as T;
+  if (url === "/api/core/dashboard/summary") {
+    return {
+      role: currentDemoUser().role,
+      zone_mode: "STATIC_PAGES_PREVIEW",
+      kpis: { p1_complaints: 3, p1_pending_verify: 1, p1_high_critical: 1, p1_notices: 1, p1_alerts: 1, p3_active_conversations: 2, p3_pending_correlations: 2, cross_module_iocs: 8, audit_events: 14, audit_chain_valid: true },
+      connectors_summary: CONNECTORS.map((c) => ({ platform: c.platform, status: c.status, reason: c.status_reason })),
+      priority_alerts: [
+        { id: "a1", module: "PATROL", severity: "CRITICAL", title: "sbi-kyc-update-alert.xyz: DNS_IP_ROTATION", summary: "Synthetic demo alert: A-record rotated across two ASNs.", created_at: "2026-12-22T05:00:00Z" },
+        { id: "a2", module: "HONEYPOT", severity: "HIGH", title: "LOCAL_MOCKSITE · quickmart-imports-test", summary: "Conversation status: AWAITING_APPROVAL", created_at: "2026-12-22T05:10:00Z" },
+      ],
+      p2_zone_status: "AIR_GAPPED_LOOPBACK_ONLY",
+    } as T;
+  }
+  if (url === "/api/core/indicators/search") {
+    const q = (qs.get("q") || "").toLowerCase();
+    const all = [
+      { index_id: "i1", indicator_type: "UPI_ID", normalized_value: "flashdeal.pay@okaxis", source_module: "PATROL", source_case_ref: "NCRP-2026-TN-9002", source_citation: "NCRP row 2", linked_modules: ["PATROL", "HONEYPOT"], is_cross_module: true },
+      { index_id: "i2", indicator_type: "UPI_ID", normalized_value: "flashdeal.pay@okaxis", source_module: "HONEYPOT", source_case_ref: "NCRP-2026-TN-9002", source_citation: "P3 @flashdeal_seller · demo_msg_001", linked_modules: ["PATROL", "HONEYPOT"], is_cross_module: true },
+      { index_id: "i3", indicator_type: "PHONE", normalized_value: "+919840123456", source_module: "PATROL", source_case_ref: "NCRP-2026-TN-9001", source_citation: "NCRP row 1", linked_modules: ["PATROL", "HONEYPOT"], is_cross_module: true },
+    ];
+    return { count: all.length, results: q ? all.filter((x) => x.normalized_value.includes(q)) : all } as T;
+  }
+  if (url === "/api/core/directory") return { count: CONTACTS.length, contacts: CONTACTS } as T;
+  if (url === "/api/core/directory/officers") return { officers: Object.values(USERS) } as T;
+  if (url === "/api/core/messages/unread") return { unread_count: MESSAGES.filter((m) => !m.is_read).length } as T;
+  if (url === "/api/core/messages") return { unread_count: 2, messages: MESSAGES.filter((m) => !qs.get("channel") || m.channel === qs.get("channel")) } as T;
+  if (url === "/api/core/audit") return { count: 2, chain: { valid: true, checked: 2 }, events: [{ log_id: 1, module_name: "CORE", action_type: "STATIC_DEMO_PREVIEW", actor_role: "SYSTEM", client_surface: "WEB", case_ref: null, entry_hash: "0".repeat(64) }] } as T;
+  if (url === "/api/core/models") return { runtime: { status: "NOT_RUN_OFFLINE" }, models: [{ model_id: "m1", model_name: "qwen2.5:14b-instruct-q4_K_M", weights_sha256: "a".repeat(64) }] } as T;
+  if (url === "/api/core/config/rules") return { payment_risk: { version: "payment-1.0.0", rules: [{ code: "PAY-01", category: "ANONYMITY", weight: 8, title: "Anonymous fund transfer mechanism", explain: "Preview rule — full 16 rules in on-prem backend." }] }, fraud_categories: { categories: [{ code: "FAKE_BANK", label_en: "Fake Bank / KYC Impersonation", label_ta: "போலி வங்கி / KYC" }] } } as T;
+  if (url === "/api/core/users") return { users: Object.values(USERS) } as T;
+  if (url === "/api/a/domains") return { domains: DOMAINS } as T;
+  if (url.startsWith("/api/a/domains/")) {
+    const id = url.split("/")[4];
+    const d = DOMAINS.find((x) => x.id === id) || DOMAINS[0];
+    return (method === "POST" ? { domain: d, gate_note: "Static preview: run FastAPI locally for persistent HITL writes." } : d) as T;
+  }
+  if (url === "/api/a/complaints") return { count: 2, complaints: [{ id: "cp1", ncrp_ref: "NCRP-2026-TN-9001", district: "Chennai", received_at: "2026-12-19", narrative: "Urgent SBI KYC link hxxps://sbi-kyc-update-alert[.]xyz asking OTP & UPI sbi.verify@okhdfcbank.", indicators: [{ id: "in1", indicator_type: "DOMAIN", normalized_value: "sbi-kyc-update-alert.xyz" }] }] } as T;
+  if (url === "/api/a/notices") return { notices: [] } as T;
+  if (url === "/api/a/monitor/alerts") return { alerts: [{ id: "al1", domain_fqdn: "sbi-kyc-update-alert.xyz", severity: "CRITICAL", change_type: "DNS_IP_ROTATION", summary: "Synthetic demo alert." }] } as T;
+  if (url === "/api/a/indicators") return { count: 2, indicators: [{ id: "in1", ncrp_ref: "NCRP-2026-TN-9001", indicator_type: "DOMAIN", normalized_value: "sbi-kyc-update-alert.xyz", span_start: 41, span_end: 74, correlation_status: "BLACKLISTED_CONFIRMED" }] } as T;
+  if (url === "/api/a/graph") return { nodes: [{ id: "dom:sbi-kyc-update-alert.xyz", label: "sbi-kyc-update-alert.xyz", kind: "DOMAIN", risk_level: "HIGH", risk_pct: 64.5 }, { id: "brand:sbi.co.in", label: "sbi.co.in", kind: "BRAND", risk_level: "INFO", risk_pct: 0 }], edges: [{ source: "dom:sbi-kyc-update-alert.xyz", target: "brand:sbi.co.in", label: "look-alike" }] } as T;
+  if (url === "/api/c/connectors/status") return { connectors: CONNECTORS } as T;
+  if (url === "/api/c/conversations") return { conversations: CONVS } as T;
+  if (url.startsWith("/api/c/conversations/")) {
+    const id = url.split("/")[4];
+    const cv = CONVS.find((x) => x.id === id) || CONVS[0];
+    return {
+      conversation: cv,
+      messages: [{ id: "rm1", direction: "INBOUND", sender_type: "COUNTERPARTY", body_text: cv.last_message, sha256: "b".repeat(64) }],
+      indicators: [{ id: "hi1", indicator_type: "UPI_ID", value: "flashdeal.pay@okaxis", classification: "OBSERVED" }],
+      policy_events: [],
+    } as T;
+  }
+  if (url === "/api/c/correlations") return { correlations: [{ id: "cr1", indicator_value: "flashdeal.pay@okaxis", indicator_type: "UPI_ID", handle_a: "@flashdeal_seller", platform_a: "LOCAL_MOCKSITE", handle_b: "quickmart-imports-test", platform_b: "LOCAL_MOCKSITE", match_type: "EXACT", score: 1.0, human_status: "PENDING" }] } as T;
+  if (url === "/api/c/profiles") return { profiles: CONVS.map((cv) => ({ conversation_id: cv.id, handle: cv.counterparty_handle, platform: cv.platform, suggested_mo: cv.suggested_mo, status: cv.status, correlations_count: 1, indicators: [{ type: "UPI_ID", value: "flashdeal.pay@okaxis", classification: "OBSERVED" }], note: "Synthetic static preview profile — not conclusive identity." })) } as T;
+  if (url === "/api/c/policy/check" && method === "POST") {
+    const txt = String(body.text || "").toLowerCase();
+    const blocked = /\b(otp|password|pin|cvv|arrest|malware|apk)\b/.test(txt);
+    return { allowed: !blocked, rule: blocked ? "HARD_BLOCK_01_OTP" : "ALLOW", reason: blocked ? "Blocked by Policy Guard (static preview)." : "Passed preview check." } as T;
+  }
+  return {} as T;
+}

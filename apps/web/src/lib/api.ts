@@ -31,7 +31,13 @@ export class ApiError extends Error {
   }
 }
 
+export const IS_STATIC_DEMO = import.meta.env.VITE_STATIC_DEMO === "true";
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (IS_STATIC_DEMO) {
+    const { staticDemoFetch } = await import("./staticDemo");
+    return staticDemoFetch<T>(path, init);
+  }
   const token = getToken();
   const headers = new Headers(init.headers || {});
   if (token) headers.set("Authorization", `Bearer ${token}`);

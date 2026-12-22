@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router";
 import { Shield } from "lucide-react";
 import { useAuth } from "./AuthContext";
+import { IS_STATIC_DEMO } from "../lib/api";
 import { Button, TnpShieldMark } from "../components/ui/Primitives";
 
 const DEMO_ACCOUNTS = [
@@ -78,6 +79,11 @@ export function LoginPage() {
             <div>
               <h2 className="text-[20px] font-bold text-[#0B1F3A]">{t("signIn")}</h2>
               <p className="text-[13px] text-[#4B5563]">Authorised Tamil Nadu Police personnel only.</p>
+              {IS_STATIC_DEMO && (
+                <p className="mt-2 text-[12px] rounded-[6px] border border-[#E7D3A3] bg-[#FDF8EC] text-[#854D0E] px-2.5 py-1.5 font-medium">
+                  GitHub Pages Static Preview — uses synthetic client fixtures. Real FastAPI backend & DB run on-premise (127.0.0.1).
+                </p>
+              )}
             </div>
             <form onSubmit={submit} className="space-y-4">
               <div>
