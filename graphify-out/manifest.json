@@ -30,10 +30,10 @@
     "semantic_hash": "1da56efa73df5e8bafd916dec6752625"
   },
   "apps/web/src/core/AppShell.tsx": {
-    "mtime": 1798050438.9361382,
-    "seen": 1798050507.021027,
-    "ast_hash": "5b0f3b66c55380081170615eeb0f7ea0",
-    "semantic_hash": "5b0f3b66c55380081170615eeb0f7ea0"
+    "mtime": 1798050877.3803809,
+    "seen": 1798050904.6628742,
+    "ast_hash": "adc27b1e3539f749411e07833f95c721",
+    "semantic_hash": "adc27b1e3539f749411e07833f95c721"
   },
   "apps/web/src/core/AuthContext.tsx": {
     "mtime": 1797877483.0692205,

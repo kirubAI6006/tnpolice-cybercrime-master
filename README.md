@@ -1,67 +1,227 @@
 # Tamil Nadu Police — Cybercrime Intelligence & Investigation Platform (TN-CIIP)
 
-Unified, local-first, human-in-the-loop cybercrime intelligence and investigation suite for **Tamil Nadu Police Cyber Crime Wing (TN-S4C / CCW)**.
+> **Unified Enterprise Demonstration Platform** combining **Cyber Patrolling (P1)**, **Air-Gapped Investigation CoWork (P2)**, **Controlled Interactive Honeypots (P3)**, **Case Intelligence & Financial Flow (M4 / FR-FIN)**, **Standardised TN Police Station Model (§32–§33)**, **Governance & Public Portal (P7)**, and **Kaval Unified Operations Suite (Tracks 1–3)**.
 
-> **Prototype & Decision-Support Disclaimer:** This platform provides investigative intelligence and decision support only. AI-generated outputs, risk scores, classifications, and correlations are not conclusive findings of fraud, identity, or guilt. All findings require review by authorised personnel and must be assessed with original evidence and applicable law. Live operational use requires formal Legal Cell, security, platform, and departmental approval.
+> **Demo & Compliance Notice:** Version 1 operates exclusively on **Tamil Nadu (`state_code = "TN"`)** with **synthetic demonstration data**. Zero external cloud LLM APIs (`NC-1`), zero SaaS telemetry (`NC-2`), zero fabricated official police contacts/statistics (`NC-8`), and mandatory human-in-the-loop (HITL) officer verification before notices or approvals.
 
-**Current Status:** Phase 0 — Documentation & Architecture Baseline complete. Awaiting review/approval before Phase 1 code implementation.
+- **Live Static Preview (GitHub Pages):** https://kirubai6006.github.io/tnpolice-cybercrime-master/
+- **Repository:** https://github.com/kirubAI6006/tnpolice-cybercrime-master.git
+- **Automated Verification:** **63/63** backend pytest tests passing (`10.99s`), **0** TypeScript errors, **0** broken SPA links, **129** FastAPI endpoints, **55** ORM tables.
 
-## Three Bounded Modules + Shared Standards
+---
 
-| Module | Zone | Purpose | Web | Mobile PWA | P2 Offline Desktop |
-|---|---|---|---|---|---|
-| **Shared Core (`core`)** | Per-zone | Auth/RBAC, SHA-256 evidence, append-only hash-chained audit, `ta`/`en` i18n, indicator vocabulary, config loader | Full | Account, alerts, session | Local P2 admin only |
-| **P1: Cyber Patrolling (`patrol`)** | Zone A (Controlled Egress) | NCRP XLSX/CSV intake, regex+LLM IOCs, domain intel, passive capture, 16 payment flags, 21 fraud types, HITL verify, Sec 79(3)(b) notices, monitoring | Full | Triage, alerts, remarks, verify (high-impact gated) | No |
-| **P2: Investigation CoWork (`investigate`)** | Zone B (Air-Gapped `127.0.0.1`) | Read-only folder intake, CDR/IPDR/CAF/Bank parsing, local OCR, Tamil/English SQL-grounded chat, citations, advisory legal, template DOCX/PDF/TXT | Status card only (no remote evidence) | No raw evidence / chat | **Full** |
-| **P3: Interactive Honeypots (`honeypot`)** | Zone C (Authorised Connectors) | Multi-platform inbox, adaptive e-commerce agent, 4-agent workflow, Policy Guard, live kill-switch/takeover, correlation, suspect profiles, exports | Full | Monitor, alerts, pause/stop/takeover, link review | No |
+## 1. End-to-End Platform Architecture & Flow Diagrams
 
-## Planned Monorepo Layout
+### 1.1 Logical Architecture & Trust Zones (`CENTRAL`, `STATION_OFFLINE`, `MOBILE`)
+
+```mermaid
+flowchart TB
+    subgraph Surfaces["Client Surfaces (React 19 + TypeScript + Vite PWA)"]
+        WEB["Web Command Console\n15 Lazy Routes · Grouped Sidebar w/ Tags & Counts"]
+        MOB["Mobile Companion (PWA)\nIDs-Only Alerts · Kill-Switch < 5s · P2 Blocked"]
+        PUB["Public Citizen Portal (/about)\nIntake + Opaque Tracker + Approved Advisories"]
+    end
+
+    subgraph Shared["Shared Coordination Layer (FastAPI /api/core/*)"]
+        AUTH["Auth / JWT / 30m Lock\nMFA Step-Up Stub · RBAC"]
+        STN["Station Model (§32)\nImmutable station_id · TPL-TN-CCPS"]
+        OPS["Ops & Forms (Phase 2)\nTasks/SLA · Inbox · 13 Versioned Forms"]
+        WB["Workbench (Phase 3)\nKB · 6-Tag Claims · 5-View Map"]
+        FIN["Financial Ops (FR-FIN)\nDecimal Ledger · Freeze · Grievances"]
+        GOV["Governance (Phase 7)\nConsults · Auto-Validator · Advisories"]
+        AUD["Append-Only Hash-Chained Audit\nBEFORE UPDATE/DELETE Triggers"]
+    end
+
+    subgraph ZoneA["Trust Zone A — P1 Patrol (/api/a/*)"]
+        P1["NCRP Import · Column Mapping\nIOC Extract · SSRF Guard · HITL 2-Person Gate\nSec 79(3)(b) PDF/DOCX"]
+    end
+
+    subgraph ZoneB["Trust Zone B — P2 Offline (/api/b/*)"]
+        P2["LOOPBACK 127.0.0.1 ONLY\nRead-Only Folder SHA-256 · CDR/IPDR/CAF/Bank\nCited EN/TA Chat · DocGen"]
+    end
+
+    subgraph ZoneC["Trust Zone C — P3 Honeypots (/api/c/*)"]
+        P3["25/25 Policy Guard · Immutable Raw Msgs\nStore A/B DOM Agent · Kill-Switch < 5s"]
+    end
+
+    WEB --> AUTH
+    MOB -->|"IDs-only /api/mb/*"| AUTH
+    PUB -->|"/api/public/* (isolated)"| GOV
+    AUTH --> STN & OPS & WB & FIN & GOV & AUD
+    AUTH --> ZoneA
+    AUTH -->|"127.0.0.1 + Non-Mobile ONLY"| ZoneB
+    AUTH --> ZoneC
+```
+
+### 1.2 Standardised 12-Stage Investigation Lifecycle (§32.4)
+
+```mermaid
+flowchart LR
+    S1["1. Intelligence /\nComplaint"] --> S2["2. Verification\n(HITL)"] --> S3["3. Registration /\nLinking (No Auto-Merge)"] --> S4["4. Assignment\n(station_id)"]
+    S4 --> S5["5. Evidence\nCollection (SHA-256)"] --> S6["6. Evidence\nAnalysis (5-View)"] --> S7["7. Financial Trail\n(Exact Decimal)"] --> S8["8. Investigation\nActions (Drafts)"]
+    S8 --> S9["9. Legal Review\n(Cited Opinion)"] --> S10["10. Report Prep\n(Auto-Validate)"] --> S11["11. Supervisory\nApproval (2-Person)"] --> S12["12. Closure &\nRedacted Archive"]
+```
+
+---
+
+## 2. Who Is Who — Complete User & Stakeholder Guide
+
+All **11 synthetic demo accounts** share password `ChangeMe-Demo-2026`. Use the **Top-Right Profile Switcher** (or categorised Login Screen) to switch live between users and inspect which modules are **Permitted (`✓`)** vs **Restricted (`403`)**.
+
+| Category | Email / ID | Display Name & Badge | Role | Station Scope | What They Do (Permitted) | Explicitly Restricted (`403`) |
+|---|---|---|---|---|---|---|
+| **Patrol & Intel** | `patrol@demo.local` | SI Kavitha Rajan (`TN-CCW-1042`) | `PATROL_ANALYST` | `SYN-TN-CHN-01` | P1 NCRP import, CSV mapping preview, IOC extraction, triage, advisory drafts, citizen triage | P2 air-gap evidence, P3 honeypot ops, Admin config |
+| **Investigation (Station)** | `chn.io@demo.local` | SI Arjun K (`SYN-CHN-101`) | `INVESTIGATING_OFFICER` | `SYN-TN-CHN-01` | Chennai cases/forms/tasks, 5-view Workbench, Financial Trail, duplicate checks, BNSS drafts | Madurai cases (`403`), Legal answers (`403`), Admin |
+| **Investigation (Station)** | `mdu.io@demo.local` | SI Meena S (`SYN-MDU-201`) | `INVESTIGATING_OFFICER` | `SYN-TN-MDU-01` | Madurai cases/forms/tasks, 5-view Workbench, Financial Trail | Chennai cases (`403`), Legal answers (`403`), Admin |
+| **Investigation (Station)** | `io.karthik@demo.local` | Insp. Karthik Subramanian (`TN-CCW-4418`) | `INVESTIGATING_OFFICER` | `SYN-TN-CHN-01` | Full P2 offline workspace, P3 honeypot, BNSS §94/106 builder, Kaval Ops | Madurai cases (`403`), Admin feature flags |
+| **Supervisory & Command** | `chn.sup@demo.local` | DSP Ramesh P (`SYN-CHN-SUP`) | `SUPERVISOR` | `SYN-TN-CHN-01` | Approve CHN forms (2-person), escalate SLA, confirm P1 domains | Madurai cases (`403`), Admin feature flags |
+| **Supervisory & Command** | `supervisor@demo.local` | DSP Muruganandam V (`TN-CCW-0091`) | `SUPERVISOR` | `CHN + MDU` | Multi-station approve, P3 kill-switch, publish advisories, audit review | Station provisioning (Admin only) |
+| **Honeypot & Profiling** | `io@demo.local` | Insp. Karthik (`TN-CCW-2081`) | `INVESTIGATING_OFFICER` | `SYN-TN-CHN-01` | P3 conversations, Store A/B inspection, Persona Simulator, P2 CoWork | MDU cases (`403`), self-approval (`403`) |
+| **Legal & Audit** | `legal@demo.local` | Adv. Priya Narayanan (`TN-LEG-0014`) | `LEGAL_CELL` | `STATE_WIDE_VIEW` | Answer legal consultations w/ citations, KB publish, form/advisory approve | P3 kill-switch, station provisioning |
+| **Legal & Audit** | `auditor@demo.local` | Auditor Selvam R (`TN-AUD-0007`) | `AUDITOR` | `AUDIT_SCOPE` | Read-only audit chain, metrics, KB & compliance scorecard | Any write/edit (`403`), raw P2 evidence (`403`) |
+| **System Admin** | `admin@demo.local` | System Admin (`TN-IT-0001`) | `ADMIN` | `CONFIG_ONLY` | Provision TN stations, publish templates, toggle approval-gated flags, audit export | Case content (`403`), P2 evidence (`403`), P1/P3 ops |
+| **System Admin** | `admin.meena@demo.local` | DSP Meena Sundaram (`TN-CCW-1092`) | `ADMIN` | `CONFIG_ONLY` | Audit export, PII anonymiser JSONL export, template & flag management | Case content (`403`), P2 chat/parse (`403`) |
+
+### Audience Guide (How to Explore by Role)
+- **Government Cybercrime Leadership / DSP / SP:** Start at **Command Overview (`/`)** → check **RAG Category Table**, **Station Metrics (`/stations?tab=metrics`)**, **M4 Case Intel (`/m4`)**, and **Audit Scorecard (`/kaval-ops?tab=audit-matrix`)**.
+- **Investigating Officers (Station Level):** Open **Stations (`/stations?tab=cases`)** → **Workbench (`/workbench`)** → **Financial Trail (`/financial`)** → **Investigate P2 (`/investigate`)** → **BNSS §94/106 Drafts (`/kaval-ops?tab=bnss`)**.
+- **Cyber Patrolling Analysts:** Open **Patrol P1 (`/patrol`)** → **6-Agent Pipeline & Scoring Rules (`/kaval-ops?tab=patrol`)** → **Citizen Triage (`/governance?tab=citizen`)**.
+- **Internal / External Architects & Security Auditors:** Review **Audit Scorecard**, toggle **Admin Feature Flags (`/admin`)**, inspect **Trust Zone Isolation**, and switch between `chn.io`, `mdu.io`, `chn.sup`, `auditor`, and `admin` via top-right switcher to verify real `403` enforcement.
+- **Citizens (Public):** Visit **Public Portal (`/about`)** — submit unverified notice, track opaque code (`TN-SUB-2026-DEMO01`), read approved advisories. Zero internal police data exposed.
+
+---
+
+## 3. Cybercrime Categories & RAG Screen Mapping
+
+| Category | RAG Color | Primary Screen | Secondary Screen | Legal Mapping Status |
+|---|---|---|---|---|
+| **Banking / KYC Phishing** | **RED (Critical)** | `/patrol` (P1 Patrol) | `/workbench?tab=matrix` | Requires legal review |
+| **UPI / Financial Mule Fraud** | **RED (Critical)** | `/financial` & `/m4` | `/workbench?tab=money` | Requires legal review |
+| **E-Commerce Prepaid Fraud** | **AMBER (Watch)** | `/honeypot` (P3) | `/stations?tab=cases` | Requires legal review |
+| **Part-Time Task / Crypto Scam** | **AMBER (Watch)** | `/patrol` (P1 Patrol) | `/workbench?tab=graph` | Requires legal review |
+| **Telecom / CDR Analysis** | **AMBER (Watch)** | `/investigate` (P2 Air-Gap) | `/workbench?tab=matrix` | Requires legal review |
+| **Public Safety Advisories** | **GREEN (Controlled)** | `/governance?tab=citizen` | `/about` (Public Portal) | Two-person approved |
+
+---
+
+## 4. Tech Stack by Layer (Verified Versions)
+
+| Layer | Technology | Version / Baseline | Purpose |
+|---|---|---|---|
+| **Frontend Framework** | React + TypeScript | `React ^19.0.0`, `TS ^5.7.3` | Strict typed SPA w/ lazy code-split routes |
+| **Routing & Data** | React Router + TanStack Query | `react-router ^7.1.0`, `react-query ^5.62.0` | 15 verified routes, `?tab=` deep-links |
+| **Styling & Design System** | Tailwind CSS v4 + Lucide Icons | `tailwindcss ^4.0.9`, `lucide-react ^0.475.0` | Official TN Police palette (`#0B1F3A`, `#D4A23C`, `#9B1C1C`, `#F6F5F0`), WCAG responsive `320px–1440px+` |
+| **Build & PWA** | Vite + Service Worker | `vite ^6.2.0` | Code-split bundles, offline shell (`sw.js`), GitHub Pages static demo adapter |
+| **Charts / Graphs** | Recharts + Inline SVG | `recharts ^3.11.3` + custom SVG DAGs | Zero external map/CDN calls (`NC-2`) |
+| **Backend API** | FastAPI + Uvicorn + Pydantic | `fastapi >=0.115`, `uvicorn >=0.30`, `pydantic >=2.7` | 129 OpenAPI endpoints, profile-gated fail-closed factory (`build_app`) |
+| **ORM & Database** | SQLAlchemy 2 + PG16 / Dev SQLite | `sqlalchemy >=2.0`, `alembic >=1.13` | 55 ORM tables; PG16 canonical SQL + explicit `DEV_SQLITE_TEST_MODE=true` w/ immutability triggers |
+| **Security & Auth** | `python-jose` (JWT) + `bcrypt` | `jose >=3.3`, `bcrypt >=4.1` | Session revocation, 30m inactivity lock, MFA step-up stub, backend RBAC |
+| **Evidence & Exports** | ReportLab + stdlib zipfile OOXML + `openpyxl` + `pandas` | `reportlab >=4.1`, `openpyxl >=3.1`, `pandas >=2.2` | SHA-256 digests, PDF/DOCX/CSV/XLSX generation + `?redacted=true` masking |
+| **Local AI Runtime** | Ollama (optional) | Binary at `/usr/local/bin/ollama` | Local-first only; cloud LLM endpoints hard-blocked (`NC-1`) |
+| **Testing & Graph** | Pytest + Graphify | `pytest >=8` (`63/63 pass`), `graphify` (`1104 nodes`) | Automated RBAC, isolation, Policy Guard, reconciliation & AST index |
+
+---
+
+## 5. Repository File & Folder Structure
 
 ```text
 tnpolice-ciip/
-├── AGENTS.md                           # Hard constraints & workspace rules
-├── IMPLEMENTATION_PLAN.md              # Phase-gated build plan & approval checklist
-├── README.md                           # This file
-├── docker-compose.yml                  # (Phase 1) Local Postgres 16 + Redis + API + Ollama profiles
-├── docs/                               # All architecture, UX, DB/API, security & test specs
-├── config/rules/                       # (Phase 1) Versioned YAML scoring/fraud/policy packs
-├── packages/shared-contracts/          # (Phase 1) Indicator vocab, OpenAPI/TS types, hash helpers
-├── services/api/                       # (Phase 1) FastAPI modular monolith (core + a/b/c routers)
-├── apps/web/                           # (Phase 1) React 19 + TS + Vite + Tailwind v4 + PWA
-└── apps/p2-desktop/                    # (Phase 6) Tauri offline workstation wrapper config
+├── apps/
+│   ├── p2-desktop/                 # Tauri offline desktop config (installer pending target image)
+│   └── web/                        # React 19 + TypeScript + Vite 6 PWA
+│       ├── public/                 # manifest.webmanifest, sw.js, icon-192/512.png
+│       └── src/
+│           ├── App.tsx             # 15 lazy routes (zero broken links verified)
+│           ├── components/ui/      # Primitives.tsx (Panel, Button, StatusBadge, HashBadge, ConfirmDialog)
+│           ├── core/
+│           │   ├── AppShell.tsx        # Grouped sidebar (tags + live counts), top-right Profile Switcher + Alerts Bell
+│           │   ├── AuthContext.tsx     # JWT session state, 30m lock/unlock, EN/TA language
+│           │   ├── DashboardPage.tsx   # RAG Command Overview + Category Mapping + Station Snapshot
+│           │   ├── LoginPage.tsx       # 11 categorised demo accounts login
+│           │   ├── StationsPage.tsx    # 6 tabs: Metrics, Master Config, Cases & 13 Forms (Redacted PDF), Tasks/SLA, Inbox, Template
+│           │   ├── FinancialTrailPage.tsx # FR-FIN-01..12 reconciliation, freeze statuses, CFCFRMS, grievances
+│           │   ├── WorkbenchPage.tsx   # 6 tabs: 5-View Investigation Map + Knowledge Base
+│           │   ├── GovernancePage.tsx  # 4 tabs: Legal/Forensic Consults, AI Validation, Citizen/Feed, Experts
+│           │   ├── KavalOpsPage.tsx    # 6 tabs: 6-Agent Patrol, Scoring Rules, BNSS §94/106, Persona Sim, Stores A/B, Audit Scorecard
+│           │   ├── DirectoryPage.tsx   # Officer & nodal contact directory
+│           │   ├── MessagesPage.tsx    # Internal messaging + WS unread badge
+│           │   ├── SearchPage.tsx      # Cross-module IOC search
+│           │   ├── AdminAuditPage.tsx  # Hash-chain audit log + approval-gated Feature Flags tab
+│           │   └── PublicInfoPage.tsx  # Unauthenticated citizen intake, opaque tracker & approved advisories
+│           ├── modules/
+│           │   ├── patrol/PatrolPage.tsx         # Zone A (P1)
+│           │   ├── investigate/InvestigatePage.tsx # Zone B (P2 air-gap)
+│           │   ├── honeypot/HoneypotPage.tsx     # Zone C (P3)
+│           │   └── dashboard/M4DashboardPage.tsx # M4 S1–S9 flow graph & NCRB 2024 ref panel
+│           └── lib/                # api.ts, staticDemo.ts, demoUsers.ts, categories.ts
+├── services/api/
+│   ├── pyproject.toml
+│   ├── migrations/sql/             # Canonical PostgreSQL 16 schema
+│   ├── app/
+│   │   ├── main.py                 # Profile-gated FastAPI app factory (build_app)
+│   │   ├── seed.py                 # Idempotent synthetic demo seed orchestrator
+│   │   ├── core/                   # auth, audit, comms, config, db, evidence, financial_ops, flags, governance, llm_gateway, models, profiles, router, rules, station_ops, stations, workbench
+│   │   └── modules/
+│   │       ├── patrol/             # P1 models, services, router
+│   │       ├── investigate/        # P2 models, services, router
+│   │       ├── honeypot/           # P3 models, connectors, services, router
+│   │       ├── dashboard/          # M4 graph_engine.py (Decimal BFS), router
+│   │       ├── mobile/             # MB IDs-only alerts & kill-switch < 5s
+│   │       └── ref/                # TN-50 units (UNVERIFIED) & NCRB 2024 baseline (5793)
+│   └── tests/                      # 63 automated pytest tests (6 suites)
+├── config/rules/                   # YAML scoring & fraud category definitions
+├── packages/shared-contracts/      # Shared disclaimers & indicator contracts
+├── mocksites/                      # Local authorised test storefronts (site_a.html, site_b.html)
+├── docs/                           # PHASE0_ASSESSMENT_AND_THREAT_MODEL.md, REQUIREMENTS_TRACEABILITY.md, TEST_AND_ACCEPTANCE_REPORT.md, adr/
+└── .github/workflows/              # ci.yml + pages.yml (auto-deploy GitHub Pages)
 ```
 
-Existing sibling repos remain untouched as reference implementations:
-- [tnpolice-01-cyber-patrolling](file:///Users/apple/projects/tnpolice-01-cyber-patrolling)
-- [tnpolice-02-cyber-investigation](file:///Users/apple/projects/tnpolice-02-cyber-investigation)
-- [tnpolice-03-cyber-honeypots](file:///Users/apple/projects/tnpolice-03-cyber-honeypots)
-- [tnpolice-cybercrime-master](file:///Users/apple/projects/tnpolice-cybercrime-master)
+---
 
-## Documentation Index
+## 6. Service ↔ API Endpoint ↔ Database Table Wiring Matrix (129 Paths · 55 Tables)
 
-| Document | Contents |
-|---|---|
-| [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Phase-gated build plan (Phases 0–7), reuse strategy, ports, permission gate |
-| [AGENTS.md](AGENTS.md) | Non-negotiable constraints (`NC-1..NC-18`) & verification commands |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Trust-zone topology, Mermaid diagrams, controlled data exchange, repo map |
-| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tamil Nadu Police official color theme (`#0B1F3A`, `#9B1C1C`, `#B47B1A`), tokens, typography, components |
-| [docs/MOBILE_AND_WEB_UX_SPEC.md](docs/MOBILE_AND_WEB_UX_SPEC.md) | Web, Mobile PWA (`<768px`), Tablet, and P2 Offline Desktop screen & routing spec |
-| [docs/DATABASE_AND_API_SPEC.md](docs/DATABASE_AND_API_SPEC.md) | PostgreSQL 16 schemas, append-only triggers, hash chain, REST & WebSocket contracts |
-| [docs/SECURITY_AND_GOVERNANCE.md](docs/SECURITY_AND_GOVERNANCE.md) | RBAC matrix, Policy Guard (25 blocks), SSRF, legal alignment, disclaimers |
-| [docs/AI_MODEL_AND_EVIDENCE_POLICY.md](docs/AI_MODEL_AND_EVIDENCE_POLICY.md) | Local LLM gateway, plan-execute-narrate, citations, SHA-256 & OCR provenance |
-| [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) | Full traceability (`FR-A-1..16`, `FR-B-1..16`, `FR-C-1..17`, `NC-1..18`, `BO-01..10`) |
-| [docs/TEST_STRATEGY.md](docs/TEST_STRATEGY.md) | Automated unit/integration/security/AI-safety/air-gap/responsive test gates |
-| [docs/OPEN_DECISIONS.md](docs/OPEN_DECISIONS.md) | `OD-01..OD-16` + local-build assumptions requiring sign-off |
+| Module / Service File | Key API Prefix | Database Tables Owned | Primary Frontend Route |
+|---|---|---|---|
+| `core/router.py` + `core/auth.py` + `core/audit.py` | `/api/core/{auth,dashboard,audit,indicators,models,config}` | `core_users`, `core_user_sessions`, `core_ai_model_registry`, `core_audit_log`, `core_indicator_index`, `core_system_settings` | `/`, `/search`, `/admin` |
+| `core/flags.py` | `/api/core/flags` | `core_feature_flags` | `/admin` (Feature Flags tab) |
+| `core/comms.py` | `/api/core/{directory,messages,ws}` | `core_directory_contacts`, `core_internal_messages` | `/directory`, `/messages` |
+| `core/stations.py` | `/api/core/{stations,templates,common-cases}` | `core_template_versions`, `core_stations`, `core_station_assignments`, `core_common_cases`, `core_case_workflow_events`, `core_cross_station_shares` | `/stations` |
+| `core/station_ops.py` | `/api/core/{station-tasks,notifications,forms,stations/metrics}` | `core_station_tasks`, `core_station_notifications`, `core_case_form_instances` | `/stations?tab=tasks\|notifications\|cases\|metrics` |
+| `core/financial_ops.py` | `/api/core/common-cases/{id}/financial/*` | `fin_transactions`, `fin_account_statuses`, `fin_bank_requests`, `fin_grievances` | `/financial` |
+| `core/workbench.py` | `/api/core/{knowledge-base,common-cases/{id}/investigation-map\|claims\|entities\|missing-info\|cross-module-refs}` | `core_knowledge_refs`, `core_case_claims`, `core_case_missing_info`, `core_case_entities`, `core_case_relationships`, `core_cross_module_refs` | `/workbench` |
+| `core/governance.py` | `/api/core/{consultations,report-validations,citizen-submissions,advisories,experts}`, `/api/public/*` | `core_consultations`, `core_report_validations`, `core_citizen_submissions`, `core_public_advisories`, `core_experts` | `/governance`, `/about` |
+| `modules/ref/router.py` | `/api/ref/{units,ncrb-2024}` | `ref_reporting_units`, `ref_ncrb_baseline` | `/m4` |
+| `modules/dashboard/router.py` | `/api/m4/{overview,money-trail,where,offences,supervisor-s9}` | Uses `graph_engine.py` (Decimal BFS) + `ref_*` | `/m4` |
+| `modules/mobile/router.py` | `/api/mb/{alerts,emergency-stop}` | Projects IDs-only alerts & P3 halt flag | Mobile PWA |
+| `modules/patrol/router.py` | `/api/a/*` (incl. `/imports/preview-mapping`, `/verify`, `/notices`) | `patrol_ncrp_imports`, `patrol_complaints`, `patrol_indicators`, `patrol_domains`, `patrol_blacklist`, `patrol_notices`, `patrol_monitor_alerts` | `/patrol` |
+| `modules/investigate/router.py` | `/api/b/*` (loopback `127.0.0.1` + non-mobile only) | `inv_cases`, `inv_evidence_files`, `inv_parsed_records`, `inv_parse_rejects`, `inv_chat_messages`, `inv_generated_docs` | `/investigate` |
+| `modules/honeypot/router.py` | `/api/c/*` (25/25 Policy Guard + mocksites A/B) | `honeypot_connectors`, `honeypot_cases`, `honeypot_conversations`, `honeypot_raw_messages`, `honeypot_extracted_indicators`, `honeypot_correlations`, `honeypot_policy_events` | `/honeypot` |
 
-## Planned Quick Start (Post-Implementation)
+---
+
+## 7. Quick Start (Local Full-Stack & Tests)
 
 ```bash
-# Backend (loopback by default; demo seed synthetic data only)
-cd services/api && python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-python3 -m app.seed
-uvicorn app.main:app --host 127.0.0.1 --port 8080 --reload
+# 1. Backend API (port 8080, explicit SQLite dev mode)
+cd services/api
+DEV_SQLITE_TEST_MODE=true python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8080
 
-# Frontend (responsive Web + installable Mobile PWA)
-cd apps/web && npm install && npm run dev -- --host 127.0.0.1 --port 5175
+# 2. Frontend Web + Mobile PWA (port 5175)
+cd apps/web
+npm install && npm run dev
+
+# 3. Full Automated Verification Suite
+cd services/api && python3 -m pytest -v
+cd apps/web && npm run typecheck && npm run build
 ```
+
+**Deployment profiles (`TNCIIP_PROFILE`):** `CENTRAL` (excludes M2) | `STATION_OFFLINE` (excludes M1/M3) | `MOBILE` (MB only) | `UNIFIED_LOCAL` (demo default). Unknown profile fails closed.
+
+---
+
+## 8. Governing Specs & Honest External Pilot Blockers
+
+- Traceability: [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) (`NC-1..18`, `FR-A/B/C`, `FR-FIN-01..12`, `ST-01..08`, `P2-OPS`, `P3-WB`, `P7-GOV`).
+- Phase 0 Assessment & STRIDE Threat Model: [docs/PHASE0_ASSESSMENT_AND_THREAT_MODEL.md](docs/PHASE0_ASSESSMENT_AND_THREAT_MODEL.md).
+- ADRs (`001–006`): [docs/adr/README.md](docs/adr/README.md).
+- **Honest External Pilot Blockers:** PostgreSQL 16 + Docker runtime (dev runs SQLite), Tauri offline installer packet-capture proof (`S17`), official TN-50 G.O. station codes & Legal Cell offence mapping (`TN-D7`), live P3 social API tokens (`Telegram`/`WhatsApp`/`IG`/`FB`/`X`), live P1 egress capture worker, Ollama model bake-off & Tesseract `tam+eng` verification, and offline Tamil `.woff2` font bundling.

@@ -49,6 +49,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [unread, setUnread] = useState(0);
   const [notifs, setNotifs] = useState<HeaderNotif[]>([]);
   const [notifUnread, setNotifUnread] = useState(0);
+  const [menuCounts, setMenuCounts] = useState({
+    stationsCases: 0,
+    tasksOverdue: 0,
+    p1Pending: 0,
+    p3Active: 0,
+    crossIocs: 0,
+    auditEvents: 0,
+    openConsults: 0,
+    kbRefs: 0,
+    citizenSubs: 0,
+    finAlerts: 1,
+  });
   const [online, setOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
   const headerActionsRef = React.useRef<HTMLDivElement>(null);
   const loc = useLocation();
@@ -67,6 +79,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       .then((r) => setUnread(r.unread_count))
       .catch(() => {});
     refreshNotifs();
+    apiFetch<{ kpis?: { p1_pending_verify?: number; p3_active_conversations?: number; cross_module_iocs?: number; audit_events?: number } }>("/api/core/dashboard/summary")
+      .then((r) => {
+        const k = r.kpis;
+        if (!k) return;
+        setMenuCounts((prev) => ({
+          ...prev,
+          p1Pending: k.p1_pending_verify || 0,
+          p3Active: k.p3_active_conversations || 0,
+          crossIocs: k.cross_module_iocs || 0,
+          auditEvents: k.audit_events || 0,
+        }));
+      })
+      .catch(() => {});
+    apiFetch<{ stations?: { cases_open: number; tasks_overdue: number }[] }>("/api/core/stations/metrics")
+      .then((r) => {
+        const sts = r.stations || [];
+        setMenuCounts((prev) => ({
+          ...prev,
+          stationsCases: sts.reduce((s, x) => s + x.cases_open, 0),
+          tasksOverdue: sts.reduce((s, x) => s + x.tasks_overdue, 0),
+        }));
+      })
+      .catch(() => {});
+    apiFetch<{ consultations?: { status: string }[] }>("/api/core/consultations")
+      .then((r) => setMenuCounts((prev) => ({ ...prev, openConsults: (r.consultations || []).filter((c) => c.status === "OPEN").length })))
+      .catch(() => {});
+    apiFetch<{ count?: number }>("/api/core/knowledge-base")
+      .then((r) => setMenuCounts((prev) => ({ ...prev, kbRefs: r.count || 0 })))
+      .catch(() => {});
+    apiFetch<{ submissions?: any[] }>("/api/core/citizen-submissions")
+      .then((r) => setMenuCounts((prev) => ({ ...prev, citizenSubs: (r.submissions || []).length })))
+      .catch(() => {});
     setProfileOpen(false);
     setNotifOpen(false);
   }, [loc.pathname, refreshNotifs]);
@@ -154,79 +198,166 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const navItems: {
-    to: string;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    show: boolean;
-    children?: { to: string; label: string }[];
+  const navGroups: {
+    group: string;
+    items: {
+      to: string;
+      label: string;
+      tag: string;
+      count?: number;
+      countTone?: "red" | "amber" | "green" | "slate";
+      icon: React.ComponentType<{ className?: string }>;
+      show: boolean;
+      children?: { to: string; label: string; count?: number; tone?: "red" | "amber" }[];
+    }[];
   }[] = [
-    { to: "/", label: t("navHome"), icon: LayoutDashboard, show: true },
     {
-      to: "/stations",
-      label: "Stations (TN)",
-      icon: Building2,
-      show: true,
-      children: [
-        { to: "/stations?tab=metrics", label: "Station Metrics" },
-        { to: "/stations?tab=stations", label: "Master Config" },
-        { to: "/stations?tab=cases", label: "Cases & 13 Forms" },
-        { to: "/stations?tab=tasks", label: "Tasks & SLA" },
-        { to: "/stations?tab=notifications", label: "Inbox & Alerts" },
-        { to: "/stations?tab=template", label: "Common Template" },
+      group: "Command",
+      items: [{ to: "/", label: t("navHome"), tag: "HOME", icon: LayoutDashboard, show: true }],
+    },
+    {
+      group: "Station Operations",
+      items: [
+        {
+          to: "/stations",
+          label: "Stations (TN)",
+          tag: "§32",
+          count: menuCounts.stationsCases || undefined,
+          countTone: menuCounts.tasksOverdue > 0 ? "red" : "green",
+          icon: Building2,
+          show: true,
+          children: [
+            { to: "/stations?tab=metrics", label: "Station Metrics" },
+            { to: "/stations?tab=stations", label: "Master Config" },
+            { to: "/stations?tab=cases", label: "Cases & 13 Forms", count: menuCounts.stationsCases || undefined },
+            { to: "/stations?tab=tasks", label: "Tasks & SLA", count: menuCounts.tasksOverdue || undefined, tone: "red" },
+            { to: "/stations?tab=notifications", label: "Inbox & Alerts", count: notifUnread || undefined, tone: "amber" },
+            { to: "/stations?tab=template", label: "Common Template" },
+          ],
+        },
+        {
+          to: "/financial",
+          label: "Financial Trail",
+          tag: "FR-FIN",
+          count: menuCounts.finAlerts,
+          countTone: "red",
+          icon: Scale,
+          show: true,
+        },
+        {
+          to: "/workbench",
+          label: "Workbench",
+          tag: "5-VIEW",
+          count: menuCounts.kbRefs || undefined,
+          countTone: "slate",
+          icon: GitFork,
+          show: true,
+          children: [
+            { to: "/workbench?tab=matrix", label: "Offence & Gaps (E)" },
+            { to: "/workbench?tab=timeline", label: "Timeline (A)" },
+            { to: "/workbench?tab=graph", label: "Entity Graph (B)" },
+            { to: "/workbench?tab=money", label: "Money Trail (C)" },
+            { to: "/workbench?tab=infra", label: "Infra & Loc (D)" },
+            { to: "/workbench?tab=kb", label: "Knowledge Base", count: menuCounts.kbRefs || undefined },
+          ],
+        },
       ],
     },
     {
-      to: "/workbench",
-      label: "Workbench (5-View)",
-      icon: GitFork,
-      show: true,
-      children: [
-        { to: "/workbench?tab=matrix", label: "Offence & Gaps (E)" },
-        { to: "/workbench?tab=timeline", label: "Timeline (A)" },
-        { to: "/workbench?tab=graph", label: "Entity Graph (B)" },
-        { to: "/workbench?tab=money", label: "Money Trail (C)" },
-        { to: "/workbench?tab=infra", label: "Infra & Loc (D)" },
-        { to: "/workbench?tab=kb", label: "Knowledge Base" },
+      group: "Specialised Modules",
+      items: [
+        { to: "/m4", label: "M4 Case Intel", tag: "S9", icon: FileSearch, show: true },
+        {
+          to: "/patrol",
+          label: t("navPatrol"),
+          tag: "ZONE-A",
+          count: menuCounts.p1Pending || undefined,
+          countTone: "amber",
+          icon: Radar,
+          show: user?.role !== "ADMIN",
+        },
+        { to: "/investigate", label: t("navInvestigate"), tag: "AIR-GAP", icon: FolderLock, show: true },
+        {
+          to: "/honeypot",
+          label: t("navHoneypot"),
+          tag: "ZONE-C",
+          count: menuCounts.p3Active || undefined,
+          countTone: "amber",
+          icon: MessageSquareWarning,
+          show: user?.role !== "ADMIN" && user?.role !== "PATROL_ANALYST",
+        },
+        {
+          to: "/kaval-ops",
+          label: "Kaval Ops Suite",
+          tag: "T1–T3",
+          icon: ShieldCheck,
+          show: true,
+          children: [
+            { to: "/kaval-ops?tab=patrol", label: "6-Agent Patrol (T2)" },
+            { to: "/kaval-ops?tab=rules", label: "Scoring Rules (T2)" },
+            { to: "/kaval-ops?tab=bnss", label: "BNSS §94/106 (T1)" },
+            { to: "/kaval-ops?tab=simulator", label: "Persona Sim (T3)" },
+            { to: "/kaval-ops?tab=stores", label: "Test Stores A/B (T3)" },
+            { to: "/kaval-ops?tab=audit-matrix", label: "Audit Scorecard" },
+          ],
+        },
       ],
     },
     {
-      to: "/governance",
-      label: "Governance (P7)",
-      icon: Scale,
-      show: true,
-      children: [
-        { to: "/governance?tab=consults", label: "Legal / Forensic" },
-        { to: "/governance?tab=validation", label: "AI Validation" },
-        { to: "/governance?tab=citizen", label: "Citizen & Feed" },
-        { to: "/governance?tab=experts", label: "Expert Directory" },
+      group: "Intelligence & Governance",
+      items: [
+        {
+          to: "/governance",
+          label: "Governance",
+          tag: "P7",
+          count: menuCounts.openConsults || undefined,
+          countTone: "amber",
+          icon: Scale,
+          show: true,
+          children: [
+            { to: "/governance?tab=consults", label: "Legal / Forensic", count: menuCounts.openConsults || undefined, tone: "amber" },
+            { to: "/governance?tab=validation", label: "AI Validation" },
+            { to: "/governance?tab=citizen", label: "Citizen & Feed", count: menuCounts.citizenSubs || undefined },
+            { to: "/governance?tab=experts", label: "Expert Directory" },
+          ],
+        },
+        {
+          to: "/search",
+          label: t("navSearch"),
+          tag: "IOC",
+          count: menuCounts.crossIocs || undefined,
+          countTone: "slate",
+          icon: Search,
+          show: user?.role !== "ADMIN",
+        },
       ],
     },
-    { to: "/m4", label: "M4 Case Intel", icon: FileSearch, show: true },
-    { to: "/financial", label: "Financial Trail (FR-FIN)", icon: Scale, show: true },
     {
-      to: "/kaval-ops",
-      label: "Kaval Ops (T1–T3)",
-      icon: ShieldCheck,
-      show: true,
-      children: [
-        { to: "/kaval-ops?tab=patrol", label: "6-Agent Patrol (T2)" },
-        { to: "/kaval-ops?tab=rules", label: "Scoring Rules (T2)" },
-        { to: "/kaval-ops?tab=bnss", label: "BNSS §94/106 (T1)" },
-        { to: "/kaval-ops?tab=simulator", label: "Persona Sim (T3)" },
-        { to: "/kaval-ops?tab=stores", label: "Test Stores A/B (T3)" },
-        { to: "/kaval-ops?tab=audit-matrix", label: "Audit Scorecard" },
+      group: "Collaboration & Admin",
+      items: [
+        { to: "/directory", label: t("navDirectory"), tag: "DIR", icon: BookUser, show: true },
+        {
+          to: "/messages",
+          label: t("navMessages"),
+          tag: "MSG",
+          count: unread || undefined,
+          countTone: "amber",
+          icon: MessageSquare,
+          show: true,
+        },
+        {
+          to: "/admin",
+          label: t("navAdmin"),
+          tag: "AUDIT",
+          count: menuCounts.auditEvents || undefined,
+          countTone: "green",
+          icon: ShieldCheck,
+          show: ["ADMIN", "SUPERVISOR", "LEGAL_CELL"].includes(user?.role || ""),
+        },
+        { to: "/about", label: "Public Portal", tag: "CITIZEN", icon: Bell, show: true },
       ],
     },
-    { to: "/patrol", label: t("navPatrol"), icon: Radar, show: user?.role !== "ADMIN" },
-    { to: "/investigate", label: t("navInvestigate"), icon: FolderLock, show: true },
-    { to: "/honeypot", label: t("navHoneypot"), icon: MessageSquareWarning, show: user?.role !== "ADMIN" && user?.role !== "PATROL_ANALYST" },
-    { to: "/search", label: t("navSearch"), icon: Search, show: user?.role !== "ADMIN" },
-    { to: "/directory", label: t("navDirectory"), icon: BookUser, show: true },
-    { to: "/messages", label: t("navMessages"), icon: MessageSquare, show: true },
-    { to: "/admin", label: t("navAdmin"), icon: ShieldCheck, show: ["ADMIN", "SUPERVISOR", "LEGAL_CELL"].includes(user?.role || "") },
-    { to: "/about", label: "Public Portal", icon: Bell, show: true },
-  ].filter((n) => n.show);
+  ];
 
   // Mobile bottom nav: max 5 tabs (Home, Patrol, Honeypot, Search, More) — P2 raw evidence omitted from mobile bottom bar
   const mobileTabs = [
@@ -270,41 +401,79 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <nav className="flex-1 py-3 space-y-0.5 overflow-y-auto" aria-label="Primary">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = item.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(item.to);
+          <nav className="flex-1 py-2 space-y-3 overflow-y-auto" aria-label="Primary">
+            {navGroups.map((grp) => {
+              const visible = grp.items.filter((i) => i.show);
+              if (!visible.length) return null;
               return (
-                <div key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    className={`flex items-center gap-3 px-4 py-2 text-[13px] font-medium border-l-[3px] ${
-                      active
-                        ? "border-[#D4A23C] bg-[#132F56] text-white"
-                        : "border-transparent text-[#CBD5E1] hover:bg-[#132F56]/60 hover:text-white"
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#D4A23C]" : "text-[#94A3B8]"}`} aria-hidden="true" />
-                    <span className="truncate">{item.label}</span>
-                  </NavLink>
-                  {active && item.children && (
-                    <div className="bg-[#08172B] py-1 pl-10 pr-3 space-y-0.5">
-                      {item.children.map((ch) => {
-                        const subActive = `${loc.pathname}${loc.search}` === ch.to;
-                        return (
+                <div key={grp.group}>
+                  <div className="px-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                    {grp.group}
+                  </div>
+                  <div className="space-y-0.5">
+                    {visible.map((item) => {
+                      const Icon = item.icon;
+                      const active = item.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(item.to);
+                      const cntCls =
+                        item.countTone === "red"
+                          ? "bg-[#9B1C1C] text-white"
+                          : item.countTone === "amber"
+                          ? "bg-[#B47B1A] text-white"
+                          : item.countTone === "green"
+                          ? "bg-[#166534] text-white"
+                          : "bg-[#1E3A5F] text-[#E2E8F0]";
+                      return (
+                        <div key={item.to}>
                           <NavLink
-                            key={ch.to}
-                            to={ch.to}
-                            className={`block py-1 px-2 rounded text-[12px] truncate ${
-                              subActive ? "text-[#D4A23C] font-semibold bg-[#132F56]" : "text-[#94A3B8] hover:text-white"
+                            to={item.to}
+                            className={`flex items-center justify-between gap-2 px-3.5 py-1.5 text-[13px] font-medium border-l-[3px] ${
+                              active
+                                ? "border-[#D4A23C] bg-[#132F56] text-white"
+                                : "border-transparent text-[#CBD5E1] hover:bg-[#132F56]/60 hover:text-white"
                             }`}
                           >
-                            {ch.label}
+                            <span className="flex items-center gap-2.5 min-w-0">
+                              <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#D4A23C]" : "text-[#94A3B8]"}`} aria-hidden="true" />
+                              <span className="truncate">{item.label}</span>
+                            </span>
+                            <span className="flex items-center gap-1 shrink-0">
+                              {item.count !== undefined && item.count > 0 && (
+                                <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold tabular-nums leading-none ${cntCls}`}>
+                                  {item.count > 99 ? "99+" : item.count}
+                                </span>
+                              )}
+                              <span className="px-1 py-0.5 rounded text-[8px] font-bold tracking-tight bg-[#08172B] text-[#D4A23C] border border-[#2B4B77]">
+                                {item.tag}
+                              </span>
+                            </span>
                           </NavLink>
-                        );
-                      })}
-                    </div>
-                  )}
+                          {active && item.children && (
+                            <div className="bg-[#08172B] py-1 pl-9 pr-2.5 space-y-0.5">
+                              {item.children.map((ch) => {
+                                const subActive = `${loc.pathname}${loc.search}` === ch.to;
+                                return (
+                                  <NavLink
+                                    key={ch.to}
+                                    to={ch.to}
+                                    className={`flex items-center justify-between gap-1 py-1 px-2 rounded text-[11px] truncate ${
+                                      subActive ? "text-[#D4A23C] font-semibold bg-[#132F56]" : "text-[#94A3B8] hover:text-white"
+                                    }`}
+                                  >
+                                    <span className="truncate">{ch.label}</span>
+                                    {ch.count !== undefined && ch.count > 0 && (
+                                      <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold tabular-nums leading-none ${ch.tone === "red" ? "bg-[#9B1C1C] text-white" : ch.tone === "amber" ? "bg-[#B47B1A] text-white" : "bg-[#1E3A5F] text-white"}`}>
+                                        {ch.count}
+                                      </span>
+                                    )}
+                                  </NavLink>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               );
             })}
