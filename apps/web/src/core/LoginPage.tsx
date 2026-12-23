@@ -8,6 +8,9 @@ import { Button, TnpShieldMark } from "../components/ui/Primitives";
 const DEMO_ACCOUNTS = [
   { label: "Patrol Analyst (P1)", email: "patrol@demo.local" },
   { label: "Investigating Officer (P2/P3)", email: "io@demo.local" },
+  { label: "Station A IO (SYN-TN-CHN-01)", email: "chn.io@demo.local" },
+  { label: "Station B IO (SYN-TN-MDU-01)", email: "mdu.io@demo.local" },
+  { label: "CHN Supervisor (Scoped)", email: "chn.sup@demo.local" },
   { label: "Supervisor (Approve/Kill)", email: "supervisor@demo.local" },
   { label: "Legal Cell (Review)", email: "legal@demo.local" },
   { label: "Admin (Audit/Users)", email: "admin@demo.local" },

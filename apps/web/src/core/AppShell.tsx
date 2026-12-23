@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router";
 import {
   Bell,
   BookUser,
+  Building2,
   FileSearch,
   FolderLock,
   LayoutDashboard,
@@ -106,6 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: "/honeypot", label: t("navHoneypot"), icon: MessageSquareWarning, show: user?.role !== "ADMIN" && user?.role !== "PATROL_ANALYST" },
     { to: "/search", label: t("navSearch"), icon: Search, show: user?.role !== "ADMIN" },
     { to: "/directory", label: t("navDirectory"), icon: BookUser, show: true },
+    { to: "/stations", label: "Stations (TN)", icon: Building2, show: true },
     { to: "/messages", label: t("navMessages"), icon: MessageSquare, show: true },
     { to: "/admin", label: t("navAdmin"), icon: ShieldCheck, show: ["ADMIN", "SUPERVISOR", "LEGAL_CELL"].includes(user?.role || "") },
   ].filter((n) => n.show);

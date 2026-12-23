@@ -308,6 +308,40 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
   }
   if (url === "/api/m4/offences") return { status: "Requires legal review", mappings: [], note: "Offence mapping table ships EMPTY until Legal Cell sign-off (TN-D7)." } as T;
   if (url === "/api/m4/supervisor-s9") return { ncrb_reference_panel: { total: 5793, it_act: 2417, ipc_bns: 3340, sll: 36, units: 50, reconciled: true } } as T;
+  if (url === "/api/core/stations") {
+    const mods = ["STATION_DASHBOARD","CASE_MANAGEMENT","CYBER_INTELLIGENCE","CYBER_PATROLLING","AI_INVESTIGATION_WORKSPACE_P2_OFFLINE","FINANCIAL_TRAIL_ANALYSIS","DIGITAL_EVIDENCE","ENTITY_RELATIONSHIP_INTELLIGENCE","DIGITAL_ENGAGEMENT_PROFILING","INTERNAL_COLLABORATION","LEGAL_FORENSIC_SUPPORT","REPORTS_APPROVALS","NOTIFICATIONS","POLICE_DIRECTORY","AUDIT"];
+    return {
+      state_code: "TN",
+      template_id: "TPL-TN-CCPS",
+      stations: [
+        { station_id: "SYN-TN-CHN-01", state_code: "TN", station_name: "Synthetic Chennai Cyber Crime PS (Demo)", station_code: null, district: "Chennai", commissionerate_or_range: "Chennai City", zone: "Chennai Zone", jurisdiction_text: "Synthetic demo jurisdiction — replace with verified TN Police notification", template_id: "TPL-TN-CCPS", provisioned_template_version: "1.0.0", modules_enabled: mods, is_active: true, data_origin: "SYNTHETIC_DEMO", verification_status: "UNVERIFIED", config_version: 1 },
+        { station_id: "SYN-TN-MDU-01", state_code: "TN", station_name: "Synthetic Madurai Cyber Crime PS (Demo)", station_code: null, district: "Madurai", commissionerate_or_range: "Madurai City", zone: "South Zone", jurisdiction_text: "Synthetic demo jurisdiction — replace with verified TN Police notification", template_id: "TPL-TN-CCPS", provisioned_template_version: "1.0.0", modules_enabled: mods, is_active: true, data_origin: "SYNTHETIC_DEMO", verification_status: "UNVERIFIED", config_version: 1 },
+      ],
+    } as T;
+  }
+  if (url === "/api/core/templates") {
+    return {
+      template_id: "TPL-TN-CCPS",
+      versions: [{
+        version: "1.0.0",
+        is_latest: true,
+        modules: ["STATION_DASHBOARD","CASE_MANAGEMENT","CYBER_INTELLIGENCE","CYBER_PATROLLING","AI_INVESTIGATION_WORKSPACE_P2_OFFLINE","FINANCIAL_TRAIL_ANALYSIS","DIGITAL_EVIDENCE","ENTITY_RELATIONSHIP_INTELLIGENCE","DIGITAL_ENGAGEMENT_PROFILING","INTERNAL_COLLABORATION","LEGAL_FORENSIC_SUPPORT","REPORTS_APPROVALS","NOTIFICATIONS","POLICE_DIRECTORY","AUDIT"],
+        stages: ["INTELLIGENCE_COMPLAINT","VERIFICATION","CASE_REGISTRATION_OR_LINKING","ASSIGNMENT","EVIDENCE_COLLECTION","EVIDENCE_ANALYSIS","FINANCIAL_TRAIL_INVESTIGATION","INVESTIGATION_ACTIONS","LEGAL_REVIEW","REPORT_PREPARATION","SUPERVISORY_APPROVAL","CLOSURE"],
+        forms: ["COMPLAINT_INTELLIGENCE_INTAKE","CASE_INFORMATION","SUSPECT_ENTITY_RECORDS","EVIDENCE_INVENTORY","FINANCIAL_ANALYSIS","BANK_TELECOM_REQUEST_DRAFTS","DIGITAL_EVIDENCE_ANALYSIS","CHRONOLOGY","PROGRESS_REPORT","LEGAL_REVIEW","AI_VALIDATION","SUPERVISORY_APPROVAL","CLOSURE"],
+        change_note: "Initial TN Cyber Crime PS standard workspace template (§32).",
+        published_by: "SYSTEM_SEED",
+      }],
+    } as T;
+  }
+  if (url === "/api/core/common-cases") {
+    return {
+      count: 2,
+      cases: [
+        { case_id: "demo-c-chn", case_ref: "TN-SYN-CHN-2026-0001", station_id: "SYN-TN-CHN-01", title: "Synthetic UPI Phishing Triage (Chennai Demo)", summary: "Static preview isolated to SYN-TN-CHN-01.", template_version: "1.0.0", current_stage: "VERIFICATION", status: "OPEN", access_via: "STATION_SCOPE", data_origin: "SYNTHETIC_DEMO" },
+        { case_id: "demo-c-mdu", case_ref: "TN-SYN-MDU-2026-0001", station_id: "SYN-TN-MDU-01", title: "Synthetic E-Commerce Prepaid Fraud (Madurai Demo)", summary: "Static preview isolated to SYN-TN-MDU-01.", template_version: "1.0.0", current_stage: "EVIDENCE_COLLECTION", status: "OPEN", access_via: "STATION_SCOPE", data_origin: "SYNTHETIC_DEMO" },
+      ],
+    } as T;
+  }
   if (url === "/api/a/domains") return { domains: DOMAINS } as T;
   if (url.startsWith("/api/a/domains/")) {
     const id = url.split("/")[4];

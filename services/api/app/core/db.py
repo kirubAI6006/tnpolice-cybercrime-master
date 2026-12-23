@@ -91,6 +91,7 @@ def init_db() -> None:
     from app.core import models as _core_models  # noqa: F401
     from app.core import comms as _core_comms  # noqa: F401
     from app.core import flags as _core_flags  # noqa: F401
+    from app.core import stations as _core_stations  # noqa: F401
     from app.modules.ref import router as _ref_models  # noqa: F401
     from app.modules.patrol import models as _patrol_models  # noqa: F401
     from app.modules.investigate import models as _inv_models  # noqa: F401

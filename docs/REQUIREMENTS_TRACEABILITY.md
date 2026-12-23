@@ -109,3 +109,16 @@
 | S9 / ADR-004 | M4 Case Intelligence Dashboard (S1–S9), deterministic BFS/Decimal flow graph (1–6 layers, split/merge/cycle), empty offence mapping, honest `UNAVAILABLE` I4C connectors | `services/api/app/modules/dashboard/`, `apps/web/src/modules/dashboard/M4DashboardPage.tsx` | `test_m4_graph_layers_1_to_6_exact_reconciliation`, `test_m4_synthetic_split_merge_cycle_and_empty_offence` | TESTED |
 | S15 / R9 | Mobile IDs-only alerts (`{id, module, type, severity}`) & emergency stop `< 5s` | `services/api/app/modules/mobile/router.py` | `test_mb_ids_only_alerts_and_kill_switch_under_5s` | TESTED |
 | S17 | `STATION_OFFLINE` installer image & packet-capture verification | Pending target workstation image | `T17` | BLOCKED |
+
+## 7. Standardised TN Police Station Operating Model (§32 & §33.1–33.7)
+
+| ID | Requirement | Role / UI / API / Data | Security Control | Test ID | Status |
+|---|---|---|---|---|---|
+| ST-01 | Two+ TN stations share one codebase & common template (`TPL-TN-CCPS`) | `StationsPage.tsx`, `/api/core/stations`, `core_stations` | `data_origin="SYNTHETIC_DEMO"`, `verification_status="UNVERIFIED"` | `test_st_1_2_3_...` | TESTED |
+| ST-02 | Standard 15-module workspace provisioned for every station | `STANDARD_MODULES_15`, `core_template_versions` | Role/authority/deployment gating | `test_st_1_2_3_...` | TESTED |
+| ST-03 | Immutable `station_id` reference; display name separate | `core_stations.station_id` PK | `PATCH` never alters PK; increments `config_version` | `test_st_1_2_3_...`, `test_st_6_7_8_9_...` | TESTED |
+| ST-04 | Backend station & case isolation (TN-only `state_code="TN"`) | `/api/core/common-cases`, `core_common_cases` | `403 STATION_ACCESS_DENIED` + audit deny; `400 TN_ONLY_VERSION_1` | `test_st_4_5_...`, `test_st_6_7_8_9_...` | TESTED |
+| ST-05 | Scoped supervisor sees authorised stations only; ADMIN metadata only | `core_station_assignments` (`SUPERVISOR_SCOPE`) | Backend filter + `403 ADMIN_NO_CASE_CONTENT` | `test_st_4_5_...` | TESTED |
+| ST-06 | Central template publish without rewriting historical cases | `POST /api/core/templates/publish` | Cases & workflow events pin `template_version` | `test_st_6_7_8_9_...` | TESTED |
+| ST-07 | Add 3rd station by configuration only (no code fork) | `POST /api/core/stations` (ADMIN) | Audited `STATION_PROVISIONED` | `test_st_6_7_8_9_...` | TESTED |
+| ST-08 | Time-bounded cross-station share, revoke & full audit trail | `/api/core/common-cases/{id}/share` + `/revoke` | `reason` + `expires_at` + `is_revoked` + immutable audit | `test_st_10_...` | TESTED |
