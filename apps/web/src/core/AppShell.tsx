@@ -203,6 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ],
     },
     { to: "/m4", label: "M4 Case Intel", icon: FileSearch, show: true },
+    { to: "/financial", label: "Financial Trail (FR-FIN)", icon: Scale, show: true },
     {
       to: "/kaval-ops",
       label: "Kaval Ops (T1–T3)",
@@ -662,6 +663,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <NavLink to="/kaval-ops" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                 Kaval Ops (T1–T3 & Audit)
+              </NavLink>
+              <NavLink to="/financial" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
+                <Scale className="w-4 h-4" aria-hidden="true" />
+                Financial Trail & Freeze (FR-FIN)
               </NavLink>
               <NavLink to="/directory" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
                 <BookUser className="w-4 h-4" aria-hidden="true" />

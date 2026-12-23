@@ -419,3 +419,28 @@ def list_models(_user: User = Depends(get_current_user), db: Session = Depends(g
             for m in rows
         ],
     }
+
+
+class MfaVerifyReq(BaseModel):
+    otp_code: str
+
+
+@router.post("/auth/mfa-verify")
+def verify_mfa_stepup(
+    body: MfaVerifyReq,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """FR-AUTH-02: Privileged MFA/TOTP step-up stub (DEMO_MFA_STUB — replace w/ real TOTP secret in pilot)."""
+    code = body.otp_code.strip()
+    if code != "123456":
+        raise HTTPException(status_code=403, detail="INVALID_MFA_CODE: Demo step-up expects 123456.")
+    record_audit(
+        db,
+        module_name="CORE",
+        action_type="MFA_STEPUP_VERIFIED",
+        user_id=user.user_id,
+        actor_role=user.role,
+        details={"mode": "DEMO_MFA_STUB"},
+    )
+    return {"verified": True, "mode": "DEMO_MFA_STUB", "user": user.username}

@@ -171,6 +171,8 @@ class CommonCase(Base):
     title: Mapped[str] = mapped_column(String(240))
     summary: Mapped[str] = mapped_column(Text, default="")
     classification: Mapped[str] = mapped_column(String(32), default="INTERNAL_OPERATIONAL")
+    record_type: Mapped[str] = mapped_column(String(24), default="COMPLAINT")  # COMPLAINT | INTEL_LEAD | FIR_CASE | ENQUIRY
+    secondary_jurisdictions_json: Mapped[str] = mapped_column(Text, default="[]")  # FR-JUR-02
     data_origin: Mapped[str] = mapped_column(String(32), default="SYNTHETIC_DEMO")
     assigned_user_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("core_users.user_id"), nullable=True)
     template_id: Mapped[str] = mapped_column(String(64), default=STANDARD_TEMPLATE_ID)
@@ -298,6 +300,8 @@ def _case_dict(c: CommonCase, access_via: str = "STATION_SCOPE") -> dict:
         "title": c.title,
         "summary": c.summary,
         "classification": c.classification,
+        "record_type": getattr(c, "record_type", "COMPLAINT") or "COMPLAINT",
+        "secondary_jurisdictions": json.loads(getattr(c, "secondary_jurisdictions_json", "[]") or "[]"),
         "data_origin": c.data_origin,
         "assigned_user_id": c.assigned_user_id,
         "template_id": c.template_id,
@@ -532,6 +536,8 @@ class CreateCommonCaseReq(BaseModel):
     title: str = Field(min_length=3, max_length=240)
     summary: str = ""
     classification: str = "INTERNAL_OPERATIONAL"
+    record_type: str = "COMPLAINT"
+    secondary_jurisdictions: list[str] = Field(default_factory=list)
 
 
 class StageTransitionReq(BaseModel):
@@ -768,6 +774,39 @@ def list_common_cases(
     return {"count": len(out), "cases": out}
 
 
+@router.get("/common-cases/duplicates")
+def detect_duplicate_cases(
+    title: str = Query(min_length=3),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """FR-CASE-04: Candidate duplicate detection by token Jaccard overlap — NEVER auto-merges."""
+    sids, state_wide = _user_station_scope(db, user)
+    tokens = {w for w in title.lower().split() if len(w) >= 3}
+    stmt = select(CommonCase)
+    if user.role != "ADMIN" and not state_wide:
+        if not sids:
+            return {"candidates": [], "auto_merged": False}
+        stmt = stmt.where(CommonCase.station_id.in_(list(sids)))
+    candidates = []
+    for c in db.execute(stmt).scalars().all():
+        ctoks = {w for w in c.title.lower().split() if len(w) >= 3}
+        if not tokens or not ctoks:
+            continue
+        score = len(tokens & ctoks) / len(tokens | ctoks)
+        if score >= 0.25:
+            candidates.append({
+                "case_id": c.case_id,
+                "case_ref": c.case_ref,
+                "station_id": c.station_id,
+                "title": c.title,
+                "similarity": round(score, 2),
+                "matched_tokens": sorted(tokens & ctoks),
+            })
+    candidates.sort(key=lambda x: x["similarity"], reverse=True)
+    return {"candidates": candidates, "auto_merged": False, "note": "Review candidate matches manually; never auto-merged (FR-CASE-04)."}
+
+
 @router.get("/common-cases/{case_id}")
 def get_common_case(case_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     c = db.execute(select(CommonCase).where(CommonCase.case_id == case_id)).scalar_one_or_none()
@@ -848,6 +887,9 @@ def create_common_case(
     latest = _latest_template(db)
     seq = len(db.execute(select(CommonCase).where(CommonCase.station_id == sid)).scalars().all()) + 1
     case_ref = f"TN-{sid}-2026-{seq:04d}"
+    rt = body.record_type.strip().upper()
+    if rt not in ("COMPLAINT", "INTEL_LEAD", "FIR_CASE", "ENQUIRY"):
+        raise HTTPException(status_code=400, detail="INVALID_RECORD_TYPE")
     cc = CommonCase(
         case_ref=case_ref,
         station_id=sid,
@@ -855,6 +897,8 @@ def create_common_case(
         title=body.title.strip(),
         summary=body.summary.strip(),
         classification=body.classification,
+        record_type=rt,
+        secondary_jurisdictions_json=json.dumps([j.strip().upper() for j in body.secondary_jurisdictions if j.strip()]),
         data_origin=st.data_origin,
         assigned_user_id=user.user_id,
         template_id=STANDARD_TEMPLATE_ID,

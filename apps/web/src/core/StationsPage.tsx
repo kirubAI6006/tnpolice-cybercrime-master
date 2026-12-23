@@ -527,6 +527,9 @@ export function StationsPage() {
                       <Button size="sm" variant="secondary" onClick={() => apiDownload(`/api/core/forms/${f.form_id}/export?fmt=pdf`, `${f.case_ref}_${f.form_type}_v${f.template_version}.pdf`)}>
                         <Download className="w-3.5 h-3.5" aria-hidden="true" /> PDF
                       </Button>
+                      <Button size="sm" variant="secondary" onClick={() => apiDownload(`/api/core/forms/${f.form_id}/export?fmt=pdf&redacted=true`, `${f.case_ref}_${f.form_type}_v${f.template_version}_REDACTED.pdf`)}>
+                        Redacted
+                      </Button>
                       <Button size="sm" variant="secondary" onClick={() => apiDownload(`/api/core/forms/${f.form_id}/export?fmt=docx`, `${f.case_ref}_${f.form_type}_v${f.template_version}.docx`)}>
                         DOCX
                       </Button>

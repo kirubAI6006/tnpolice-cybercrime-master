@@ -57,7 +57,8 @@ def test_p3_workbench_epistemic_tags_isolation_draft_and_5_views(client: TestCli
     mdu_io = _hdr(client, "mdu.io@demo.local")
     admin = _hdr(client, "admin@demo.local")
 
-    chn_case = client.get("/api/core/common-cases", headers=chn_io).json()["cases"][0]
+    chn_cases = client.get("/api/core/common-cases", headers=chn_io).json()["cases"]
+    chn_case = next(c for c in chn_cases if c["case_ref"] == "TN-SYN-CHN-2026-0001")
     cid = chn_case["case_id"]
 
     # Cross-station officer BLOCKED from Chennai 5-view Investigation Map & claims

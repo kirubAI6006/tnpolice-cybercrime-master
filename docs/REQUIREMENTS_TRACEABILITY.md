@@ -152,3 +152,14 @@
 | P7-GOV-03 | Citizen intake & opaque tracking code + triage queue | `/api/public/submissions`, `/api/core/citizen-submissions` | Strictly separated from police cases; internal triage notes NEVER leaked to public | `test_p7_citizen_intake_privacy_public_advisories_and_experts` | TESTED |
 | P7-GOV-04 | Approved public advisories feed (two-person publish gate) | `/api/core/advisories`, `/api/public/advisories` | `DRAFT` hidden from public; `403 SELF_APPROVAL_FORBIDDEN` | `test_p7_citizen_intake_privacy_public_advisories_and_experts` | TESTED |
 | P7-GOV-05 | Expert Directory & Specialty Routing | `/api/core/experts`, `GovernancePage.tsx` Experts tab | `UNVERIFIED_DEMO` internal routing queues only; zero fake phone numbers | `test_p7_citizen_intake_privacy_public_advisories_and_experts` | TESTED |
+
+## 11. Complete FRD Gaps (`FR-FIN-01..12`, `FR-CASE-01/04/09`, `FR-JUR-02`, `FR-REP-05`, `FR-AUTH-02`, `FR-P1-02`, `FR-CIT-03`)
+
+| ID | Requirement | Implementation | Security Control | Test ID | Status |
+|---|---|---|---|---|---|
+| FR-FIN-01..12 | Victim txn legs, hold/freeze/seizure statuses, manual CFCFRMS bank requests, grievance/restoration, competing claims | `core/financial_ops.py`, `FinancialTrailPage.tsx` (`/financial`) | Exact Decimal Layer-1 balance (`balanced=True`); zero auto-allocation (`FR-FIN-11`); station-isolated `403` | `test_fr_fin_reconciliation_competing_claims_and_isolation` | TESTED |
+| FR-CASE-01/04, FR-JUR-02 | Distinct record types (`COMPLAINT`/`INTEL_LEAD`/`FIR_CASE`/`ENQUIRY`), multi-jurisdiction tags, duplicate candidate detector | `core/stations.py`, `GET /common-cases/duplicates` | Never auto-merges (`auto_merged=False`); single lead `station_id` retained | `test_fr_case_types_multi_jurisdiction_duplicates_and_redaction` | TESTED |
+| FR-CASE-09, FR-REP-05 | Redacted vs full internal form PDF/DOCX export | `GET /forms/{id}/export?redacted=true`, `StationsPage.tsx` `Redacted` button | Masks phones/emails/UPI/accounts; stamps `X-Redacted: true` & audit | `test_fr_case_types_multi_jurisdiction_duplicates_and_redaction` | TESTED |
+| FR-AUTH-02 | Privileged MFA/TOTP step-up verification stub | `POST /api/core/auth/mfa-verify` | Honest `DEMO_MFA_STUB`; `403 INVALID_MFA_CODE`; audited `MFA_STEPUP_VERIFIED` | `test_fr_auth_mfa_p1_mapping_and_citizen_attachment_scan` | TESTED |
+| FR-P1-02 | Reviewable CSV header column-mapping preview | `POST /api/a/imports/preview-mapping` | Suggests mappings before import commit | `test_fr_auth_mfa_p1_mapping_and_citizen_attachment_scan` | TESTED |
+| FR-CIT-03 | Citizen attachment whitelist & size check (no exec/store) | `POST /api/public/submissions/validate-attachment` | Rejects `.apk`/`.exe`/etc. (`400`); max `2 MB` (`413`); SHA-256 metadata only | `test_fr_auth_mfa_p1_mapping_and_citizen_attachment_scan` | TESTED |

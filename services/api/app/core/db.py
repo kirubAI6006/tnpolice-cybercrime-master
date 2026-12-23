@@ -95,6 +95,7 @@ def init_db() -> None:
     from app.core import station_ops as _core_station_ops  # noqa: F401
     from app.core import workbench as _core_workbench  # noqa: F401
     from app.core import governance as _core_governance  # noqa: F401
+    from app.core import financial_ops as _core_fin  # noqa: F401
     from app.modules.ref import router as _ref_models  # noqa: F401
     from app.modules.patrol import models as _patrol_models  # noqa: F401
     from app.modules.investigate import models as _inv_models  # noqa: F401
@@ -109,4 +110,12 @@ def init_db() -> None:
             }
             if cols and "proposed_by" not in cols:
                 conn.execute(text("ALTER TABLE patrol_domains ADD COLUMN proposed_by VARCHAR(36)"))
+            cc_cols = {
+                row[1]
+                for row in conn.execute(text("PRAGMA table_info(core_common_cases)")).fetchall()
+            }
+            if cc_cols and "record_type" not in cc_cols:
+                conn.execute(text("ALTER TABLE core_common_cases ADD COLUMN record_type VARCHAR(24) DEFAULT 'COMPLAINT'"))
+            if cc_cols and "secondary_jurisdictions_json" not in cc_cols:
+                conn.execute(text("ALTER TABLE core_common_cases ADD COLUMN secondary_jurisdictions_json TEXT DEFAULT '[]'"))
     install_immutability_triggers()

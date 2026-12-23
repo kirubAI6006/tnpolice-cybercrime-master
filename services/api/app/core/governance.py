@@ -15,7 +15,7 @@ import secrets
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, ForeignKey, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
@@ -593,4 +593,31 @@ def get_public_approved_advisories(db: Session = Depends(get_db)):
             {"adv_id": a.adv_id, "title": a.title, "category": a.category, "body": a.body, "lang": a.lang}
             for a in rows
         ]
+    }
+
+
+ALLOWED_CITIZEN_EXTS = {"pdf", "png", "jpg", "jpeg", "csv", "txt"}
+
+
+@public_router.post("/submissions/validate-attachment")
+async def validate_citizen_attachment(file: UploadFile = File(...)):
+    """FR-CIT-03: Strict whitelist & size scan without storing or executing untrusted files."""
+    name = (file.filename or "").strip()
+    ext = name.lower().rsplit(".", 1)[-1] if "." in name else ""
+    if ext not in ALLOWED_CITIZEN_EXTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"UNSAFE_ATTACHMENT_EXT: '.{ext}' rejected. Allowed: {sorted(ALLOWED_CITIZEN_EXTS)}.",
+        )
+    raw = await file.read()
+    if len(raw) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="ATTACHMENT_TOO_LARGE: Max 2 MB.")
+    from app.core.evidence import sha256_bytes
+    return {
+        "filename": name,
+        "ext": ext,
+        "size_bytes": len(raw),
+        "sha256": sha256_bytes(raw),
+        "status": "QUARANTINE_SAFE_METADATA_ONLY",
+        "note": "Validated without storing or opening untrusted payload (FR-CIT-03).",
     }

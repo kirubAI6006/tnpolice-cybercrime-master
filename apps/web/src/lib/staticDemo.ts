@@ -524,6 +524,26 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       { expert_id: "ex2", display_name: "Digital Forensics Lab Queue (Demo)", specialty: "DIGITAL_FORENSICS", unit_name: "TN Forensic Science Unit", routing_channel: "internal://consult/dfsl-queue", verification_status: "UNVERIFIED_DEMO" },
     ] } as T;
   }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/financial")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      station_id: "SYN-TN-CHN-01",
+      cfcfrms_api_status: "UNAVAILABLE (manual reference entry only — FR-FIN-07)",
+      reconciliation: { layer1_reported: "40000.00", held: "25000.00", seized: "15000.00", reversed_or_refunded: "5000.00", untraced: "10000.00", fees: "15.00", unexplained_delta: "0.00", balanced: true },
+      competing_claims: [{ account: "sbi.verify@okhdfcbank", victims: ["VICTIM-01", "VICTIM-02"], note: "Multiple victims claim held funds — ZERO auto-allocation (FR-FIN-11)." }],
+      unresolved_gaps: ["Competing multi-victim claims detected; requires judicial/proportionality order."],
+      transactions: [
+        { tx_id: "ft1", victim_ref: "VICTIM-01", layer_no: 1, amount: "25000.00", channel: "UPI", utr_rrn: "UTR-SYN-4401001", source_identifier: "victim01@okdemo", dest_identifier: "sbi.verify@okhdfcbank", leg_status: "HELD", is_reversal: false, evidence_source: "Synthetic NCRP row 1" },
+        { tx_id: "ft2", victim_ref: "VICTIM-02", layer_no: 1, amount: "15000.00", channel: "UPI", utr_rrn: "UTR-SYN-4401002", source_identifier: "victim02@okdemo", dest_identifier: "sbi.verify@okhdfcbank", leg_status: "SEIZED", is_reversal: false, evidence_source: "Synthetic competing claim" },
+      ],
+      account_statuses: [
+        { acct_id: "fa1", identifier: "sbi.verify@okhdfcbank", bank_name: "DemoBank", status: "HOLD_CONFIRMED_BY_BANK", mule_indicator_note: "Indicator only — not guilt conclusion." },
+        { acct_id: "fa2", identifier: "ACCT-SYN-L2-9910", bank_name: "DemoBank C", status: "DEBIT_FREEZE", mule_indicator_note: "Layer-2 pass-through indicator." },
+      ],
+      bank_requests: [{ req_id: "br1", institution_name: "DemoBank Nodal Officer", statutory_basis: "Draft u/s 94/106 BNSS", cfcfrms_ref: "CFCFRMS-MANUAL-SYN-901", ack_status: "ACKNOWLEDGED", deadline_at: "2026-12-26" }],
+      grievances: [{ grievance_id: "gr1", account_identifier: "ACCT-SYN-L2-9910", stage: "ACCOUNT_HOLDER_REPRESENTATION", applicant_note: "Synthetic representation disputing full debit freeze.", restoration_amount: "0.00", auto_allocated: false }],
+    } as T;
+  }
   if (url === "/api/a/domains") return { domains: DOMAINS } as T;
   if (url.startsWith("/api/a/domains/")) {
     const id = url.split("/")[4];

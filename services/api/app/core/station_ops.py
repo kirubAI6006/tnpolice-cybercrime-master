@@ -744,10 +744,20 @@ def approve_form(
     return {"form": _form_dict(f), "validation": val}
 
 
+def _mask_pii(text: str) -> str:
+    """FR-CASE-09 / FR-REP-05 deterministic identifier redaction."""
+    import re
+    out = re.sub(r"(\+?\d[\d\s-]{6,})(\d{4})", r"[REDACTED-PHONE-\2]", text)
+    out = re.sub(r"([a-zA-Z0-9._-]+)(@[a-zA-Z0-9.-]+)", r"[REDACTED-ID]\2", out)
+    out = re.sub(r"\b(\d{6,})(\d{4})\b", r"[REDACTED-ACCT-\2]", out)
+    return out
+
+
 @router.get("/forms/{form_id}/export")
 def export_form(
     form_id: str,
     fmt: str = Query(default="pdf"),
+    redacted: bool = Query(default=False),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -760,13 +770,15 @@ def export_form(
     _assert_case_access(db, user, c)
 
     payload = json.loads(f.payload_json or "{}")
-    title = f"TN Police Form — {f.form_type} ({f.case_ref})"
+    title = f"TN Police Form{' [REDACTED]' if redacted else ''} — {f.form_type} ({f.case_ref})"
+    rows_txt = [_mask_pii(f"{k}: {v}") if redacted else f"{k}: {v}" for k, v in payload.items()]
     paras = [
+        f"Mode: {'REDACTED COPY (FR-REP-05)' if redacted else 'FULL INTERNAL COPY'}",
         f"Case Ref: {f.case_ref} | Station ID: {f.station_id} | Data Origin: {c.data_origin}",
         f"Template: {f.template_id} | Pinned Historical Version: v{f.template_version} | Revision: #{f.revision_no}",
         f"Status: {f.status} | Submitted By: {f.submitted_by or '—'} | Approved By: {f.approved_by or '—'}",
         "--- Form Contents ---",
-        *[f"{k}: {v}" for k, v in payload.items()],
+        *rows_txt,
         "--- Disclaimer ---",
         load_disclaimers().get("global_en", "AI decision-support only; human officer retains final authority."),
     ]
@@ -789,15 +801,17 @@ def export_form(
         actor_role=user.role,
         case_ref=f.case_ref,
         artifact_sha256=digest,
-        details={"form_id": f.form_id, "format": ext, "template_version": f.template_version},
+        details={"form_id": f.form_id, "format": ext, "template_version": f.template_version, "redacted": redacted},
     )
+    suffix = "_REDACTED" if redacted else ""
     return Response(
         content=raw,
         media_type=media,
         headers={
-            "Content-Disposition": f'attachment; filename="{f.case_ref}_{f.form_type}_v{f.template_version}.{ext}"',
+            "Content-Disposition": f'attachment; filename="{f.case_ref}_{f.form_type}_v{f.template_version}{suffix}.{ext}"',
             "X-Artifact-SHA256": digest,
             "X-Template-Version": f.template_version,
+            "X-Redacted": "true" if redacted else "false",
         },
     )
 

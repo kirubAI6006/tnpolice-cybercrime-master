@@ -178,6 +178,37 @@ def _process_complaint_iocs(db: Session, comp: PatrolComplaint) -> list[PatrolIn
     return created
 
 
+@router.post("/imports/preview-mapping")
+async def preview_ncrp_mapping(
+    file: UploadFile = File(...),
+    _user: User = Depends(require_roles("PATROL_ANALYST", "SUPERVISOR")),
+):
+    """FR-P1-02: Detect CSV header variants & return reviewable mapping before import."""
+    raw = await file.read()
+    text = raw.decode("utf-8-sig", errors="replace")
+    reader = csv.reader(io.StringIO(text))
+    headers = [h.strip() for h in next(reader, []) if h is not None]
+    sample_row = next(reader, [])
+    aliases = {
+        "ncrp_ref": ("ncrp_ref", "acknowledgement no", "complaint id", "ack no"),
+        "narrative": ("narrative", "crime additional information", "description", "details"),
+        "district": ("district", "city", "unit"),
+        "received_at": ("received_at", "date", "complaint date"),
+        "category": ("category", "sub category", "fraud type"),
+    }
+    suggested: dict[str, str | None] = {}
+    low_map = {h.lower(): h for h in headers}
+    for target, keys in aliases.items():
+        suggested[target] = next((low_map[k] for k in keys if k in low_map), None)
+    return {
+        "filename": file.filename or "upload.csv",
+        "headers": headers,
+        "suggested_mapping": suggested,
+        "sample_row": dict(zip(headers, sample_row)),
+        "note": "Review and confirm column mapping before full import (FR-P1-02).",
+    }
+
+
 @router.post("/imports")
 async def import_ncrp(
     file: UploadFile = File(...),
