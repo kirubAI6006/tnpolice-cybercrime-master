@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { BookOpen, Clock, FileWarning, GitFork, Globe, IndianRupee, Plus, ShieldCheck } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { useAuth } from "./AuthContext";
@@ -316,9 +316,17 @@ export function WorkbenchPage() {
             <div className="rounded-[6px] border border-[#EDEAE0] bg-[#FAF9F5] p-3"><div className="font-bold text-[#854D0E] tabular-nums">₹{imap.views.money_trail.in_transit_amount}</div><div className="text-[11px] text-[#4B5563]">In Transit</div></div>
             <div className="rounded-[6px] border border-[#EDEAE0] bg-[#FAF9F5] p-3"><div className="font-bold text-[#9B1C1C] tabular-nums">₹{imap.views.money_trail.untraced_amount}</div><div className="text-[11px] text-[#4B5563]">Untraced</div></div>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-[12px]">
-            <StatusBadge label={imap.views.money_trail.reconciled ? "RECONCILED_EXACT" : "MISMATCH"} tone={imap.views.money_trail.reconciled ? "ok" : "critical"} />
-            <span className="text-[#4B5563]">{imap.views.money_trail.data_note}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusBadge label={imap.views.money_trail.reconciled ? "RECONCILED_EXACT" : "MISMATCH"} tone={imap.views.money_trail.reconciled ? "ok" : "critical"} />
+              <span className="text-[#4B5563]">{imap.views.money_trail.data_note}</span>
+            </div>
+            <Link
+              to={`/financial?case_id=${encodeURIComponent(selectedCase)}`}
+              className="inline-flex items-center gap-1 rounded-[6px] bg-[#0B1F3A] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#132F55]"
+            >
+              Open L0→L4 Trail Layers →
+            </Link>
           </div>
         </Panel>
       )}

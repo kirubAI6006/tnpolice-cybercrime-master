@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
-import { AlertTriangle, Building, IndianRupee, Scale, ShieldAlert } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import { AlertTriangle, ArrowRight, Building, GitBranch, IndianRupee, Scale, ShieldAlert } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { Button, Panel, StatusBadge } from "../components/ui/Primitives";
 
@@ -7,6 +8,76 @@ interface CommonCase {
   case_id: string;
   case_ref: string;
   station_id: string;
+}
+
+interface TrailNode {
+  id: string;
+  label: string;
+  layer: number;
+  node_kind: string;
+  hold_status: string;
+  bank_name: string;
+  mule_indicator_note: string;
+  in_flow: string;
+  out_flow: string;
+  retained: string;
+  is_origin: boolean;
+  is_split: boolean;
+  is_merge: boolean;
+  is_exit_terminal: boolean;
+  competing_victims: string[];
+}
+
+interface TrailEdge {
+  edge_id: string;
+  source: string;
+  target: string;
+  layer: number;
+  amount: string;
+  fee_amount: string;
+  channel: string;
+  utr_rrn: string;
+  tx_timestamp: string;
+  leg_status: string;
+  is_reversal: boolean;
+  is_cycle: boolean;
+  victim_ref: string;
+  evidence_source: string;
+}
+
+interface TrailPath {
+  path_id: string;
+  origin: string;
+  destination: string;
+  hop_count: number;
+  terminal_amount: string;
+  heading_status: string;
+  node_sequence: string[];
+  hops: { from: string; to: string; amount: string; channel: string; utr_rrn: string; leg_status: string; layer: number }[];
+}
+
+interface TrailData {
+  case_ref: string;
+  station_id: string;
+  max_layer: number;
+  layers: number[];
+  origin_ids: string[];
+  terminal_ids: string[];
+  nodes: TrailNode[];
+  edges: TrailEdge[];
+  cycles: { edge_id: string; from: string; to: string; amount: string }[];
+  paths: TrailPath[];
+  heading_summary: {
+    stopped_frozen_or_seized: number;
+    held_awaiting_confirmation: number;
+    crypto_offramp_risk: number;
+    atm_cashout_risk: number;
+    still_moving_untraced: number;
+    cycles_detected: number;
+    splits_detected: number;
+    merges_detected: number;
+  };
+  note: string;
 }
 
 interface FinData {
@@ -43,10 +114,39 @@ interface FinData {
   grievances: { grievance_id: string; account_identifier: string; stage: string; applicant_note: string; restoration_amount: string; auto_allocated: boolean }[];
 }
 
+const LAYER_LABELS: Record<number, string> = {
+  0: "L0 · ORIGIN",
+  1: "L1 · ENTRY / MULE",
+  2: "L2 · SPLIT / HOLD",
+  3: "L3 · AGGREGATION",
+  4: "L4 · EXIT / CASHOUT",
+  5: "L5 · DOWNSTREAM",
+  6: "L6 · TERMINAL",
+};
+
+function statusStroke(status: string, isCycle: boolean, isRev: boolean): string {
+  if (isRev) return "#16A34A";
+  if (isCycle) return "#DC2626";
+  if (status === "SEIZED" || status === "DEBIT_FREEZE" || status === "SEIZURE_ORDER") return "#16A34A";
+  if (status === "HELD" || status.includes("HOLD")) return "#D97706";
+  return "#DC2626";
+}
+
+function headingTone(h: string): "ok" | "warn" | "critical" {
+  if (h === "STOPPED_FROZEN_OR_SEIZED") return "ok";
+  if (h === "HELD_AWAITING_CONFIRMATION") return "warn";
+  return "critical";
+}
+
 export function FinancialTrailPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlCaseId = searchParams.get("case_id") || "";
   const [cases, setCases] = useState<CommonCase[]>([]);
-  const [caseId, setCaseId] = useState("");
+  const [caseId, setCaseId] = useState(urlCaseId);
   const [fin, setFin] = useState<FinData | null>(null);
+  const [trail, setTrail] = useState<TrailData | null>(null);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [pathFilter, setPathFilter] = useState<"ALL" | "RISK" | "HELD" | "STOPPED">("ALL");
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -54,21 +154,112 @@ export function FinancialTrailPage() {
       .then((r) => {
         const list = r.cases || [];
         setCases(list);
-        if (list.length) setCaseId(list[0].case_id);
+        if (list.length) {
+          const fromUrl = urlCaseId && list.find((x) => x.case_id === urlCaseId);
+          const seeded = fromUrl || list.find((x) => x.case_ref === "TN-SYN-CHN-2026-0001") || list[0];
+          setCaseId(seeded.case_id);
+        }
       })
       .catch((ex: any) => setErr(ex?.message || "Cannot load cases"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     if (!caseId) return;
     setErr("");
-    apiFetch<FinData>(`/api/core/common-cases/${caseId}/financial`)
-      .then(setFin)
+    setSelectedNodeId(null);
+    if (searchParams.get("case_id") !== caseId) {
+      setSearchParams({ case_id: caseId }, { replace: true });
+    }
+    Promise.all([
+      apiFetch<FinData>(`/api/core/common-cases/${caseId}/financial`),
+      apiFetch<TrailData>(`/api/core/common-cases/${caseId}/trail-layers`),
+    ])
+      .then(([f, tr]) => {
+        setFin(f);
+        setTrail(tr);
+      })
       .catch((ex: any) => {
         setFin(null);
+        setTrail(null);
         setErr(ex?.message || "Financial trail restricted");
       });
   }, [caseId]);
+
+  // Compute full upstream origin + downstream heading sets when a node is clicked
+  const traceSets = useMemo(() => {
+    const activeNodes = new Set<string>();
+    const activeEdges = new Set<string>();
+    if (!trail || !selectedNodeId) return { activeNodes, activeEdges };
+    activeNodes.add(selectedNodeId);
+    // BFS upstream (where it started)
+    const upQ = [selectedNodeId];
+    const upSeen = new Set<string>([selectedNodeId]);
+    while (upQ.length) {
+      const cur = upQ.shift()!;
+      for (const e of trail.edges) {
+        if (e.target === cur && !e.is_reversal) {
+          activeEdges.add(e.edge_id);
+          if (!upSeen.has(e.source)) {
+            upSeen.add(e.source);
+            activeNodes.add(e.source);
+            upQ.push(e.source);
+          }
+        }
+      }
+    }
+    // BFS downstream (where it is heading)
+    const dnQ = [selectedNodeId];
+    const dnSeen = new Set<string>([selectedNodeId]);
+    while (dnQ.length) {
+      const cur = dnQ.shift()!;
+      for (const e of trail.edges) {
+        if (e.source === cur && !e.is_reversal) {
+          activeEdges.add(e.edge_id);
+          if (!dnSeen.has(e.target)) {
+            dnSeen.add(e.target);
+            activeNodes.add(e.target);
+            dnQ.push(e.target);
+          }
+        }
+      }
+    }
+    return { activeNodes, activeEdges };
+  }, [trail, selectedNodeId]);
+
+  // Compute swimlane SVG layout positions per layer
+  const layout = useMemo(() => {
+    if (!trail) return { w: 920, h: 360, pos: new Map<string, { x: number; y: number }>() };
+    const cols = Math.max(trail.layers.length, 1);
+    const colW = 200;
+    const w = Math.max(920, cols * colW + 40);
+    const grouped = new Map<number, TrailNode[]>();
+    for (const n of trail.nodes) {
+      const arr = grouped.get(n.layer) || [];
+      arr.push(n);
+      grouped.set(n.layer, arr);
+    }
+    const maxRows = Math.max(...Array.from(grouped.values()).map((a) => a.length), 1);
+    const h = Math.max(320, maxRows * 96 + 90);
+    const pos = new Map<string, { x: number; y: number }>();
+    for (const lyr of trail.layers) {
+      const items = grouped.get(lyr) || [];
+      const cx = 110 + lyr * colW;
+      const gap = (h - 70) / Math.max(items.length, 1);
+      items.forEach((n, i) => {
+        pos.set(n.id, { x: cx, y: 68 + gap * i + gap / 2 - 20 });
+      });
+    }
+    return { w, h, pos };
+  }, [trail]);
+
+  const selectedNode = trail?.nodes.find((n) => n.id === selectedNodeId) || null;
+  const filteredPaths = (trail?.paths || []).filter((p) => {
+    if (pathFilter === "ALL") return true;
+    if (pathFilter === "RISK") return p.heading_status.includes("EXIT_") || p.heading_status === "STILL_MOVING_UNTRACED";
+    if (pathFilter === "HELD") return p.heading_status === "HELD_AWAITING_CONFIRMATION";
+    return p.heading_status === "STOPPED_FROZEN_OR_SEIZED";
+  });
 
   const rec = fin?.reconciliation;
 
@@ -76,9 +267,9 @@ export function FinancialTrailPage() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-[20px] font-bold text-[#0B1F3A]">Financial Investigation & Fund-Flow (FR-FIN-01..12)</h1>
+          <h1 className="text-[20px] font-bold text-[#0B1F3A]">Crime Origin-to-Destination Layer Trail (FR-FIN-01..12)</h1>
           <p className="text-[13px] text-[#4B5563]">
-            Exact Decimal Reconciliation · Hold / Freeze / Seizure Lifecycle · Multi-Victim Competing Claims · Grievance & Restoration
+            Trace any shared crime from <strong>Layer 0 Origin</strong> → every split, mule, escrow, cycle → <strong>where it is heading or stopped</strong>
           </p>
         </div>
         {cases.length > 0 && (
@@ -95,6 +286,243 @@ export function FinancialTrailPage() {
 
       {err && <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] text-[#9B1C1C] px-3 py-2 text-[13px]" role="alert">{err}</div>}
 
+      {/* Hero: Interactive Multi-Layer Trail Graph */}
+      {trail && (
+        <Panel
+          title="Interactive Layer-by-Layer Crime Trail (Click any node to trace Origin → Destination)"
+          subtitle={trail.note}
+          action={
+            selectedNodeId ? (
+              <Button size="sm" variant="secondary" onClick={() => setSelectedNodeId(null)}>Clear Trace Highlight</Button>
+            ) : (
+              <StatusBadge label={`MAX LAYER: L${trail.max_layer}`} tone="info" />
+            )
+          }
+        >
+          {/* Heading Summary Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3 text-center">
+            <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] p-2">
+              <div className="text-[18px] font-bold text-[#9B1C1C] tabular-nums">{trail.heading_summary.crypto_offramp_risk}</div>
+              <div className="text-[10px] font-bold uppercase text-[#9B1C1C]">Crypto Off-Ramp</div>
+            </div>
+            <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] p-2">
+              <div className="text-[18px] font-bold text-[#9B1C1C] tabular-nums">{trail.heading_summary.atm_cashout_risk}</div>
+              <div className="text-[10px] font-bold uppercase text-[#9B1C1C]">ATM Cash-Out</div>
+            </div>
+            <div className="rounded-[6px] border border-[#FDE68A] bg-[#FEFCE8] p-2">
+              <div className="text-[18px] font-bold text-[#854D0E] tabular-nums">{trail.heading_summary.held_awaiting_confirmation}</div>
+              <div className="text-[10px] font-bold uppercase text-[#854D0E]">Held / Escrow</div>
+            </div>
+            <div className="rounded-[6px] border border-[#BBF7D0] bg-[#F0FDF4] p-2">
+              <div className="text-[18px] font-bold text-[#166534] tabular-nums">{trail.heading_summary.stopped_frozen_or_seized}</div>
+              <div className="text-[10px] font-bold uppercase text-[#166534]">Frozen / Seized</div>
+            </div>
+            <div className="rounded-[6px] border border-[#DDD9CE] bg-[#FAF9F5] p-2">
+              <div className="text-[18px] font-bold text-[#0B1F3A] tabular-nums">{trail.heading_summary.splits_detected} / {trail.heading_summary.merges_detected}</div>
+              <div className="text-[10px] font-bold uppercase text-[#4B5563]">Splits / Merges</div>
+            </div>
+            <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] p-2">
+              <div className="text-[18px] font-bold text-[#9B1C1C] tabular-nums">{trail.heading_summary.cycles_detected}</div>
+              <div className="text-[10px] font-bold uppercase text-[#9B1C1C]">Cycle Loops</div>
+            </div>
+          </div>
+
+          {/* Inline SVG Swimlane Layer Graph */}
+          <div className="overflow-x-auto border border-[#DDD9CE] rounded-[8px] bg-[#FAF9F5]">
+            <svg viewBox={`0 0 ${layout.w} ${layout.h}`} className="w-full min-w-[780px] block" role="img" aria-label="Multi-layer origin to destination trail graph">
+              <defs>
+                <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#DC2626" /></marker>
+                <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#D97706" /></marker>
+                <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#16A34A" /></marker>
+              </defs>
+
+              {/* Layer Column Swimlanes */}
+              {trail.layers.map((lyr) => {
+                const x = 15 + lyr * 200;
+                return (
+                  <g key={`col-${lyr}`}>
+                    <rect x={x} y={10} width={190} height={layout.h - 20} rx={6} fill={lyr % 2 === 0 ? "#FFFFFF" : "#F3F1EA"} stroke="#E5E1D6" />
+                    <text x={x + 95} y={30} fontSize="10" fontWeight="700" fill="#0B1F3A" textAnchor="middle">
+                      {LAYER_LABELS[lyr] || `L${lyr}`}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Edges */}
+              {trail.edges.map((e) => {
+                const s = layout.pos.get(e.source);
+                const t = layout.pos.get(e.target);
+                if (!s || !t) return null;
+                const dimmed = selectedNodeId !== null && !traceSets.activeEdges.has(e.edge_id);
+                const stroke = statusStroke(e.leg_status, e.is_cycle, e.is_reversal);
+                const marker = stroke === "#16A34A" ? "url(#arr-green)" : stroke === "#D97706" ? "url(#arr-amber)" : "url(#arr-red)";
+                const x1 = s.x + 80;
+                const y1 = s.y + 24;
+                const x2 = t.x - 80;
+                const y2 = t.y + 24;
+                const dPath = e.is_cycle || e.is_reversal
+                  ? `M ${s.x} ${s.y + 48} Q ${(s.x + t.x) / 2} ${layout.h - 8} ${t.x} ${t.y + 48}`
+                  : `M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`;
+                return (
+                  <g key={e.edge_id} opacity={dimmed ? 0.16 : 0.95}>
+                    <path
+                      d={dPath}
+                      fill="none"
+                      stroke={stroke}
+                      strokeWidth={selectedNodeId && !dimmed ? 2.6 : 1.7}
+                      strokeDasharray={e.is_cycle ? "5 4" : e.is_reversal ? "3 3" : undefined}
+                      markerEnd={marker}
+                    />
+                    <text
+                      x={(s.x + t.x) / 2}
+                      y={e.is_cycle || e.is_reversal ? layout.h - 22 : (y1 + y2) / 2 - 4}
+                      fontSize="8.5"
+                      fontWeight="700"
+                      fill={stroke}
+                      textAnchor="middle"
+                    >
+                      ₹{Number(e.amount).toLocaleString("en-IN")}{e.is_cycle ? " (CYCLE)" : e.is_reversal ? " (REVERSAL)" : ""}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Nodes */}
+              {trail.nodes.map((n) => {
+                const p = layout.pos.get(n.id);
+                if (!p) return null;
+                const dimmed = selectedNodeId !== null && !traceSets.activeNodes.has(n.id);
+                const selected = selectedNodeId === n.id;
+                const borderColor = selected
+                  ? "#D4A23C"
+                  : n.is_origin
+                  ? "#0B1F3A"
+                  : n.hold_status === "SEIZURE_ORDER" || n.hold_status === "DEBIT_FREEZE"
+                  ? "#16A34A"
+                  : n.hold_status.includes("HOLD")
+                  ? "#D97706"
+                  : n.is_exit_terminal
+                  ? "#DC2626"
+                  : "#0B1F3A";
+                return (
+                  <g
+                    key={n.id}
+                    opacity={dimmed ? 0.25 : 1}
+                    style={{ cursor: "pointer" }}
+                    onClick={() => setSelectedNodeId(selected ? null : n.id)}
+                  >
+                    <rect
+                      x={p.x - 80}
+                      y={p.y}
+                      width={160}
+                      height={48}
+                      rx={6}
+                      fill={selected ? "#FDF8EC" : "#FFFFFF"}
+                      stroke={borderColor}
+                      strokeWidth={selected ? 2.8 : 1.7}
+                    />
+                    <text x={p.x} y={p.y + 13} fontSize="7.5" fontWeight="700" fill={borderColor} textAnchor="middle">
+                      {n.node_kind}{n.is_split ? " · SPLIT" : ""}{n.is_merge ? " · MERGE" : ""}
+                    </text>
+                    <text x={p.x} y={p.y + 27} fontSize="9" fontWeight="700" fill="#111827" textAnchor="middle">
+                      {n.label.length > 22 ? `${n.label.slice(0, 20)}…` : n.label}
+                    </text>
+                    <text x={p.x} y={p.y + 40} fontSize="7.5" fill="#4B5563" textAnchor="middle">
+                      In ₹{Number(n.in_flow).toLocaleString("en-IN")} · Out ₹{Number(n.out_flow).toLocaleString("en-IN")}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+
+          {/* Selected Node Forensic Inspector */}
+          {selectedNode && (
+            <div className="mt-3 rounded-[6px] border border-[#D4A23C] bg-[#FDF8EC] p-3 text-[12px] space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-mono font-bold text-[#0B1F3A] text-[13px]">{selectedNode.label}</div>
+                <div className="flex flex-wrap gap-1.5">
+                  <StatusBadge label={`L${selectedNode.layer}`} tone="info" />
+                  <StatusBadge label={selectedNode.node_kind} tone="neutral" />
+                  <StatusBadge label={selectedNode.hold_status} tone={selectedNode.hold_status.includes("FREEZE") || selectedNode.hold_status.includes("SEIZURE") ? "ok" : selectedNode.hold_status.includes("HOLD") ? "warn" : "critical"} />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <div>In-Flow: <strong>₹{selectedNode.in_flow}</strong></div>
+                <div>Out-Flow: <strong>₹{selectedNode.out_flow}</strong></div>
+                <div>Retained: <strong>₹{selectedNode.retained}</strong></div>
+                <div>Bank/Entity: <strong>{selectedNode.bank_name || "—"}</strong></div>
+              </div>
+              <p className="text-[#4B5563]">{selectedNode.mule_indicator_note}</p>
+            </div>
+          )}
+
+          {/* Legend */}
+          <div className="mt-2.5 flex flex-wrap gap-3 text-[11px] text-[#4B5563]">
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-0.5 bg-[#DC2626] inline-block" /> Untraced / Exit / Cycle</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-0.5 bg-[#D97706] inline-block" /> Held / Escrow</span>
+            <span className="inline-flex items-center gap-1"><span className="w-3 h-0.5 bg-[#16A34A] inline-block" /> Seized / Debit Freeze / Reversal</span>
+          </div>
+        </Panel>
+      )}
+
+      {/* Enumerated Hop-by-Hop Paths: From Origin -> Where It Is Heading */}
+      {trail && (
+        <Panel
+          title="Origin → Destination Path Tracker"
+          subtitle="Complete enumerated crime routes showing every hop from L0 entry to final endpoint"
+          action={
+            <div className="flex flex-wrap gap-1">
+              {(["ALL", "RISK", "HELD", "STOPPED"] as const).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setPathFilter(f)}
+                  className={`min-h-[28px] px-2.5 rounded border text-[11px] font-bold ${
+                    pathFilter === f ? "bg-[#0B1F3A] text-white border-[#0B1F3A]" : "bg-white text-[#0B1F3A] border-[#DDD9CE]"
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          }
+        >
+          <div className="space-y-2.5">
+            {filteredPaths.map((p) => (
+              <div key={p.path_id} className="rounded-[6px] border border-[#DDD9CE] bg-white p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+                    <span className="font-mono font-bold text-[#0B1F3A] flex items-center gap-1">
+                      <GitBranch className="w-3.5 h-3.5 text-[#B47B1A]" aria-hidden="true" /> {p.path_id}
+                    </span>
+                    <StatusBadge label={`${p.hop_count} HOPS`} tone="info" />
+                    <StatusBadge label={`₹${p.terminal_amount}`} tone="neutral" />
+                  </div>
+                  <StatusBadge label={p.heading_status} tone={headingTone(p.heading_status)} />
+                </div>
+                <div className="flex flex-wrap items-center gap-1 text-[11px] font-mono">
+                  {p.node_sequence.map((nid, idx) => (
+                    <React.Fragment key={`${p.path_id}-${idx}`}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedNodeId(nid)}
+                        className="px-2 py-0.5 rounded border border-[#DDD9CE] bg-[#FAF9F5] hover:bg-[#E6ECF4] text-[#0B1F3A]"
+                      >
+                        L{idx}: {nid}
+                      </button>
+                      {idx < p.node_sequence.length - 1 && <ArrowRight className="w-3 h-3 text-[#4B5563]" aria-hidden="true" />}
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
+
+      {/* Existing Exact Reconciliation Ledger & Tables */}
       {fin && rec && (
         <>
           <div className="flex flex-wrap gap-2">
@@ -103,7 +531,6 @@ export function FinancialTrailPage() {
             {fin.competing_claims.length > 0 && <StatusBadge label={`COMPETING CLAIMS: ${fin.competing_claims.length}`} tone="critical" />}
           </div>
 
-          {/* Exact Reconciliation Ledger Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center">
             <div className="bg-white border border-[#DDD9CE] border-t-[3px] border-t-[#0B1F3A] rounded-[8px] p-3">
               <div className="text-[11px] text-[#4B5563] uppercase">Layer-1 Reported</div>
@@ -147,8 +574,7 @@ export function FinancialTrailPage() {
             </Panel>
           )}
 
-          {/* Transactions Table */}
-          <Panel title="Transaction Legs (FR-FIN-01..03)" subtitle="Splits, reversals & multi-layer hops with source provenance">
+          <Panel title="All Recorded Transaction Legs (FR-FIN-01..03)" subtitle="Every edge tied to a source record & UTR/RRN">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[13px]">
                 <thead>
@@ -235,12 +661,6 @@ export function FinancialTrailPage() {
             )}
           </Panel>
         </>
-      )}
-
-      {!fin && !err && (
-        <Panel title="Financial Trail Scope">
-          <Button size="sm" variant="secondary" onClick={() => window.location.reload()}>Reload</Button>
-        </Panel>
       )}
     </div>
   );

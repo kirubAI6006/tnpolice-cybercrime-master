@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import {
   AlertTriangle,
   BarChart3,
@@ -485,6 +485,12 @@ export function StationsPage() {
                   <div className="flex flex-col sm:items-end gap-1.5 shrink-0">
                     <StatusBadge label={c.current_stage} tone={c.status === "CLOSED" ? "ok" : "info"} />
                     <div className="flex flex-wrap gap-2">
+                      <Link
+                        to={`/financial?case_id=${encodeURIComponent(c.case_id)}`}
+                        className="text-[12px] text-[#9B1C1C] font-semibold flex items-center gap-1 hover:underline"
+                      >
+                        <GitBranch className="w-3.5 h-3.5" aria-hidden="true" /> Trail Layers
+                      </Link>
                       <button type="button" onClick={() => loadForms(c)} className="text-[12px] text-[#0B1F3A] font-semibold flex items-center gap-1 hover:underline">
                         <FileText className="w-3.5 h-3.5" aria-hidden="true" /> Forms
                       </button>

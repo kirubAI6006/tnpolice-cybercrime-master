@@ -544,6 +544,46 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       grievances: [{ grievance_id: "gr1", account_identifier: "ACCT-SYN-L2-9910", stage: "ACCOUNT_HOLDER_REPRESENTATION", applicant_note: "Synthetic representation disputing full debit freeze.", restoration_amount: "0.00", auto_allocated: false }],
     } as T;
   }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/trail-layers")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      station_id: "SYN-TN-CHN-01",
+      max_layer: 4,
+      layers: [0, 1, 2, 3, 4],
+      origin_ids: ["victim01@okdemo", "victim02@okdemo"],
+      terminal_ids: ["CRYPTO-TRC20-OFFRAMP", "ATM-CASHOUT-MDU-09"],
+      nodes: [
+        { id: "victim01@okdemo", label: "victim01@okdemo", layer: 0, node_kind: "VICTIM_ORIGIN", hold_status: "VICTIM_SOURCE", bank_name: "DemoBank A", mule_indicator_note: "Complainant origin", in_flow: "5000.00", out_flow: "25000.00", retained: "0.00", is_origin: true, is_split: false, is_merge: false, is_exit_terminal: false, competing_victims: [] },
+        { id: "victim02@okdemo", label: "victim02@okdemo", layer: 0, node_kind: "VICTIM_ORIGIN", hold_status: "VICTIM_SOURCE", bank_name: "DemoBank B", mule_indicator_note: "Complainant origin #2", in_flow: "0.00", out_flow: "15000.00", retained: "0.00", is_origin: true, is_split: false, is_merge: false, is_exit_terminal: false, competing_victims: [] },
+        { id: "sbi.verify@okhdfcbank", label: "sbi.verify@okhdfcbank", layer: 1, node_kind: "UPI_MULE", hold_status: "HOLD_CONFIRMED_BY_BANK", bank_name: "DemoBank (Synthetic)", mule_indicator_note: "Shared across 2 victims — indicator only.", in_flow: "42000.00", out_flow: "21500.00", retained: "20500.00", is_origin: false, is_split: true, is_merge: true, is_exit_terminal: false, competing_victims: ["VICTIM-01", "VICTIM-02"] },
+        { id: "ACCT-SYN-L2-9910", label: "ACCT-SYN-L2-9910", layer: 2, node_kind: "BANK_ACCOUNT", hold_status: "DEBIT_FREEZE", bank_name: "DemoBank C", mule_indicator_note: "Debit freeze active.", in_flow: "10000.00", out_flow: "10000.00", retained: "0.00", is_origin: false, is_split: false, is_merge: false, is_exit_terminal: false, competing_victims: [] },
+        { id: "PAYGW-ESCROW-04", label: "PAYGW-ESCROW-04", layer: 2, node_kind: "GATEWAY_ESCROW", hold_status: "HOLD_REQUESTED", bank_name: "DemoPay", mule_indicator_note: "Escrow hold requested.", in_flow: "6500.00", out_flow: "6500.00", retained: "0.00", is_origin: false, is_split: false, is_merge: false, is_exit_terminal: false, competing_victims: [] },
+        { id: "ACCT-SYN-L3-7721", label: "ACCT-SYN-L3-7721", layer: 3, node_kind: "BANK_ACCOUNT", hold_status: "UNDER_VERIFICATION", bank_name: "DemoBank D", mule_indicator_note: "Layer-3 merge hub.", in_flow: "16500.00", out_flow: "16500.00", retained: "0.00", is_origin: false, is_split: true, is_merge: true, is_exit_terminal: false, competing_victims: [] },
+        { id: "CRYPTO-TRC20-OFFRAMP", label: "CRYPTO-TRC20-OFFRAMP", layer: 4, node_kind: "CRYPTO_BRIDGE", hold_status: "UNKNOWN", bank_name: "Unverified VASP", mule_indicator_note: "Crypto exit risk — VASP req needed.", in_flow: "9000.00", out_flow: "0.00", retained: "9000.00", is_origin: false, is_split: false, is_merge: false, is_exit_terminal: true, competing_victims: [] },
+        { id: "ATM-CASHOUT-MDU-09", label: "ATM-CASHOUT-MDU-09", layer: 4, node_kind: "ATM_CASHOUT", hold_status: "REPORTED", bank_name: "ATM Switch", mule_indicator_note: "CCTV requisition drafted.", in_flow: "5500.00", out_flow: "0.00", retained: "5500.00", is_origin: false, is_split: false, is_merge: false, is_exit_terminal: true, competing_victims: [] },
+      ],
+      edges: [
+        { edge_id: "e1", source: "victim01@okdemo", target: "sbi.verify@okhdfcbank", layer: 1, amount: "25000.00", fee_amount: "0.00", channel: "UPI", utr_rrn: "UTR-SYN-4401001", tx_timestamp: "", leg_status: "HELD", is_reversal: false, is_cycle: false, victim_ref: "VICTIM-01", evidence_source: "Synthetic NCRP row 1" },
+        { edge_id: "e2", source: "victim02@okdemo", target: "sbi.verify@okhdfcbank", layer: 1, amount: "15000.00", fee_amount: "0.00", channel: "UPI", utr_rrn: "UTR-SYN-4401002", tx_timestamp: "", leg_status: "SEIZED", is_reversal: false, is_cycle: false, victim_ref: "VICTIM-02", evidence_source: "Synthetic NCRP row 2" },
+        { edge_id: "e3", source: "sbi.verify@okhdfcbank", target: "ACCT-SYN-L2-9910", layer: 2, amount: "10000.00", fee_amount: "15.00", channel: "IMPS", utr_rrn: "UTR-SYN-4401003", tx_timestamp: "", leg_status: "UNTRACED", is_reversal: false, is_cycle: false, victim_ref: "VICTIM-01", evidence_source: "Synthetic split" },
+        { edge_id: "e4", source: "sbi.verify@okhdfcbank", target: "PAYGW-ESCROW-04", layer: 2, amount: "6500.00", fee_amount: "25.00", channel: "GATEWAY", utr_rrn: "UTR-SYN-4401005", tx_timestamp: "", leg_status: "HELD", is_reversal: false, is_cycle: false, victim_ref: "VICTIM-01", evidence_source: "Synthetic gateway" },
+        { edge_id: "e5", source: "sbi.verify@okhdfcbank", target: "victim01@okdemo", layer: 2, amount: "5000.00", fee_amount: "0.00", channel: "UPI", utr_rrn: "UTR-SYN-4401004", tx_timestamp: "", leg_status: "REVERSED", is_reversal: true, is_cycle: false, victim_ref: "VICTIM-01", evidence_source: "Synthetic reversal" },
+        { edge_id: "e6", source: "ACCT-SYN-L2-9910", target: "ACCT-SYN-L3-7721", layer: 3, amount: "10000.00", fee_amount: "10.00", channel: "IMPS", utr_rrn: "UTR-SYN-4401006", tx_timestamp: "", leg_status: "TRACED", is_reversal: false, is_cycle: false, victim_ref: "VICTIM-01", evidence_source: "Synthetic L3" },
+        { edge_id: "e7", source: "PAYGW-ESCROW-04", target: "ACCT-SYN-L3-7721", layer: 3, amount: "6500.00", fee_amount: "0.00", channel: "NEFT", utr_rrn: "UTR-SYN-4401007", tx_timestamp: "", leg_status: "TRACED", is_reversal: false, is_cycle: false, victim_ref: "VICTIM-01", evidence_source: "Synthetic merge" },
+        { edge_id: "e8", source: "ACCT-SYN-L3-7721", target: "CRYPTO-TRC20-OFFRAMP", layer: 4, amount: "9000.00", fee_amount: "120.00", channel: "CRYPTO", utr_rrn: "TXH-SYN-TRC20-88A", tx_timestamp: "", leg_status: "UNTRACED", is_reversal: false, is_cycle: false, victim_ref: "VICTIM-01", evidence_source: "Synthetic P2P" },
+        { edge_id: "e9", source: "ACCT-SYN-L3-7721", target: "ATM-CASHOUT-MDU-09", layer: 4, amount: "5500.00", fee_amount: "0.00", channel: "CASH_OUT", utr_rrn: "ATM-MDU-0912", tx_timestamp: "", leg_status: "UNTRACED", is_reversal: false, is_cycle: false, victim_ref: "VICTIM-01", evidence_source: "Synthetic ATM" },
+        { edge_id: "e10", source: "ACCT-SYN-L3-7721", target: "sbi.verify@okhdfcbank", layer: 4, amount: "2000.00", fee_amount: "0.00", channel: "UPI", utr_rrn: "UTR-SYN-4401009", tx_timestamp: "", leg_status: "DISPUTED", is_reversal: false, is_cycle: true, victim_ref: "VICTIM-01", evidence_source: "Synthetic cycle" },
+      ],
+      cycles: [{ edge_id: "e10", from: "ACCT-SYN-L3-7721", to: "sbi.verify@okhdfcbank", amount: "2000.00" }],
+      paths: [
+        { path_id: "P1", origin: "victim01@okdemo", destination: "CRYPTO-TRC20-OFFRAMP", hop_count: 4, terminal_amount: "9000.00", heading_status: "EXIT_CRYPTO_OFFRAMP_RISK", node_sequence: ["victim01@okdemo", "sbi.verify@okhdfcbank", "ACCT-SYN-L2-9910", "ACCT-SYN-L3-7721", "CRYPTO-TRC20-OFFRAMP"], hops: [] },
+        { path_id: "P2", origin: "victim01@okdemo", destination: "ATM-CASHOUT-MDU-09", hop_count: 4, terminal_amount: "5500.00", heading_status: "EXIT_ATM_CASHOUT_RISK", node_sequence: ["victim01@okdemo", "sbi.verify@okhdfcbank", "PAYGW-ESCROW-04", "ACCT-SYN-L3-7721", "ATM-CASHOUT-MDU-09"], hops: [] },
+        { path_id: "P3", origin: "victim02@okdemo", destination: "sbi.verify@okhdfcbank", hop_count: 1, terminal_amount: "15000.00", heading_status: "STOPPED_FROZEN_OR_SEIZED", node_sequence: ["victim02@okdemo", "sbi.verify@okhdfcbank"], hops: [] },
+      ],
+      heading_summary: { stopped_frozen_or_seized: 1, held_awaiting_confirmation: 0, crypto_offramp_risk: 1, atm_cashout_risk: 1, still_moving_untraced: 0, cycles_detected: 1, splits_detected: 2, merges_detected: 2 },
+      note: "Static preview: deterministic BFS trail derived strictly from recorded synthetic hops.",
+    } as T;
+  }
   if (url === "/api/a/domains") return { domains: DOMAINS } as T;
   if (url.startsWith("/api/a/domains/")) {
     const id = url.split("/")[4];

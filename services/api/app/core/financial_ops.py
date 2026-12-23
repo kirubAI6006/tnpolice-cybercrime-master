@@ -182,6 +182,48 @@ def seed_financial_ops(db: Session) -> None:
             source_identifier="sbi.verify@okhdfcbank", dest_identifier="victim01@okdemo",
             leg_status="REVERSED", is_reversal=True, evidence_source="Synthetic reversal credit memo", created_by="chn.io@demo.local",
         ),
+        FinTransaction(
+            case_id=cid, case_ref=cref, station_id=sid, victim_ref="VICTIM-01",
+            layer_no=2, tx_timestamp="2026-12-19T12:22:00+05:30", amount="6500.00", fee_amount="25.00",
+            channel="GATEWAY", bank_name="DemoPay Escrow", utr_rrn="UTR-SYN-4401005",
+            source_identifier="sbi.verify@okhdfcbank", dest_identifier="PAYGW-ESCROW-04",
+            leg_status="HELD", evidence_source="Synthetic gateway hold log", created_by="chn.io@demo.local",
+        ),
+        FinTransaction(
+            case_id=cid, case_ref=cref, station_id=sid, victim_ref="VICTIM-01",
+            layer_no=3, tx_timestamp="2026-12-19T13:05:00+05:30", amount="10000.00", fee_amount="10.00",
+            channel="IMPS", bank_name="DemoBank D", utr_rrn="UTR-SYN-4401006",
+            source_identifier="ACCT-SYN-L2-9910", dest_identifier="ACCT-SYN-L3-7721",
+            leg_status="TRACED", evidence_source="Synthetic layer-3 aggregation statement", created_by="chn.io@demo.local",
+        ),
+        FinTransaction(
+            case_id=cid, case_ref=cref, station_id=sid, victim_ref="VICTIM-01",
+            layer_no=3, tx_timestamp="2026-12-19T13:18:00+05:30", amount="6500.00", fee_amount="0.00",
+            channel="NEFT", bank_name="DemoBank D", utr_rrn="UTR-SYN-4401007",
+            source_identifier="PAYGW-ESCROW-04", dest_identifier="ACCT-SYN-L3-7721",
+            leg_status="TRACED", evidence_source="Synthetic settlement merge row", created_by="chn.io@demo.local",
+        ),
+        FinTransaction(
+            case_id=cid, case_ref=cref, station_id=sid, victim_ref="VICTIM-01",
+            layer_no=4, tx_timestamp="2026-12-19T14:40:00+05:30", amount="9000.00", fee_amount="120.00",
+            channel="CRYPTO", bank_name="Offshore VASP (Synthetic)", utr_rrn="TXH-SYN-TRC20-88A",
+            source_identifier="ACCT-SYN-L3-7721", dest_identifier="CRYPTO-TRC20-OFFRAMP",
+            leg_status="UNTRACED", evidence_source="Synthetic P2P crypto off-ramp indicator", created_by="chn.io@demo.local",
+        ),
+        FinTransaction(
+            case_id=cid, case_ref=cref, station_id=sid, victim_ref="VICTIM-01",
+            layer_no=4, tx_timestamp="2026-12-19T15:10:00+05:30", amount="5500.00", fee_amount="0.00",
+            channel="CASH_OUT", bank_name="ATM Switch (Synthetic)", utr_rrn="ATM-MDU-0912",
+            source_identifier="ACCT-SYN-L3-7721", dest_identifier="ATM-CASHOUT-MDU-09",
+            leg_status="UNTRACED", evidence_source="Synthetic ATM withdrawal alert", created_by="chn.io@demo.local",
+        ),
+        FinTransaction(
+            case_id=cid, case_ref=cref, station_id=sid, victim_ref="VICTIM-01",
+            layer_no=4, tx_timestamp="2026-12-19T15:45:00+05:30", amount="2000.00", fee_amount="0.00",
+            channel="UPI", bank_name="DemoBank A", utr_rrn="UTR-SYN-4401009",
+            source_identifier="ACCT-SYN-L3-7721", dest_identifier="sbi.verify@okhdfcbank",
+            leg_status="DISPUTED", evidence_source="Synthetic round-trip cycle indicator", created_by="chn.io@demo.local",
+        ),
     ])
     db.add_all([
         FinAccountStatus(
@@ -193,6 +235,21 @@ def seed_financial_ops(db: Session) -> None:
             case_id=cid, station_id=sid, identifier="ACCT-SYN-L2-9910", bank_name="DemoBank C (Synthetic)",
             status="DEBIT_FREEZE", mule_indicator_note="Layer-2 pass-through account — indicator only pending KYC.",
             updated_by="chn.sup@demo.local",
+        ),
+        FinAccountStatus(
+            case_id=cid, station_id=sid, identifier="PAYGW-ESCROW-04", bank_name="DemoPay Gateway",
+            status="HOLD_REQUESTED", mule_indicator_note="Settlement escrow hold requested — awaiting nodal confirmation.",
+            updated_by="chn.io@demo.local",
+        ),
+        FinAccountStatus(
+            case_id=cid, station_id=sid, identifier="CRYPTO-TRC20-OFFRAMP", bank_name="Unverified VASP",
+            status="UNKNOWN", mule_indicator_note="Potential crypto exit rail — FIU/VASP requisition required.",
+            updated_by="chn.io@demo.local",
+        ),
+        FinAccountStatus(
+            case_id=cid, station_id=sid, identifier="ATM-CASHOUT-MDU-09", bank_name="ATM Switch (Synthetic)",
+            status="REPORTED", mule_indicator_note="Cash-out location flagged — CCTV preservation requisition drafted.",
+            updated_by="chn.io@demo.local",
         ),
     ])
     db.add(
@@ -469,3 +526,224 @@ def add_grievance(
     db.commit()
     record_audit(db, module_name="CORE", action_type="FIN_GRIEVANCE_RECORDED", user_id=user.user_id, actor_role=user.role, case_ref=c.case_ref, details={"stage": stg, "account": body.account_identifier})
     return {"grievance_id": g.grievance_id, "stage": stg, "auto_allocated": False}
+
+
+# ---------------------------------------------------------------------------
+# End-to-End Multi-Layer Crime Origin -> Destination Trail Graph
+# ---------------------------------------------------------------------------
+
+def _classify_node_kind(ident: str, layer: int, channels_in: set[str], is_rev_dest: bool) -> str:
+    low = ident.lower()
+    if layer == 0:
+        return "VICTIM_ORIGIN"
+    if is_rev_dest:
+        return "REFUND_REVERSAL"
+    if "crypto" in low or "trc20" in low or "CRYPTO" in channels_in:
+        return "CRYPTO_BRIDGE"
+    if "atm" in low or "cash" in low or "CASH_OUT" in channels_in:
+        return "ATM_CASHOUT"
+    if "paygw" in low or "escrow" in low or "GATEWAY" in channels_in:
+        return "GATEWAY_ESCROW"
+    if "@" in low:
+        return "UPI_MULE"
+    return "BANK_ACCOUNT"
+
+
+@router.get("/common-cases/{case_id}/trail-layers")
+def get_case_trail_layers(case_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Deterministic BFS layer graph showing where every crime started (L0) -> splits/merges/cycles -> current endpoint."""
+    c = db.execute(select(CommonCase).where(CommonCase.case_id == case_id)).scalar_one_or_none()
+    if not c:
+        raise HTTPException(status_code=404, detail="CASE_NOT_FOUND")
+    _assert_case_access(db, user, c)
+
+    txs = db.execute(
+        select(FinTransaction).where(FinTransaction.case_id == case_id).order_by(FinTransaction.layer_no, FinTransaction.tx_timestamp, FinTransaction.created_at)
+    ).scalars().all()
+    acct_map = {
+        a.identifier: {
+            "status": a.status,
+            "bank_name": a.bank_name,
+            "mule_indicator_note": a.mule_indicator_note,
+        }
+        for a in db.execute(select(FinAccountStatus).where(FinAccountStatus.case_id == case_id)).scalars().all()
+    }
+
+    # Build adjacency & node accounting using exact Decimal
+    node_layer: dict[str, int] = {}
+    in_deg: dict[str, int] = {}
+    out_deg: dict[str, int] = {}
+    in_flow: dict[str, Decimal] = {}
+    out_flow: dict[str, Decimal] = {}
+    adj: dict[str, list[FinTransaction]] = {}
+    rev_adj: dict[str, list[FinTransaction]] = {}
+    channels_in: dict[str, set[str]] = {}
+    victims_at: dict[str, set[str]] = {}
+    rev_dests: set[str] = set()
+
+    for t in txs:
+        src, dst = t.source_identifier, t.dest_identifier
+        amt = _dec(t.amount)
+        # Assign minimum known layer; reversals keep source->victim edge labeled as cycle/reversal
+        if t.layer_no == 1 and not t.is_reversal:
+            node_layer[src] = 0
+        else:
+            node_layer.setdefault(src, max(0, t.layer_no - 1))
+        if not t.is_reversal:
+            prev_dst_layer = node_layer.get(dst)
+            cand_layer = t.layer_no
+            if prev_dst_layer is None:
+                node_layer[dst] = cand_layer
+        else:
+            rev_dests.add(dst)
+
+        in_deg[dst] = in_deg.get(dst, 0) + 1
+        out_deg[src] = out_deg.get(src, 0) + 1
+        in_flow[dst] = in_flow.get(dst, Decimal("0.00")) + amt
+        out_flow[src] = out_flow.get(src, Decimal("0.00")) + amt
+        adj.setdefault(src, []).append(t)
+        rev_adj.setdefault(dst, []).append(t)
+        channels_in.setdefault(dst, set()).add(t.channel)
+        if t.layer_no == 1 and not t.is_reversal:
+            victims_at.setdefault(dst, set()).add(t.victim_ref)
+
+    all_ids = sorted(set(node_layer.keys()) | set(in_deg.keys()) | set(out_deg.keys()), key=lambda x: (node_layer.get(x, 0), x))
+    max_layer = max((node_layer.get(x, 0) for x in all_ids), default=0)
+
+    # Detect cycles (back-edge: dst layer <= src layer & not origin)
+    edges_out = []
+    cycles = []
+    for t in txs:
+        sl = node_layer.get(t.source_identifier, 0)
+        dl = node_layer.get(t.dest_identifier, sl + 1)
+        is_cycle = (dl <= sl) and not t.is_reversal
+        e = {
+            "edge_id": t.tx_id,
+            "source": t.source_identifier,
+            "target": t.dest_identifier,
+            "layer": t.layer_no,
+            "amount": t.amount,
+            "fee_amount": t.fee_amount,
+            "channel": t.channel,
+            "utr_rrn": t.utr_rrn,
+            "tx_timestamp": t.tx_timestamp,
+            "leg_status": t.leg_status,
+            "is_reversal": t.is_reversal,
+            "is_cycle": is_cycle,
+            "victim_ref": t.victim_ref,
+            "evidence_source": t.evidence_source,
+        }
+        edges_out.append(e)
+        if is_cycle:
+            cycles.append({"edge_id": t.tx_id, "from": t.source_identifier, "to": t.dest_identifier, "amount": t.amount})
+
+    nodes_out = []
+    origin_ids = []
+    terminal_ids = []
+    for nid in all_ids:
+        lyr = node_layer.get(nid, 0)
+        inf = in_flow.get(nid, Decimal("0.00"))
+        outf = out_flow.get(nid, Decimal("0.00"))
+        non_rev_out = [e for e in edges_out if e["source"] == nid and not e["is_cycle"] and not e["is_reversal"]]
+        is_origin = lyr == 0
+        is_terminal = len(non_rev_out) == 0 and not is_origin
+        if is_origin:
+            origin_ids.append(nid)
+        if is_terminal:
+            terminal_ids.append(nid)
+        ameta = acct_map.get(nid, {"status": "VICTIM_SOURCE" if is_origin else "UNKNOWN", "bank_name": "", "mule_indicator_note": "Indicator only — not a guilt conclusion."})
+        nkind = _classify_node_kind(nid, lyr, channels_in.get(nid, set()), nid in rev_dests and not is_origin)
+        nodes_out.append({
+            "id": nid,
+            "label": nid,
+            "layer": lyr,
+            "node_kind": nkind,
+            "hold_status": ameta["status"],
+            "bank_name": ameta["bank_name"],
+            "mule_indicator_note": ameta["mule_indicator_note"],
+            "in_flow": str(inf),
+            "out_flow": str(outf),
+            "retained": str(inf - outf if inf >= outf else Decimal("0.00")),
+            "is_origin": is_origin,
+            "is_split": out_deg.get(nid, 0) > 1,
+            "is_merge": in_deg.get(nid, 0) > 1,
+            "is_exit_terminal": is_terminal,
+            "competing_victims": sorted(victims_at.get(nid, set())),
+        })
+
+    # Enumerate Origin -> Terminal linear paths (depth bounded <= 8, cycle-safe)
+    paths_out = []
+    def _dfs(curr: str, visited: list[str], hops: list[dict]):
+        if len(paths_out) >= 30:
+            return
+        outs = [t for t in adj.get(curr, []) if t.dest_identifier not in visited and not t.is_reversal]
+        if not outs or len(visited) >= 8:
+            if len(hops) > 0:
+                last_node = curr
+                last_status = acct_map.get(last_node, {}).get("status", "UNKNOWN")
+                last_edge = hops[-1]
+                if last_edge["leg_status"] in ("SEIZED",) or last_status in ("SEIZURE_ORDER", "DEBIT_FREEZE"):
+                    heading = "STOPPED_FROZEN_OR_SEIZED"
+                elif last_edge["leg_status"] in ("HELD",) or "HOLD" in last_status:
+                    heading = "HELD_AWAITING_CONFIRMATION"
+                elif "CRYPTO" in last_node.upper():
+                    heading = "EXIT_CRYPTO_OFFRAMP_RISK"
+                elif "ATM" in last_node.upper() or "CASH" in last_node.upper():
+                    heading = "EXIT_ATM_CASHOUT_RISK"
+                else:
+                    heading = "STILL_MOVING_UNTRACED"
+                paths_out.append({
+                    "path_id": f"P{len(paths_out)+1}",
+                    "origin": visited[0],
+                    "destination": last_node,
+                    "hop_count": len(hops),
+                    "terminal_amount": last_edge["amount"],
+                    "heading_status": heading,
+                    "node_sequence": list(visited),
+                    "hops": list(hops),
+                })
+            return
+        for t in outs:
+            _dfs(
+                t.dest_identifier,
+                visited + [t.dest_identifier],
+                hops + [{
+                    "from": t.source_identifier,
+                    "to": t.dest_identifier,
+                    "amount": t.amount,
+                    "channel": t.channel,
+                    "utr_rrn": t.utr_rrn,
+                    "leg_status": t.leg_status,
+                    "layer": t.layer_no,
+                }],
+            )
+
+    for oid in origin_ids:
+        _dfs(oid, [oid], [])
+
+    # Heading Summary Counts
+    heading_summary = {
+        "stopped_frozen_or_seized": sum(1 for p in paths_out if p["heading_status"] == "STOPPED_FROZEN_OR_SEIZED"),
+        "held_awaiting_confirmation": sum(1 for p in paths_out if p["heading_status"] == "HELD_AWAITING_CONFIRMATION"),
+        "crypto_offramp_risk": sum(1 for p in paths_out if p["heading_status"] == "EXIT_CRYPTO_OFFRAMP_RISK"),
+        "atm_cashout_risk": sum(1 for p in paths_out if p["heading_status"] == "EXIT_ATM_CASHOUT_RISK"),
+        "still_moving_untraced": sum(1 for p in paths_out if p["heading_status"] == "STILL_MOVING_UNTRACED"),
+        "cycles_detected": len(cycles),
+        "splits_detected": sum(1 for n in nodes_out if n["is_split"]),
+        "merges_detected": sum(1 for n in nodes_out if n["is_merge"]),
+    }
+
+    return {
+        "case_ref": c.case_ref,
+        "station_id": c.station_id,
+        "max_layer": max_layer,
+        "layers": list(range(0, max_layer + 1)),
+        "origin_ids": origin_ids,
+        "terminal_ids": terminal_ids,
+        "nodes": nodes_out,
+        "edges": edges_out,
+        "cycles": cycles,
+        "paths": paths_out,
+        "heading_summary": heading_summary,
+        "note": "Deterministic BFS trail derived strictly from recorded evidence rows. Mule/exit labels are indicators only — not guilt conclusions (§33.5.12).",
+    }
