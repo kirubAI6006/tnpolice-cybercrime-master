@@ -342,6 +342,41 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       ],
     } as T;
   }
+  if (url === "/api/core/stations/metrics") {
+    return {
+      state_code: "TN",
+      scope_mode: "STATIC_PREVIEW",
+      stations: [
+        { station_id: "SYN-TN-CHN-01", station_name: "Synthetic Chennai Cyber Crime PS (Demo)", district: "Chennai", data_origin: "SYNTHETIC_DEMO", verification_status: "UNVERIFIED", template_version_provisioned: "1.0.0", cases_total: 1, cases_open: 1, cases_closed: 0, tasks_total: 2, tasks_open: 2, tasks_overdue: 1, tasks_escalated: 0, tasks_done: 0, forms_total: 1, forms_draft: 0, forms_submitted: 1, forms_approved: 0, notifications_unread: 1, critical_alerts: 0 },
+        { station_id: "SYN-TN-MDU-01", station_name: "Synthetic Madurai Cyber Crime PS (Demo)", district: "Madurai", data_origin: "SYNTHETIC_DEMO", verification_status: "UNVERIFIED", template_version_provisioned: "1.0.0", cases_total: 1, cases_open: 1, cases_closed: 0, tasks_total: 1, tasks_open: 1, tasks_overdue: 0, tasks_escalated: 0, tasks_done: 0, forms_total: 0, forms_draft: 0, forms_submitted: 0, forms_approved: 0, notifications_unread: 1, critical_alerts: 0 },
+      ],
+    } as T;
+  }
+  if (url === "/api/core/station-tasks") {
+    return {
+      count: 2,
+      tasks: [
+        { task_id: "dt1", station_id: "SYN-TN-CHN-01", case_ref: "TN-SYN-CHN-2026-0001", title: "Verify bank freeze acknowledgement (Synthetic SLA Demo)", description: "Follow up within 24h SLA.", task_type: "VERIFICATION", priority: "HIGH", assignee_username: "chn.io@demo.local", status: "OPEN", escalated: false, sla_status: "OVERDUE", due_at: null },
+        { task_id: "dt2", station_id: "SYN-TN-MDU-01", case_ref: "TN-SYN-MDU-2026-0001", title: "Collect synthetic storefront receipt evidence", description: "Document payment screenshot hash.", task_type: "EVIDENCE_COLLECTION", priority: "HIGH", assignee_username: "mdu.io@demo.local", status: "OPEN", escalated: false, sla_status: "ON_TRACK", due_at: null },
+      ],
+    } as T;
+  }
+  if (url === "/api/core/notifications") {
+    return {
+      unread_count: 2,
+      notifications: [
+        { notif_id: "dn1", station_id: "SYN-TN-CHN-01", severity: "WARN", category: "TASK_ASSIGNED", title: "High-priority verification task assigned", message: "Synthetic demo alert for TN-SYN-CHN-2026-0001.", is_read: false, created_at: "2026-12-23T12:00:00Z" },
+        { notif_id: "dn2", station_id: "SYN-TN-MDU-01", severity: "INFO", category: "TEMPLATE_PUBLISHED", title: "Station provisioned on TPL-TN-CCPS v1.0.0", message: "Common TN workspace ready (UNVERIFIED).", is_read: false, created_at: "2026-12-23T12:00:00Z" },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/forms")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      pinned_template_version: "1.0.0",
+      forms: [{ form_id: "df1", case_ref: "TN-SYN-CHN-2026-0001", form_type: "COMPLAINT_INTELLIGENCE_INTAKE", template_version: "1.0.0", revision_no: 1, payload: { channel: "Synthetic NCRP Demo", amount_inr: "25000.00" }, status: "SUBMITTED", submitted_by: "chn.io@demo.local", approved_by: null }],
+    } as T;
+  }
   if (url === "/api/a/domains") return { domains: DOMAINS } as T;
   if (url.startsWith("/api/a/domains/")) {
     const id = url.split("/")[4];

@@ -122,3 +122,13 @@
 | ST-06 | Central template publish without rewriting historical cases | `POST /api/core/templates/publish` | Cases & workflow events pin `template_version` | `test_st_6_7_8_9_...` | TESTED |
 | ST-07 | Add 3rd station by configuration only (no code fork) | `POST /api/core/stations` (ADMIN) | Audited `STATION_PROVISIONED` | `test_st_6_7_8_9_...` | TESTED |
 | ST-08 | Time-bounded cross-station share, revoke & full audit trail | `/api/core/common-cases/{id}/share` + `/revoke` | `reason` + `expires_at` + `is_revoked` + immutable audit | `test_st_10_...` | TESTED |
+
+## 8. Phase 2 — Common Station Operations (§32.4, §33.4)
+
+| ID | Requirement | Implementation | Security Control | Test ID | Status |
+|---|---|---|---|---|---|
+| P2-OPS-01 | Station-scoped Tasks & SLA overdue check + escalation | `core/station_ops.py`, `StationsPage.tsx` Tasks tab | Cross-station `403 STATION_ACCESS_DENIED`; ADMIN counts only; audited | `test_p2_tasks_isolation_sla_check_and_escalation` | TESTED |
+| P2-OPS-02 | Notification inbox & critical alert routing (`read` / `read-all`) | `core/station_ops.py`, `StationsPage.tsx` Inbox tab | Station-scoped query; idempotent SLA overdue alert emission | `test_p2_tasks_isolation_sla_check_and_escalation` | TESTED |
+| P2-OPS-03 | 13 standard form instances pinned to historical `template_version` | `core_case_form_instances`, `StationsPage.tsx` Forms drawer | Publishing v2.0.0 leaves existing forms pinned at v1.0.0 | `test_p2_forms_version_pinning_two_person_approval_and_exports` | TESTED |
+| P2-OPS-04 | Two-person form approval + immutable approved state + PDF/DOCX export w/ SHA-256 | `POST /forms/{id}/{submit,approve}`, `GET /forms/{id}/export` | `403 SELF_APPROVAL_FORBIDDEN`; `409 FORM_APPROVED_IMMUTABLE`; `X-Artifact-SHA256` & `X-Template-Version` | `test_p2_forms_version_pinning_two_person_approval_and_exports` | TESTED |
+| P2-OPS-05 | Scoped live Station Metrics Dashboard | `GET /api/core/stations/metrics`, `StationsPage.tsx` Metrics tab | Station-scoped / multi-station supervisor / ADMIN metadata only | `test_p2_station_metrics_scoping` | TESTED |

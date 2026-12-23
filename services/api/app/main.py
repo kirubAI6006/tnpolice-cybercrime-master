@@ -14,6 +14,7 @@ from app.core.flags import router as flags_router
 from app.core.profiles import resolve_profile
 from app.core.router import router as core_router
 from app.core.stations import router as stations_router
+from app.core.station_ops import router as station_ops_router
 from app.modules.dashboard.router import router as m4_router
 from app.modules.honeypot.router import router as honeypot_router
 from app.modules.investigate.router import router as investigate_router
@@ -55,6 +56,7 @@ def build_app(profile_name: str | None = None) -> FastAPI:
     application.include_router(comms_router)
     application.include_router(flags_router)
     application.include_router(stations_router)
+    application.include_router(station_ops_router)
     if prof.load_ref:
         application.include_router(ref_router)
     if prof.load_m1_patrol:
