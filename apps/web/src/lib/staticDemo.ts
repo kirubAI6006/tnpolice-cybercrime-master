@@ -9,7 +9,7 @@ const USERS: Record<string, UserInfo> = {
   "patrol@demo.local": {
     user_id: "demo-patrol",
     username: "patrol@demo.local",
-    full_name: "SI Kavitha Rajan",
+    full_name: "SI Malligai",
     role: "PATROL_ANALYST",
     badge_number: "TN-CCW-1042",
     station_name: "Cyber Crime PS",
@@ -19,7 +19,7 @@ const USERS: Record<string, UserInfo> = {
   "io@demo.local": {
     user_id: "demo-io",
     username: "io@demo.local",
-    full_name: "Insp. Karthik (CCW South)",
+    full_name: "Insp. Kanagambaram (CCW South)",
     role: "INVESTIGATING_OFFICER",
     badge_number: "TN-CCW-2081",
     station_name: "CCW South",
@@ -29,7 +29,7 @@ const USERS: Record<string, UserInfo> = {
   "chn.io@demo.local": {
     user_id: "demo-chn-io",
     username: "chn.io@demo.local",
-    full_name: "SI Arjun K (SYN-TN-CHN-01)",
+    full_name: "SI Mullai (SYN-TN-CHN-01)",
     role: "INVESTIGATING_OFFICER",
     badge_number: "SYN-CHN-101",
     station_name: "Synthetic Chennai Cyber Crime PS",
@@ -39,7 +39,7 @@ const USERS: Record<string, UserInfo> = {
   "mdu.io@demo.local": {
     user_id: "demo-mdu-io",
     username: "mdu.io@demo.local",
-    full_name: "SI Meena S (SYN-TN-MDU-01)",
+    full_name: "SI Marutham (SYN-TN-MDU-01)",
     role: "INVESTIGATING_OFFICER",
     badge_number: "SYN-MDU-201",
     station_name: "Synthetic Madurai Cyber Crime PS",
@@ -49,17 +49,17 @@ const USERS: Record<string, UserInfo> = {
   "chn.sup@demo.local": {
     user_id: "demo-chn-sup",
     username: "chn.sup@demo.local",
-    full_name: "DSP Ramesh P (Chennai Scope)",
+    full_name: "DSP Vaagai (Chennai Scope)",
     role: "SUPERVISOR",
     badge_number: "SYN-CHN-SUP",
     station_name: "Chennai Range (Demo)",
     district: "Chennai",
     preferred_lang: "en",
   },
-  "io.karthik@demo.local": {
-    user_id: "demo-karthik-t1",
-    username: "io.karthik@demo.local",
-    full_name: "Insp. Karthik Subramanian (T1)",
+  "io.kurinji@demo.local": {
+    user_id: "demo-kurinji-t1",
+    username: "io.kurinji@demo.local",
+    full_name: "Insp. Kurinji (T1)",
     role: "INVESTIGATING_OFFICER",
     badge_number: "TN-CCW-4418",
     station_name: "Central Cyber Crime PS, Chennai",
@@ -69,7 +69,7 @@ const USERS: Record<string, UserInfo> = {
   "supervisor@demo.local": {
     user_id: "demo-sup",
     username: "supervisor@demo.local",
-    full_name: "DSP Muruganandam V",
+    full_name: "DSP Karthigai",
     role: "SUPERVISOR",
     badge_number: "TN-CCW-0091",
     station_name: "TN-S4C HQ",
@@ -79,7 +79,7 @@ const USERS: Record<string, UserInfo> = {
   "legal@demo.local": {
     user_id: "demo-legal",
     username: "legal@demo.local",
-    full_name: "Adv. Priya Narayanan",
+    full_name: "Adv. Thamarai",
     role: "LEGAL_CELL",
     badge_number: "TN-LEG-0014",
     station_name: "Legal Cell HQ",
@@ -89,7 +89,7 @@ const USERS: Record<string, UserInfo> = {
   "auditor@demo.local": {
     user_id: "demo-auditor",
     username: "auditor@demo.local",
-    full_name: "Auditor Selvam R (Read-Only)",
+    full_name: "Auditor Sembaruthi (Read-Only)",
     role: "AUDITOR",
     badge_number: "TN-AUD-0007",
     station_name: "State Audit Cell (Demo)",
@@ -99,17 +99,17 @@ const USERS: Record<string, UserInfo> = {
   "admin@demo.local": {
     user_id: "demo-admin",
     username: "admin@demo.local",
-    full_name: "System Admin (Restricted)",
+    full_name: "Admin Magizham (Restricted)",
     role: "ADMIN",
     badge_number: "TN-IT-0001",
     station_name: "IT Cell HQ",
     district: "Chennai",
     preferred_lang: "en",
   },
-  "admin.meena@demo.local": {
-    user_id: "demo-admin-meena",
-    username: "admin.meena@demo.local",
-    full_name: "DSP Meena Sundaram (T1 Admin)",
+  "admin.senbagam@demo.local": {
+    user_id: "demo-admin-senbagam",
+    username: "admin.senbagam@demo.local",
+    full_name: "DSP Senbagam (T1 Admin)",
     role: "ADMIN",
     badge_number: "TN-CCW-1092",
     station_name: "State Cyber Crime Wing HQ",
@@ -233,8 +233,8 @@ const CONTACTS = [
 ];
 
 const MESSAGES = [
-  { id: "m1", channel: "supervisor-escalations", sender_id: "demo-sup", sender_name: "DSP Muruganandam V", sender_role: "SUPERVISOR", case_ref: "NCRP-2026-TN-9001", priority: "HIGH", body: "Please verify look-alike domain sbi-kyc-update-alert.xyz on desktop before drafting Sec 79(3)(b) notice.", is_read: false, created_at: "2026-12-22T06:00:00Z" },
-  { id: "m2", channel: "patrol-triage", sender_id: "demo-patrol", sender_name: "SI Kavitha Rajan", sender_role: "PATROL_ANALYST", case_ref: "NCRP-2026-TN-9002", priority: "NORMAL", body: "UPI flashdeal.pay@okaxis linked across P1 and P3.", is_read: false, created_at: "2026-12-22T06:10:00Z" },
+  { id: "m1", channel: "supervisor-escalations", sender_id: "demo-sup", sender_name: "DSP Karthigai", sender_role: "SUPERVISOR", case_ref: "NCRP-2026-TN-9001", priority: "HIGH", body: "Please verify look-alike domain sbi-kyc-update-alert.xyz on desktop before drafting Sec 79(3)(b) notice.", is_read: false, created_at: "2026-12-22T06:00:00Z" },
+  { id: "m2", channel: "patrol-triage", sender_id: "demo-patrol", sender_name: "SI Malligai", sender_role: "PATROL_ANALYST", case_ref: "NCRP-2026-TN-9002", priority: "NORMAL", body: "UPI flashdeal.pay@okaxis linked across P1 and P3.", is_read: false, created_at: "2026-12-22T06:10:00Z" },
 ];
 
 export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): Promise<T> {

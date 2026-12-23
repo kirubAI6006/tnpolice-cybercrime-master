@@ -71,11 +71,11 @@ def _seed_synthetic_evidence_folder() -> str:
 def seed_all(db: Session) -> None:
     # 1. Demo Users (synthetic only)
     users_spec = [
-        ("patrol@demo.local", "SI Kavitha Rajan", "PATROL_ANALYST", "TN-CCW-1042", "Cyber Crime PS", "Chennai"),
-        ("io@demo.local", "Insp. Karthik Subramanian", "INVESTIGATING_OFFICER", "TN-CCW-2081", "CCW South", "Coimbatore"),
-        ("supervisor@demo.local", "DSP Muruganandam V", "SUPERVISOR", "TN-CCW-0091", "TN-S4C HQ", "Chennai"),
-        ("legal@demo.local", "Adv. Priya Narayanan", "LEGAL_CELL", "TN-LEG-0014", "Legal Cell HQ", "Chennai"),
-        ("admin@demo.local", "System Admin (Restricted)", "ADMIN", "TN-IT-0001", "IT Cell HQ", "Chennai"),
+        ("patrol@demo.local", "SI Malligai", "PATROL_ANALYST", "TN-CCW-1042", "Cyber Crime PS", "Chennai"),
+        ("io@demo.local", "Insp. Kanagambaram (CCW South)", "INVESTIGATING_OFFICER", "TN-CCW-2081", "CCW South", "Coimbatore"),
+        ("supervisor@demo.local", "DSP Karthigai", "SUPERVISOR", "TN-CCW-0091", "TN-S4C HQ", "Chennai"),
+        ("legal@demo.local", "Adv. Thamarai", "LEGAL_CELL", "TN-LEG-0014", "Legal Cell HQ", "Chennai"),
+        ("admin@demo.local", "Admin Magizham (Restricted)", "ADMIN", "TN-IT-0001", "IT Cell HQ", "Chennai"),
     ]
     user_map: dict[str, User] = {}
     for uname, fname, role, badge, stn, dist in users_spec:
@@ -87,6 +87,8 @@ def seed_all(db: Session) -> None:
             )
             db.add(u)
             db.flush()
+        elif u.full_name != fname:
+            u.full_name = fname
         user_map[role] = u
     db.commit()
 

@@ -391,15 +391,16 @@ def seed_stations_and_templates(db: Session) -> None:
 
     # Dedicated station-scoped synthetic demo users for unmistakable isolation testing
     extra_users = [
-        ("chn.io@demo.local", "SI Arjun K (SYN-TN-CHN-01)", "INVESTIGATING_OFFICER", "SYN-CHN-101", "Synthetic Chennai Cyber Crime PS (Demo)", "Chennai"),
-        ("mdu.io@demo.local", "SI Meena S (SYN-TN-MDU-01)", "INVESTIGATING_OFFICER", "SYN-MDU-201", "Synthetic Madurai Cyber Crime PS (Demo)", "Madurai"),
-        ("chn.sup@demo.local", "DSP Ramesh P (Chennai Scope)", "SUPERVISOR", "SYN-CHN-SUP", "Chennai Range (Demo)", "Chennai"),
-        ("io.karthik@demo.local", "Insp. Karthik Subramanian (T1)", "INVESTIGATING_OFFICER", "TN-CCW-4418", "Central Cyber Crime PS, Chennai", "Chennai"),
-        ("admin.meena@demo.local", "DSP Meena Sundaram (T1 Admin)", "ADMIN", "TN-CCW-1092", "State Cyber Crime Wing HQ", "Chennai"),
-        ("auditor@demo.local", "Auditor Selvam R (Read-Only)", "AUDITOR", "TN-AUD-0007", "State Audit Cell (Demo)", "Chennai"),
+        ("chn.io@demo.local", "SI Mullai (SYN-TN-CHN-01)", "INVESTIGATING_OFFICER", "SYN-CHN-101", "Synthetic Chennai Cyber Crime PS (Demo)", "Chennai"),
+        ("mdu.io@demo.local", "SI Marutham (SYN-TN-MDU-01)", "INVESTIGATING_OFFICER", "SYN-MDU-201", "Synthetic Madurai Cyber Crime PS (Demo)", "Madurai"),
+        ("chn.sup@demo.local", "DSP Vaagai (Chennai Scope)", "SUPERVISOR", "SYN-CHN-SUP", "Chennai Range (Demo)", "Chennai"),
+        ("io.kurinji@demo.local", "Insp. Kurinji (T1)", "INVESTIGATING_OFFICER", "TN-CCW-4418", "Central Cyber Crime PS, Chennai", "Chennai"),
+        ("admin.senbagam@demo.local", "DSP Senbagam (T1 Admin)", "ADMIN", "TN-CCW-1092", "State Cyber Crime Wing HQ", "Chennai"),
+        ("auditor@demo.local", "Auditor Sembaruthi (Read-Only)", "AUDITOR", "TN-AUD-0007", "State Audit Cell (Demo)", "Chennai"),
     ]
     for uname, fname, role, badge, stn_name, dist in extra_users:
-        if not db.execute(select(User).where(User.username == uname)).scalar_one_or_none():
+        existing = db.execute(select(User).where(User.username == uname)).scalar_one_or_none()
+        if not existing:
             db.add(
                 User(
                     username=uname,
@@ -411,6 +412,8 @@ def seed_stations_and_templates(db: Session) -> None:
                     password_hash=hash_password(DEMO_PASSWORD),
                 )
             )
+        elif existing.full_name != fname:
+            existing.full_name = fname
     db.commit()
 
     assignments = [
@@ -421,7 +424,7 @@ def seed_stations_and_templates(db: Session) -> None:
         ("supervisor@demo.local", "SYN-TN-MDU-01", "SUPERVISOR_SCOPE"),
         ("patrol@demo.local", "SYN-TN-CHN-01", "PRIMARY"),
         ("io@demo.local", "SYN-TN-CHN-01", "PRIMARY"),
-        ("io.karthik@demo.local", "SYN-TN-CHN-01", "PRIMARY"),
+        ("io.kurinji@demo.local", "SYN-TN-CHN-01", "PRIMARY"),
         ("legal@demo.local", "SYN-TN-CHN-01", "STATE_WIDE_VIEW"),
         ("auditor@demo.local", "SYN-TN-CHN-01", "STATE_WIDE_VIEW"),
     ]

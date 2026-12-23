@@ -302,10 +302,10 @@
     "semantic_hash": "fa446e6af5e86be4178f6c90995fb533"
   },
   "services/api/app/seed.py": {
-    "mtime": 1798051895.0132763,
-    "seen": 1798052138.026595,
-    "ast_hash": "8041e095ec00dbd6c84aad95eff635c0",
-    "semantic_hash": "8041e095ec00dbd6c84aad95eff635c0"
+    "mtime": 1798052561.9228098,
+    "seen": 1798052605.203039,
+    "ast_hash": "30e966247ccc563a6def0dec56f86851",
+    "semantic_hash": "30e966247ccc563a6def0dec56f86851"
   },
   "services/api/pyproject.toml": {
     "mtime": 1797877125.0323093,
@@ -362,10 +362,10 @@
     "semantic_hash": "88ca34a52d79241e48be58fe7fd4f3b3"
   },
   "apps/web/src/lib/staticDemo.ts": {
-    "mtime": 1798052102.9454045,
-    "seen": 1798052138.019398,
-    "ast_hash": "89abeadb6926e24e4386d7a27ed53713",
-    "semantic_hash": "89abeadb6926e24e4386d7a27ed53713"
+    "mtime": 1798052565.4167569,
+    "seen": 1798052605.194175,
+    "ast_hash": "edf7a7cc3aa93197f53606e3749936aa",
+    "semantic_hash": "edf7a7cc3aa93197f53606e3749936aa"
   },
   "apps/web/src/modules/dashboard/M4DashboardPage.tsx": {
     "mtime": 1798043098.8825228,
@@ -452,10 +452,10 @@
     "semantic_hash": "718d7594ea797cb43d552b78e6848e36"
   },
   "services/api/app/core/stations.py": {
-    "mtime": 1798050372.0721128,
-    "seen": 1798050507.027293,
-    "ast_hash": "ddaeab2b1919c05ecad6c1c241ae444f",
-    "semantic_hash": "ddaeab2b1919c05ecad6c1c241ae444f"
+    "mtime": 1798052562.9351115,
+    "seen": 1798052605.200177,
+    "ast_hash": "49995a17e7a9568e3f07167696c83df9",
+    "semantic_hash": "49995a17e7a9568e3f07167696c83df9"
   },
   "services/api/tests/test_station_template.py": {
     "mtime": 1798045135.1808302,
@@ -524,10 +524,10 @@
     "semantic_hash": "2babcd16d0955a305948ada34e8dd015"
   },
   "apps/web/src/lib/demoUsers.ts": {
-    "mtime": 1798048695.6928062,
-    "seen": 1798048827.9475,
-    "ast_hash": "a17ba42fb8fc06eb870d92da2270c439",
-    "semantic_hash": "a17ba42fb8fc06eb870d92da2270c439"
+    "mtime": 1798052564.0780976,
+    "seen": 1798052605.194168,
+    "ast_hash": "b6748b2d566594ce8cdee521306a2593",
+    "semantic_hash": "b6748b2d566594ce8cdee521306a2593"
   },
   "apps/web/src/core/FinancialTrailPage.tsx": {
     "mtime": 1798052099.6262383,

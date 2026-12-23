@@ -23,7 +23,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "patrol@demo.local",
     label: "Patrol Analyst (P1)",
-    fullName: "SI Kavitha Rajan",
+    fullName: "SI Malligai",
     role: "PATROL_ANALYST",
     category: "Patrol & Intel",
     station: "SYN-TN-CHN-01",
@@ -35,7 +35,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "chn.io@demo.local",
     label: "Station A IO (Chennai)",
-    fullName: "SI Arjun K",
+    fullName: "SI Mullai",
     role: "INVESTIGATING_OFFICER",
     category: "Investigation (Station)",
     station: "SYN-TN-CHN-01",
@@ -47,7 +47,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "mdu.io@demo.local",
     label: "Station B IO (Madurai)",
-    fullName: "SI Meena S",
+    fullName: "SI Marutham",
     role: "INVESTIGATING_OFFICER",
     category: "Investigation (Station)",
     station: "SYN-TN-MDU-01",
@@ -57,9 +57,9 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
     ragRestricted: ["Chennai Cases (403)", "Legal Answer (403)", "Admin"],
   },
   {
-    email: "io.karthik@demo.local",
-    label: "Kaval IO Karthik (T1)",
-    fullName: "Insp. Karthik Subramanian",
+    email: "io.kurinji@demo.local",
+    label: "Kaval IO Kurinji (T1)",
+    fullName: "Insp. Kurinji",
     role: "INVESTIGATING_OFFICER",
     category: "Investigation (Station)",
     station: "SYN-TN-CHN-01",
@@ -71,7 +71,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "chn.sup@demo.local",
     label: "CHN Supervisor (Scoped)",
-    fullName: "DSP Ramesh P",
+    fullName: "DSP Vaagai",
     role: "SUPERVISOR",
     category: "Supervisory & Command",
     station: "SYN-TN-CHN-01",
@@ -83,7 +83,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "supervisor@demo.local",
     label: "State DSP Supervisor",
-    fullName: "DSP Muruganandam V",
+    fullName: "DSP Karthigai",
     role: "SUPERVISOR",
     category: "Supervisory & Command",
     station: "CHN + MDU Scope",
@@ -95,7 +95,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "io@demo.local",
     label: "Honeypot / P2 Officer",
-    fullName: "Insp. Karthik (CCW South)",
+    fullName: "Insp. Kanagambaram (CCW South)",
     role: "INVESTIGATING_OFFICER",
     category: "Honeypot & Profiling",
     station: "SYN-TN-CHN-01",
@@ -107,7 +107,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "legal@demo.local",
     label: "Legal Cell Reviewer",
-    fullName: "Adv. Priya Narayanan",
+    fullName: "Adv. Thamarai",
     role: "LEGAL_CELL",
     category: "Legal & Audit",
     station: "STATE_WIDE_VIEW",
@@ -119,7 +119,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "auditor@demo.local",
     label: "External / State Auditor",
-    fullName: "Auditor Selvam R (Read-Only)",
+    fullName: "Auditor Sembaruthi (Read-Only)",
     role: "AUDITOR",
     category: "Legal & Audit",
     station: "AUDIT_SCOPE",
@@ -131,7 +131,7 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
   {
     email: "admin@demo.local",
     label: "System Admin (Restricted)",
-    fullName: "System Admin (TN-IT)",
+    fullName: "Admin Magizham (Restricted)",
     role: "ADMIN",
     category: "System Admin",
     station: "CONFIG_ONLY",
@@ -141,9 +141,9 @@ export const DEMO_ACCOUNTS_CATALOG: DemoAccountDef[] = [
     ragRestricted: ["Case Content (403)", "P2 Evidence (403)", "P1/P3 Ops"],
   },
   {
-    email: "admin.meena@demo.local",
-    label: "Kaval Admin Meena (T1)",
-    fullName: "DSP Meena Sundaram",
+    email: "admin.senbagam@demo.local",
+    label: "Kaval Admin Senbagam (T1)",
+    fullName: "DSP Senbagam",
     role: "ADMIN",
     category: "System Admin",
     station: "CONFIG_ONLY",
