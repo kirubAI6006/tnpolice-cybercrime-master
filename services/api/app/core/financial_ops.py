@@ -9,6 +9,8 @@ Strictly enforces:
 """
 from __future__ import annotations
 
+import csv
+import io
 import json
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -417,6 +419,88 @@ def get_case_financials(case_id: str, user: User = Depends(get_current_user), db
             for g in grvs
         ],
     }
+
+
+class ImportCsvReq(BaseModel):
+    csv_text: str = Field(min_length=5, max_length=250_000)
+    evidence_source: str = "BANK_STATEMENT_CSV"
+    default_layer_no: int = 2
+
+
+@router.post("/common-cases/{case_id}/financial/transactions/import-csv")
+def import_financial_csv(
+    case_id: str,
+    body: ImportCsvReq,
+    user: User = Depends(require_roles("INVESTIGATING_OFFICER", "PATROL_ANALYST", "SUPERVISOR")),
+    db: Session = Depends(get_db),
+):
+    """Import bank/UPI CSV statement into trail legs with exact Decimal validation & zero silent row drops."""
+    c = db.execute(select(CommonCase).where(CommonCase.case_id == case_id)).scalar_one_or_none()
+    if not c:
+        raise HTTPException(status_code=404, detail="CASE_NOT_FOUND")
+    _assert_case_access(db, user, c)
+    reader = csv.DictReader(io.StringIO(body.csv_text.strip()))
+    accepted: list[str] = []
+    rejected_rows: list[dict] = []
+    for idx, raw in enumerate(reader, start=2):
+        row = {(k or "").strip().lower(): (v or "").strip() for k, v in raw.items()}
+        src = row.get("source_identifier") or row.get("source") or row.get("from_account") or row.get("from") or ""
+        dst = row.get("dest_identifier") or row.get("dest") or row.get("to_account") or row.get("to") or ""
+        raw_amt = (row.get("amount") or "").replace(",", "").replace("₹", "").strip()
+        if not src or not dst:
+            rejected_rows.append({"row": idx, "reason": "MISSING_SOURCE_OR_DEST", "preview": f"{src}->{dst}"})
+            continue
+        try:
+            amt = Decimal(raw_amt)
+            if amt <= 0:
+                raise ValueError("non-positive")
+        except Exception:
+            rejected_rows.append({"row": idx, "reason": "INVALID_AMOUNT", "preview": raw_amt[:40]})
+            continue
+        ch = (row.get("channel") or "IMPS").upper()
+        if ch not in CHANNELS:
+            ch = "OTHER"
+        lst = (row.get("leg_status") or "UNTRACED").upper()
+        if lst not in LEG_STATUSES:
+            lst = "UNTRACED"
+        try:
+            lno = max(1, int(row.get("layer_no") or body.default_layer_no))
+        except ValueError:
+            lno = max(1, body.default_layer_no)
+        fee_raw = (row.get("fee_amount") or "0").replace(",", "").strip() or "0"
+        try:
+            fee_amt = Decimal(fee_raw)
+        except Exception:
+            fee_amt = Decimal("0.00")
+        tx = FinTransaction(
+            case_id=c.case_id,
+            case_ref=c.case_ref,
+            station_id=c.station_id,
+            victim_ref=row.get("victim_ref") or "VICTIM-CSV",
+            layer_no=lno,
+            tx_timestamp=row.get("tx_timestamp") or row.get("timestamp") or _utcnow().isoformat(),
+            amount=str(amt.quantize(Decimal("0.01"))),
+            fee_amount=str(fee_amt.quantize(Decimal("0.01"))),
+            channel=ch,
+            bank_name=row.get("bank_name") or "",
+            utr_rrn=row.get("utr_rrn") or row.get("utr") or "",
+            source_identifier=src,
+            dest_identifier=dst,
+            leg_status=lst,
+            is_reversal=(row.get("is_reversal", "").lower() in ("true", "1", "yes")),
+            evidence_source=body.evidence_source,
+            created_by=user.username,
+        )
+        db.add(tx)
+        db.flush()
+        accepted.append(tx.tx_id)
+    db.commit()
+    record_audit(
+        db, module_name="CORE", action_type="FIN_CSV_IMPORTED",
+        user_id=user.user_id, actor_role=user.role, case_ref=c.case_ref,
+        details={"accepted": len(accepted), "rejected": len(rejected_rows), "source": body.evidence_source},
+    )
+    return {"accepted_count": len(accepted), "accepted_tx_ids": accepted, "rejected_count": len(rejected_rows), "rejected_rows": rejected_rows}
 
 
 @router.post("/common-cases/{case_id}/financial/transactions")

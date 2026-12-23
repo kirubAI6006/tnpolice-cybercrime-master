@@ -382,6 +382,33 @@ def list_parsed_records(
     }
 
 
+@router.get("/cases/{case_id}/rejects")
+def list_parse_rejects(
+    case_id: str,
+    limit: int = Query(default=200, ge=1, le=1000),
+    user: User = Depends(require_roles("INVESTIGATING_OFFICER")),
+    db: Session = Depends(get_db),
+):
+    """Return every rejected row with row number and reason (zero silent data loss — §03.8, AT-005)."""
+    _get_owned_case(db, case_id, user)
+    rows = db.execute(
+        select(InvParseReject).where(InvParseReject.case_id == case_id).order_by(InvParseReject.row_number.asc()).limit(limit)
+    ).scalars().all()
+    return {
+        "count": len(rows),
+        "rejects": [
+            {
+                "id": r.id,
+                "file_id": r.file_id,
+                "row_number": r.row_number,
+                "reason": r.reason,
+                "raw_row": r.raw_row_json,
+            }
+            for r in rows
+        ],
+    }
+
+
 @router.get("/common-links")
 def cross_case_common_links(
     user: User = Depends(require_roles("INVESTIGATING_OFFICER")),

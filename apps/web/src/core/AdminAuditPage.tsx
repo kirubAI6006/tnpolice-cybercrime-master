@@ -8,7 +8,7 @@ import { Button, HashBadge, Panel, StatusBadge } from "../components/ui/Primitiv
 export function AdminAuditPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const tab = (params.get("tab") || "audit") as "audit" | "flags" | "rules" | "users";
+  const tab = (params.get("tab") || "audit") as "audit" | "flags" | "rules" | "ops" | "users";
   const setTab = (t: string) => setParams({ tab: t }, { replace: true });
 
   const [audit, setAudit] = useState<any | null>(null);
@@ -16,6 +16,10 @@ export function AdminAuditPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [models, setModels] = useState<any | null>(null);
   const [rules, setRules] = useState<any | null>(null);
+  const [metrics, setMetrics] = useState<any | null>(null);
+  const [retention, setRetention] = useState<any | null>(null);
+  const [pkgText, setPkgText] = useState("");
+  const [pkgResult, setPkgResult] = useState<any | null>(null);
   const [anonMsg, setAnonMsg] = useState("");
   const [err, setErr] = useState("");
 
@@ -24,10 +28,23 @@ export function AdminAuditPage() {
     apiFetch<any>("/api/core/flags").then((r) => setFlags(r.flags || [])).catch(() => {});
     apiFetch<any>("/api/core/models").then(setModels).catch(() => {});
     apiFetch<any>("/api/core/config/rules").then(setRules).catch(() => {});
+    apiFetch<any>("/api/core/metrics?format=json").then(setMetrics).catch(() => {});
+    apiFetch<any>("/api/core/governance/retention-summary").then(setRetention).catch(() => {});
     if (user?.role === "ADMIN") {
       apiFetch<any>("/api/core/users").then((r) => setUsers(r.users || [])).catch(() => {});
     }
   }, [user?.role]);
+
+  const verifyPkg = async () => {
+    setErr(""); setPkgResult(null);
+    try {
+      const parsed = JSON.parse(pkgText);
+      const r = await apiFetch<any>("/api/core/common-cases/verify-package", { method: "POST", body: JSON.stringify({ package: parsed }) });
+      setPkgResult(r);
+    } catch (e: any) {
+      setErr(e?.message || "Invalid JSON package");
+    }
+  };
 
   const runAnonExport = async () => {
     try {
@@ -61,6 +78,7 @@ export function AdminAuditPage() {
             ["audit", "Audit & Models"],
             ["flags", `Feature Flags (${flags.length})`],
             ["rules", "YAML Rules & 21 Categories"],
+            ["ops", "Metrics & Retention"],
             ...(user?.role === "ADMIN" ? [["users", `Officers (${users.length})`]] : []),
           ] as [string, string][]
         ).map(([k, lbl]) => (
@@ -201,6 +219,65 @@ export function AdminAuditPage() {
                   <div className="text-[#4B5563]">{c.label_ta}</div>
                 </div>
               ))}
+            </div>
+          </Panel>
+        </div>
+      )}
+
+      {tab === "ops" && (
+        <div className="space-y-4">
+          <Panel title="Observability Metrics (§03.9)" subtitle={`Clock source: ${metrics?.clock_source || "SYSTEM_UTC_LOCAL"} · ${metrics?.clock_utc || "—"}`}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-center">
+              {[
+                ["Audit Events", metrics?.audit_events_total ?? "—"],
+                ["Security Alerts", metrics?.security_alerts_total ?? "—"],
+                ["Active Users", metrics?.active_users ?? "—"],
+                ["Devices", metrics?.registered_devices ?? "—"],
+                ["Custody Events", metrics?.custody_events_total ?? "—"],
+                ["Legal Holds", metrics?.active_legal_holds ?? "—"],
+              ].map(([lbl, val]) => (
+                <div key={String(lbl)} className="rounded-[6px] border border-[#EDEAE0] bg-[#FAF9F5] p-2.5">
+                  <div className="text-[18px] font-bold text-[#0B1F3A] tabular-nums">{val}</div>
+                  <div className="text-[11px] text-[#4B5563]">{lbl}</div>
+                </div>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel title="Retention & Legal Hold Registry (§07.4)" subtitle={retention?.note || "Cases on legal hold cannot be purged."}>
+            <div className="space-y-2 text-[12px]">
+              {(retention?.records || []).map((r: any) => (
+                <div key={r.case_id} className="rounded-[6px] border border-[#EDEAE0] p-2.5 flex flex-wrap justify-between gap-2 items-center">
+                  <div>
+                    <span className="font-mono font-bold text-[#0B1F3A]">{r.case_ref}</span>
+                    <span className="text-[#4B5563]"> · {r.station_id} · Review: {r.review_date || "—"}</span>
+                    <div className="text-[#4B5563]">{r.reason}</div>
+                  </div>
+                  <div className="flex gap-1.5">
+                    <StatusBadge label={r.retention_category} tone="info" />
+                    <StatusBadge label={r.legal_hold ? "LEGAL HOLD" : "STANDARD"} tone={r.legal_hold ? "critical" : "neutral"} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel title="Signed Case Package Verifier (SRD-006)" subtitle="Paste exported JSON package to verify SHA-256 digest & HMAC signature">
+            <textarea
+              value={pkgText}
+              onChange={(e) => setPkgText(e.target.value)}
+              rows={4}
+              placeholder='{"payload": {...}, "content_sha256": "...", "signature_hmac_sha256": "..."}'
+              className="w-full rounded-[6px] border border-[#DDD9CE] p-2.5 font-mono text-[11px]"
+            />
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <Button size="sm" onClick={verifyPkg}>Verify Integrity</Button>
+              {pkgResult && (
+                <StatusBadge
+                  label={`${pkgResult.status} (sha:${pkgResult.sha256_ok ? "OK" : "FAIL"} · sig:${pkgResult.signature_ok ? "OK" : "FAIL"})`}
+                  tone={pkgResult.verified ? "ok" : "critical"}
+                />
+              )}
             </div>
           </Panel>
         </div>

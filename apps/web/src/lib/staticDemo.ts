@@ -524,6 +524,33 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       { expert_id: "ex2", display_name: "Digital Forensics Lab Queue (Demo)", specialty: "DIGITAL_FORENSICS", unit_name: "TN Forensic Science Unit", routing_channel: "internal://consult/dfsl-queue", verification_status: "UNVERIFIED_DEMO" },
     ] } as T;
   }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/custody")) {
+    return {
+      case_id: "cc1",
+      case_ref: "TN-SYN-CHN-2026-0001",
+      station_id: "SYN-TN-CHN-01",
+      devices: [
+        { device_id: "dv1", label: "Exhibits-01 · Subject Handset (SYNTHETIC)", device_type: "MOBILE_PHONE", make_model: "Generic Android 14 (Demo)", serial_or_imei: "SYN-IMEI-000000001", power_network_state: "FARADAY_ISOLATED", seal_tag: "TN-SEAL-SYN-101", authority_basis: "SYNTHETIC_DEMO — Requires legal review", image_sha256: "a1b2c3d4e5f60000111122223333444455556666777788889999aaaabbbbcccc", current_custodian: "SYN-FSL-LAB-CHN", current_location: "Malkhana Vault Locker B-04 (Demo)", integrity_status: "VERIFIED", collected_by: "chn.io@demo.local", acquired_at: "2026-12-20T09:15:00+05:30", notes: "Byte-level integrity since hashing." },
+      ],
+      events: [
+        { event_id: "ce1", device_id: "dv1", event_type: "COLLECTED", from_party: "Scene (Demo)", to_party: "chn.io@demo.local", location: "Chennai Scene", seal_tag: "TN-SEAL-SYN-101", purpose: "Initial Faraday isolation & seizure", observed_sha256: "a1b2c3d4e5f6", hash_match: true, recorded_by: "chn.io@demo.local", created_at: "2026-12-20T09:20:00Z" },
+      ],
+      legal_hold: { legal_hold: true, retention_category: "FINANCIAL_7Y", review_date: "2027-06-30", reason: "Active multi-layer financial trail (SYNTHETIC_DEMO)", updated_by: "chn.sup@demo.local" },
+      note: "Hash proves byte-level integrity since hashing only.",
+    } as T;
+  }
+  if (url === "/api/core/metrics?format=json") {
+    return { app_version: "1.0.0", zone_mode: "STATIC_DEMO", dev_sqlite_test_mode: true, clock_utc: new Date().toISOString(), clock_source: "BROWSER_UTC_DEMO", audit_events_total: 42, security_alerts_total: 3, active_users: 11, registered_devices: 2, custody_events_total: 3, active_legal_holds: 1 } as T;
+  }
+  if (url === "/api/core/governance/retention-summary") {
+    return { total_cases: 2, active_legal_holds: 1, categories: ["STANDARD_5Y", "FINANCIAL_7Y", "CSAM_RESTRICTED", "COURT_HOLD_INDEFINITE", "PILOT_DEMO"], records: [{ case_id: "cc1", case_ref: "TN-SYN-CHN-2026-0001", station_id: "SYN-TN-CHN-01", legal_hold: true, retention_category: "FINANCIAL_7Y", review_date: "2027-06-30", reason: "Active multi-layer financial trail (SYNTHETIC_DEMO)", updated_by: "chn.sup@demo.local" }], note: "Cases under legal hold cannot be purged without competent authority release." } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/export-package")) {
+    return { payload: { schema: "tnciip.case-package.v1", case: { case_ref: "TN-SYN-CHN-2026-0001" }, counts: { devices: 2, custody_events: 3, financial_legs: 8 } }, content_sha256: "demo-sha256-preview", signature_hmac_sha256: "demo-hmac-preview", signature_alg: "STATIC_DEMO_PREVIEW" } as T;
+  }
+  if (url === "/api/core/common-cases/verify-package") {
+    return { verified: true, status: "VERIFIED_DEMO", sha256_ok: true, signature_ok: true } as T;
+  }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/financial")) {
     return {
       case_ref: "TN-SYN-CHN-2026-0001",

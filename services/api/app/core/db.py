@@ -44,7 +44,7 @@ def install_immutability_triggers() -> None:
     """Install DB-level append-only triggers blocking UPDATE & DELETE on audit & raw_messages."""
     with engine.begin() as conn:
         if is_sqlite:
-            for tbl in ("core_audit_log", "honeypot_raw_messages"):
+            for tbl in ("core_audit_log", "honeypot_raw_messages", "core_custody_transfers"):
                 exists = conn.execute(
                     text("SELECT 1 FROM sqlite_master WHERE type='table' AND name=:t"), {"t": tbl}
                 ).scalar()
@@ -76,7 +76,7 @@ def install_immutability_triggers() -> None:
                     """
                 )
             )
-            for tbl in ("core_audit_log", "honeypot_raw_messages"):
+            for tbl in ("core_audit_log", "honeypot_raw_messages", "core_custody_transfers"):
                 conn.execute(text(f"DROP TRIGGER IF EXISTS trg_{tbl}_immutable ON {tbl};"))
                 conn.execute(
                     text(
@@ -96,6 +96,7 @@ def init_db() -> None:
     from app.core import workbench as _core_workbench  # noqa: F401
     from app.core import governance as _core_governance  # noqa: F401
     from app.core import financial_ops as _core_fin  # noqa: F401
+    from app.core import custody as _core_custody  # noqa: F401
     from app.modules.ref import router as _ref_models  # noqa: F401
     from app.modules.patrol import models as _patrol_models  # noqa: F401
     from app.modules.investigate import models as _inv_models  # noqa: F401

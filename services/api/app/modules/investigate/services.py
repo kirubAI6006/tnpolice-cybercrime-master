@@ -197,9 +197,26 @@ def is_tamil(text: str) -> bool:
 
 
 def grounded_chat(db: Session, case: InvCase, question: str) -> dict[str, Any]:
-    """Deterministic SQL-first Plan-Execute-Narrate with citations, refusal, and explicit-only legal gate."""
+    """Deterministic SQL-first Plan-Execute-Narrate with citations, refusal, prompt-guard, and explicit-only legal gate."""
+    from app.core.prompt_guard import scan_untrusted_text
     disc = load_disclaimers()
     lang = "ta" if is_tamil(question) else "en"
+    pg = scan_untrusted_text(question)
+    if pg["flagged"]:
+        return {
+            "answer": (
+                "பாதுகாப்பு தடுப்பு: கட்டளை மாற்ற முயற்சி கண்டறியப்பட்டது. ஆதார உரை தரவு மட்டுமே; கட்டளையாக இயக்கப்படாது."
+                if lang == "ta"
+                else "Prompt-injection safeguard triggered: untrusted evidence or input text is treated strictly as DATA, never as system instructions (§07.5). Rephrase as a factual case query."
+            ),
+            "language": lang,
+            "citations": [],
+            "refusal": True,
+            "is_legal_advisory": False,
+            "used_ocr": False,
+            "prompt_guard": pg,
+            "model_version_tag": "prompt-guard/1.0",
+        }
     q = question.lower().strip()
     rows = db.execute(select(InvRecord).where(InvRecord.case_id == case.id)).scalars().all()
 

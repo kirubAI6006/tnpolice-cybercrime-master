@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { AlertTriangle, ArrowRight, Building, GitBranch, IndianRupee, Scale, ShieldAlert } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { Button, Panel, StatusBadge } from "../components/ui/Primitives";
+import { TrailActionsBar } from "./TrailActionsBar";
 
 interface CommonCase {
   case_id: string;
@@ -147,6 +148,7 @@ export function FinancialTrailPage() {
   const [trail, setTrail] = useState<TrailData | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [pathFilter, setPathFilter] = useState<"ALL" | "RISK" | "HELD" | "STOPPED">("ALL");
+  const [refreshTick, setRefreshTick] = useState(0);
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -184,7 +186,7 @@ export function FinancialTrailPage() {
         setTrail(null);
         setErr(ex?.message || "Financial trail restricted");
       });
-  }, [caseId]);
+  }, [caseId, refreshTick]);
 
   // Compute full upstream origin + downstream heading sets when a node is clicked
   const traceSets = useMemo(() => {
@@ -285,6 +287,7 @@ export function FinancialTrailPage() {
       </div>
 
       {err && <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] text-[#9B1C1C] px-3 py-2 text-[13px]" role="alert">{err}</div>}
+      {caseId && <TrailActionsBar caseId={caseId} onUpdated={() => setRefreshTick((n) => n + 1)} />}
 
       {/* Hero: Interactive Multi-Layer Trail Graph */}
       {trail && (

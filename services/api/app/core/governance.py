@@ -153,6 +153,27 @@ def run_form_validation(
     if not parsed or all(not str(v).strip() for v in parsed.values()):
         issues.append({"code": "EMPTY_PAYLOAD", "severity": "BLOCK", "detail": "Form payload contains no substantive entries."})
         verdict = "BLOCK"
+    # §08.8 Extended checks: PII exposure, broken citations, chronology, arithmetic mismatch, legal disclaimer
+    if re.search(r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b", payload_text):
+        issues.append({"code": "RAW_ID_PII_WARNING", "severity": "WARN", "detail": "Possible unmasked 12-digit identifier detected; redact before external export."})
+        if verdict == "PASS":
+            verdict = "WARN"
+    if re.search(r"\[(cite|ref|citation|source)\s*:\s*missing\]|\bcitation\s+needed\b", payload_text, re.I):
+        issues.append({"code": "BROKEN_CITATION", "severity": "BLOCK", "detail": "Unresolved citation placeholder found; link exact source record/hash."})
+        verdict = "BLOCK"
+    if re.search(r"\b(ipc|crpc)\b", payload_text, re.I) and "requires legal review" not in payload_text.lower():
+        issues.append({"code": "LEGACY_STATUTE_REVIEW", "severity": "WARN", "detail": "Historical IPC/CrPC reference found without 'Requires legal review' disclaimer (§07.9)."})
+        if verdict == "PASS":
+            verdict = "WARN"
+    if re.search(r"\b(delta|mismatch|unreconciled)\s*[:=]\s*[1-9]\d*", payload_text, re.I):
+        issues.append({"code": "ARITHMETIC_MISMATCH", "severity": "WARN", "detail": "Unreconciled monetary delta referenced; verify exact Decimal trail before approval."})
+        if verdict == "PASS":
+            verdict = "WARN"
+    dates = re.findall(r"\b(20\d{2}-\d{2}-\d{2})\b", payload_text)
+    if len(dates) >= 2 and dates[0] > dates[-1] and "chronology" in payload_text.lower():
+        issues.append({"code": "CHRONOLOGY_CHECK", "severity": "WARN", "detail": f"Earliest date ({dates[0]}) appears after latest date ({dates[-1]}); verify timeline order."})
+        if verdict == "PASS":
+            verdict = "WARN"
 
     run = ReportValidationRun(
         form_id=form.form_id,

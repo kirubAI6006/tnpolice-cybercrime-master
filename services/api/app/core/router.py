@@ -286,6 +286,12 @@ def search_indicators(
         mods = sorted(grouped.get(f"{item['indicator_type']}:{item['normalized_value']}", set()))
         item["linked_modules"] = mods
         item["is_cross_module"] = len(mods) > 1
+    if len(results) >= 20:
+        record_audit(
+            db, module_name="CORE", action_type="BULK_ACCESS_ALERT",
+            user_id=user.user_id, actor_role=user.role,
+            details={"endpoint": "indicators/search", "query": q[:60], "returned_rows": len(results)},
+        )
     return {"query": q, "count": len(results), "results": results}
 
 
@@ -444,3 +450,57 @@ def verify_mfa_stepup(
         details={"mode": "DEMO_MFA_STUB"},
     )
     return {"verified": True, "mode": "DEMO_MFA_STUB", "user": user.username}
+
+
+@router.get("/metrics")
+def system_metrics(
+    fmt: str = Query(default="prom", alias="format"),
+    db: Session = Depends(get_db),
+):
+    """Observability endpoint (§03.9): Prometheus exposition or JSON snapshot incl. UTC clock metadata."""
+    from fastapi.responses import PlainTextResponse
+    from app.core.custody import CaseLegalHold, CustodyTransferEvent, EvidenceDevice
+    now_utc = datetime.now(timezone.utc)
+    audit_total = len(db.execute(select(AuditLog.log_id)).scalars().all())
+    denied_total = len(
+        db.execute(select(AuditLog.log_id).where(AuditLog.action_type.contains("DENIED") | AuditLog.action_type.contains("BLOCK") | AuditLog.action_type.contains("BULK_ACCESS"))).scalars().all()
+    )
+    active_users = len(db.execute(select(User.user_id).where(User.is_active == True)).scalars().all())  # noqa: E712
+    devices_total = len(db.execute(select(EvidenceDevice.device_id)).scalars().all())
+    custody_events = len(db.execute(select(CustodyTransferEvent.event_id)).scalars().all())
+    holds_active = len(db.execute(select(CaseLegalHold.case_id).where(CaseLegalHold.legal_hold == True)).scalars().all())  # noqa: E712
+    if fmt == "json":
+        return {
+            "app_version": APP_VERSION,
+            "zone_mode": ZONE_MODE,
+            "dev_sqlite_test_mode": DEV_SQLITE_TEST_MODE,
+            "clock_utc": now_utc.isoformat(),
+            "clock_source": "SYSTEM_UTC_LOCAL",
+            "audit_events_total": audit_total,
+            "security_alerts_total": denied_total,
+            "active_users": active_users,
+            "registered_devices": devices_total,
+            "custody_events_total": custody_events,
+            "active_legal_holds": holds_active,
+        }
+    lines = [
+        "# HELP tnciip_audit_events_total Total append-only audit events recorded.",
+        "# TYPE tnciip_audit_events_total counter",
+        f"tnciip_audit_events_total {audit_total}",
+        "# HELP tnciip_security_alerts_total Denied, blocked, or bulk-access anomaly audit events.",
+        "# TYPE tnciip_security_alerts_total counter",
+        f"tnciip_security_alerts_total {denied_total}",
+        "# HELP tnciip_active_users Active user accounts.",
+        "# TYPE tnciip_active_users gauge",
+        f"tnciip_active_users {active_users}",
+        "# HELP tnciip_registered_devices Seized/exhibit devices registered in custody log.",
+        "# TYPE tnciip_registered_devices gauge",
+        f"tnciip_registered_devices {devices_total}",
+        "# HELP tnciip_custody_events_total Append-only chain-of-custody transfer events.",
+        "# TYPE tnciip_custody_events_total counter",
+        f"tnciip_custody_events_total {custody_events}",
+        "# HELP tnciip_active_legal_holds Cases protected under active legal hold.",
+        "# TYPE tnciip_active_legal_holds gauge",
+        f"tnciip_active_legal_holds {holds_active}",
+    ]
+    return PlainTextResponse("\n".join(lines) + "\n", media_type="text/plain; version=0.0.4")

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { BookOpen, Clock, FileWarning, GitFork, Globe, IndianRupee, Plus, ShieldCheck } from "lucide-react";
+import { BookOpen, Clock, FileWarning, GitFork, Globe, IndianRupee, Lock, Plus, ShieldCheck } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { useAuth } from "./AuthContext";
 import { Button, Panel, StatusBadge } from "../components/ui/Primitives";
+import { CustodyPanel } from "./CustodyPanel";
 
 interface CommonCase {
   case_id: string;
@@ -56,7 +57,7 @@ interface InvMap {
   };
 }
 
-type TabId = "timeline" | "graph" | "money" | "infra" | "matrix" | "kb";
+type TabId = "timeline" | "graph" | "money" | "infra" | "matrix" | "custody" | "kb";
 
 const TAG_TONE: Record<string, "ok" | "info" | "warn" | "critical" | "neutral"> = {
   VERIFIED: "ok",
@@ -77,7 +78,7 @@ export function WorkbenchPage() {
     setParams({ tab: next }, { replace: true });
   };
   useEffect(() => {
-    if (["timeline", "graph", "money", "infra", "matrix", "kb"].includes(urlTab)) {
+    if (["timeline", "graph", "money", "infra", "matrix", "custody", "kb"].includes(urlTab)) {
       setTabState(urlTab);
     }
   }, [urlTab]);
@@ -180,6 +181,7 @@ export function WorkbenchPage() {
     { id: "graph", label: "Entities (B)", icon: GitFork },
     { id: "money", label: "Money Trail (C)", icon: IndianRupee },
     { id: "infra", label: "Infra & Loc (D)", icon: Globe },
+    { id: "custody", label: "Custody & Devices", icon: Lock },
     { id: "kb", label: `Knowledge Base (${kb.length})`, icon: BookOpen },
   ];
 
@@ -430,6 +432,13 @@ export function WorkbenchPage() {
             </div>
           </Panel>
         </div>
+      )}
+
+      {tab === "custody" && selectedCase && (
+        <CustodyPanel
+          caseId={selectedCase}
+          canEdit={["INVESTIGATING_OFFICER", "SUPERVISOR"].includes(user?.role || "")}
+        />
       )}
 
       {tab === "kb" && (
