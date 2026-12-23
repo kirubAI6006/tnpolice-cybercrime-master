@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { apiFetch, IS_STATIC_DEMO } from "../lib/api";
+import { DEMO_ACCOUNTS_CATALOG, DEMO_CATEGORIES, DEMO_PASSWORD_VALUE } from "../lib/demoUsers";
 import { useAuth } from "./AuthContext";
 import { Button, TnpShieldMark } from "../components/ui/Primitives";
 
@@ -38,7 +39,8 @@ interface HeaderNotif {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { user, locked, lang, setLang, t, lock, unlock, logout } = useAuth();
+  const { user, locked, lang, setLang, t, login, lock, unlock, logout } = useAuth();
+  const [switchingUser, setSwitchingUser] = useState<string | null>(null);
   const [unlockPw, setUnlockPw] = useState("");
   const [unlockErr, setUnlockErr] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
@@ -201,6 +203,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       ],
     },
     { to: "/m4", label: "M4 Case Intel", icon: FileSearch, show: true },
+    {
+      to: "/kaval-ops",
+      label: "Kaval Ops (T1–T3)",
+      icon: ShieldCheck,
+      show: true,
+      children: [
+        { to: "/kaval-ops?tab=patrol", label: "6-Agent Patrol (T2)" },
+        { to: "/kaval-ops?tab=rules", label: "Scoring Rules (T2)" },
+        { to: "/kaval-ops?tab=bnss", label: "BNSS §94/106 (T1)" },
+        { to: "/kaval-ops?tab=simulator", label: "Persona Sim (T3)" },
+        { to: "/kaval-ops?tab=stores", label: "Test Stores A/B (T3)" },
+        { to: "/kaval-ops?tab=audit-matrix", label: "Audit Scorecard" },
+      ],
+    },
     { to: "/patrol", label: t("navPatrol"), icon: Radar, show: user?.role !== "ADMIN" },
     { to: "/investigate", label: t("navInvestigate"), icon: FolderLock, show: true },
     { to: "/honeypot", label: t("navHoneypot"), icon: MessageSquareWarning, show: user?.role !== "ADMIN" && user?.role !== "PATROL_ANALYST" },
@@ -471,48 +487,82 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
               )}
 
-              {/* Officer Profile Details Popover */}
+              {/* Officer Profile Details + Live Demo User Switcher Popover */}
               {profileOpen && (
                 <div
                   role="dialog"
-                  aria-label="Officer profile"
-                  className="fixed left-2 right-2 top-[68px] sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:absolute sm:w-[300px] z-50 bg-white text-[#111827] border border-[#DDD9CE] rounded-[8px] shadow-lg overflow-hidden"
+                  aria-label="Officer profile and user switcher"
+                  className="fixed left-2 right-2 top-[68px] sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:absolute sm:w-[340px] z-50 bg-white text-[#111827] border border-[#DDD9CE] rounded-[8px] shadow-lg overflow-hidden"
                 >
                   <div className="authority-strip" />
-                  <div className="p-4 space-y-3">
+                  <div className="p-3.5 space-y-2.5">
                     <div className="flex items-start gap-2.5">
-                      <div className="w-10 h-10 rounded-full bg-[#0B1F3A] text-[#D4A23C] flex items-center justify-center shrink-0">
-                        <User className="w-5 h-5" aria-hidden="true" />
+                      <div className="w-9 h-9 rounded-full bg-[#0B1F3A] text-[#D4A23C] flex items-center justify-center shrink-0">
+                        <User className="w-4 h-4" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-bold text-[14px] text-[#0B1F3A] break-words">{user?.full_name}</div>
+                        <div className="font-bold text-[13px] text-[#0B1F3A] break-words">{user?.full_name}</div>
                         <div className="text-[11px] font-bold text-[#B47B1A]">{user?.role.replace(/_/g, " ")}</div>
+                        <div className="text-[11px] text-[#4B5563] truncate">{user?.username} · {user?.station_name}</div>
                       </div>
                     </div>
-                    <dl className="text-[12px] space-y-1.5 border-t border-[#EDEAE0] pt-2.5">
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-[#4B5563]">Officer ID</dt>
-                        <dd className="font-mono font-medium text-right break-all">{user?.username}</dd>
+
+                    {/* Demo User Switcher grouped by Category */}
+                    <div className="border-t border-[#EDEAE0] pt-2">
+                      <div className="text-[10px] font-bold uppercase tracking-wide text-[#4B5563] mb-1.5">
+                        Switch Demo User (Test Working vs Restricted)
                       </div>
-                      {user?.badge_number && (
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-[#4B5563]">Badge</dt>
-                          <dd className="font-mono font-medium">{user.badge_number}</dd>
-                        </div>
-                      )}
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-[#4B5563]">Station</dt>
-                        <dd className="font-medium text-right">{user?.station_name || "—"}</dd>
+                      <div className="max-h-[240px] overflow-y-auto space-y-2 pr-1">
+                        {DEMO_CATEGORIES.map((cat) => {
+                          const group = DEMO_ACCOUNTS_CATALOG.filter((a) => a.category === cat);
+                          return (
+                            <div key={cat}>
+                              <div className="text-[10px] font-bold text-[#0B1F3A] uppercase mb-1">{cat}</div>
+                              <div className="space-y-1">
+                                {group.map((a) => {
+                                  const isCurrent = user?.username === a.email;
+                                  return (
+                                    <button
+                                      key={a.email}
+                                      type="button"
+                                      disabled={switchingUser !== null}
+                                      onClick={async () => {
+                                        if (isCurrent) return;
+                                        setSwitchingUser(a.email);
+                                        try {
+                                          await login(a.email, DEMO_PASSWORD_VALUE);
+                                          setProfileOpen(false);
+                                          window.location.assign(window.location.pathname);
+                                        } finally {
+                                          setSwitchingUser(null);
+                                        }
+                                      }}
+                                      className={`w-full text-left rounded-[6px] border px-2 py-1.5 text-[11px] ${
+                                        isCurrent
+                                          ? "border-[#0B1F3A] bg-[#E6ECF4]"
+                                          : "border-[#EDEAE0] bg-[#FAF9F5] hover:bg-[#EDEAE0]"
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-1">
+                                        <span className="font-semibold text-[#0B1F3A] truncate">
+                                          {switchingUser === a.email ? "Switching…" : a.label}
+                                        </span>
+                                        <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${isCurrent ? "bg-[#0B1F3A] text-white" : "bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]"}`}>
+                                          {isCurrent ? "ACTIVE" : "SWITCH"}
+                                        </span>
+                                      </div>
+                                      <div className="text-[10px] text-[#166534] truncate">✓ {a.ragAllowed.slice(0, 2).join(", ")}</div>
+                                      <div className="text-[10px] text-[#9B1C1C] truncate">✕ {a.ragRestricted.slice(0, 2).join(", ")}</div>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-[#4B5563]">District</dt>
-                        <dd className="font-medium text-right">{user?.district || "—"}</dd>
-                      </div>
-                      <div className="flex justify-between gap-2">
-                        <dt className="text-[#4B5563]">Language</dt>
-                        <dd className="font-medium">{lang === "en" ? "English" : "தமிழ்"}</dd>
-                      </div>
-                    </dl>
+                    </div>
+
                     <div className="flex gap-2 pt-2 border-t border-[#EDEAE0]">
                       <Button variant="secondary" size="sm" className="flex-1" onClick={lock}>
                         <Lock className="w-3.5 h-3.5" aria-hidden="true" /> Lock
@@ -608,6 +658,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <NavLink to="/m4" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
                 <FileSearch className="w-4 h-4" aria-hidden="true" />
                 M4 Case Intelligence
+              </NavLink>
+              <NavLink to="/kaval-ops" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
+                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                Kaval Ops (T1–T3 & Audit)
               </NavLink>
               <NavLink to="/directory" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
                 <BookUser className="w-4 h-4" aria-hidden="true" />

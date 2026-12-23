@@ -2,19 +2,9 @@ import React, { useState } from "react";
 import { Link } from "react-router";
 import { Shield } from "lucide-react";
 import { useAuth } from "./AuthContext";
+import { DEMO_ACCOUNTS_CATALOG, DEMO_CATEGORIES, DEMO_PASSWORD_VALUE } from "../lib/demoUsers";
 import { IS_STATIC_DEMO } from "../lib/api";
 import { Button, TnpShieldMark } from "../components/ui/Primitives";
-
-const DEMO_ACCOUNTS = [
-  { label: "Patrol Analyst (P1)", email: "patrol@demo.local" },
-  { label: "Investigating Officer (P2/P3)", email: "io@demo.local" },
-  { label: "Station A IO (SYN-TN-CHN-01)", email: "chn.io@demo.local" },
-  { label: "Station B IO (SYN-TN-MDU-01)", email: "mdu.io@demo.local" },
-  { label: "CHN Supervisor (Scoped)", email: "chn.sup@demo.local" },
-  { label: "Supervisor (Approve/Kill)", email: "supervisor@demo.local" },
-  { label: "Legal Cell (Review)", email: "legal@demo.local" },
-  { label: "Admin (Audit/Users)", email: "admin@demo.local" },
-];
 
 export function LoginPage() {
   const { login, lang, setLang, t } = useAuth();
@@ -126,26 +116,39 @@ export function LoginPage() {
               </Button>
             </form>
 
-            <div className="pt-3 border-t border-[#EDEAE0]">
-              <p className="text-[12px] font-semibold text-[#4B5563] mb-2">Synthetic Demo Roles (password pre-filled)</p>
-              <div className="flex flex-wrap gap-1.5">
-                {DEMO_ACCOUNTS.map((a) => (
-                  <button
-                    key={a.email}
-                    type="button"
-                    onClick={() => {
-                      setUsername(a.email);
-                      setPassword("ChangeMe-Demo-2026");
-                    }}
-                    className={`min-h-[34px] px-2.5 rounded-[6px] border text-[12px] font-medium ${
-                      username === a.email
-                        ? "border-[#0B1F3A] bg-[#E6ECF4] text-[#0B1F3A]"
-                        : "border-[#DDD9CE] bg-[#FAF9F5] text-[#111827] hover:bg-[#EDEAE0]"
-                    }`}
-                  >
-                    {a.label}
-                  </button>
-                ))}
+            <div className="pt-3 border-t border-[#EDEAE0] space-y-2.5">
+              <p className="text-[12px] font-semibold text-[#4B5563]">
+                Synthetic Demo Roles by Category (password pre-filled: <code className="font-mono">{DEMO_PASSWORD_VALUE}</code>)
+              </p>
+              <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1">
+                {DEMO_CATEGORIES.map((cat) => {
+                  const group = DEMO_ACCOUNTS_CATALOG.filter((a) => a.category === cat);
+                  return (
+                    <div key={cat}>
+                      <div className="text-[10px] font-bold uppercase tracking-wide text-[#4B5563] mb-1">{cat}</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {group.map((a) => (
+                          <button
+                            key={a.email}
+                            type="button"
+                            title={a.accessSummary}
+                            onClick={() => {
+                              setUsername(a.email);
+                              setPassword(DEMO_PASSWORD_VALUE);
+                            }}
+                            className={`min-h-[32px] px-2.5 rounded-[6px] border text-[11px] font-medium ${
+                              username === a.email
+                                ? "border-[#0B1F3A] bg-[#0B1F3A] text-white"
+                                : "border-[#DDD9CE] bg-[#FAF9F5] text-[#111827] hover:bg-[#EDEAE0]"
+                            }`}
+                          >
+                            {a.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

@@ -308,6 +308,10 @@ export function DashboardPage() {
               <Scale className="w-4 h-4 text-[#0B1F3A] shrink-0 mt-0.5" aria-hidden="true" />
               <div><div className="font-semibold text-[#0B1F3A]">Governance & Public Feed</div><div className="text-[11px] text-[#4B5563]">Consults · Validation · Experts</div></div>
             </Link>
+            <Link to="/kaval-ops?tab=audit-matrix" className="flex items-start gap-2.5 p-2 rounded-[6px] border border-[#BBF7D0] bg-[#F0FDF4] hover:bg-[#DCFCE7]">
+              <AlertTriangle className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" aria-hidden="true" />
+              <div><div className="font-semibold text-[#166534]">Kaval Ops (Tracks 1–3) & Audit</div><div className="text-[11px] text-[#166534]">6-Agent · Rules · BNSS · Stores A/B</div></div>
+            </Link>
             <Link to="/patrol" className="flex items-start gap-2.5 p-2 rounded-[6px] border border-[#DDD9CE] hover:bg-[#FAF9F5]">
               <Radar className="w-4 h-4 text-[#0B1F3A] shrink-0 mt-0.5" aria-hidden="true" />
               <div><div className="font-semibold text-[#0B1F3A]">Zone A · P1 Cyber Patrol</div><div className="text-[11px] text-[#4B5563]">Controlled egress · Passive</div></div>

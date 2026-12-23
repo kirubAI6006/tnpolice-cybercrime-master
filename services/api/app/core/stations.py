@@ -390,6 +390,9 @@ def seed_stations_and_templates(db: Session) -> None:
         ("chn.io@demo.local", "SI Arjun K (SYN-TN-CHN-01)", "INVESTIGATING_OFFICER", "SYN-CHN-101", "Synthetic Chennai Cyber Crime PS (Demo)", "Chennai"),
         ("mdu.io@demo.local", "SI Meena S (SYN-TN-MDU-01)", "INVESTIGATING_OFFICER", "SYN-MDU-201", "Synthetic Madurai Cyber Crime PS (Demo)", "Madurai"),
         ("chn.sup@demo.local", "DSP Ramesh P (Chennai Scope)", "SUPERVISOR", "SYN-CHN-SUP", "Chennai Range (Demo)", "Chennai"),
+        ("io.karthik@demo.local", "Insp. Karthik Subramanian (T1)", "INVESTIGATING_OFFICER", "TN-CCW-4418", "Central Cyber Crime PS, Chennai", "Chennai"),
+        ("admin.meena@demo.local", "DSP Meena Sundaram (T1 Admin)", "ADMIN", "TN-CCW-1092", "State Cyber Crime Wing HQ", "Chennai"),
+        ("auditor@demo.local", "Auditor Selvam R (Read-Only)", "AUDITOR", "TN-AUD-0007", "State Audit Cell (Demo)", "Chennai"),
     ]
     for uname, fname, role, badge, stn_name, dist in extra_users:
         if not db.execute(select(User).where(User.username == uname)).scalar_one_or_none():
@@ -414,7 +417,9 @@ def seed_stations_and_templates(db: Session) -> None:
         ("supervisor@demo.local", "SYN-TN-MDU-01", "SUPERVISOR_SCOPE"),
         ("patrol@demo.local", "SYN-TN-CHN-01", "PRIMARY"),
         ("io@demo.local", "SYN-TN-CHN-01", "PRIMARY"),
+        ("io.karthik@demo.local", "SYN-TN-CHN-01", "PRIMARY"),
         ("legal@demo.local", "SYN-TN-CHN-01", "STATE_WIDE_VIEW"),
+        ("auditor@demo.local", "SYN-TN-CHN-01", "STATE_WIDE_VIEW"),
     ]
     for uname, sid, atype in assignments:
         u = db.execute(select(User).where(User.username == uname)).scalar_one_or_none()

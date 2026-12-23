@@ -12,10 +12,10 @@
     "semantic_hash": "2a41022dc2e13fa25f039b4da080cdfc"
   },
   "apps/web/src/App.tsx": {
-    "mtime": 1798046356.18788,
-    "seen": 1798046414.857821,
-    "ast_hash": "4f16ddf215c35564990d3ba43f3a395c",
-    "semantic_hash": "4f16ddf215c35564990d3ba43f3a395c"
+    "mtime": 1798048793.4362235,
+    "seen": 1798048827.9464278,
+    "ast_hash": "5d9d5d6f721bb6f1ab692c79b1810bb1",
+    "semantic_hash": "5d9d5d6f721bb6f1ab692c79b1810bb1"
   },
   "apps/web/src/components/ui/Primitives.tsx": {
     "mtime": 1797955478.277434,
@@ -30,10 +30,10 @@
     "semantic_hash": "1da56efa73df5e8bafd916dec6752625"
   },
   "apps/web/src/core/AppShell.tsx": {
-    "mtime": 1798048267.7185004,
-    "seen": 1798048305.9648619,
-    "ast_hash": "f03980afb41bc62b2703ce8f5a8c7768",
-    "semantic_hash": "f03980afb41bc62b2703ce8f5a8c7768"
+    "mtime": 1798048792.2769547,
+    "seen": 1798048827.946614,
+    "ast_hash": "08a21eea54891b21e05b33d697f88622",
+    "semantic_hash": "08a21eea54891b21e05b33d697f88622"
   },
   "apps/web/src/core/AuthContext.tsx": {
     "mtime": 1797877483.0692205,
@@ -42,16 +42,16 @@
     "semantic_hash": "517ce5068e0af42b8e96a0d8f2b4fa4f"
   },
   "apps/web/src/core/DashboardPage.tsx": {
-    "mtime": 1798047928.120922,
-    "seen": 1798047973.2150242,
-    "ast_hash": "890b0b2d2279f0186ae06f81721ab6d3",
-    "semantic_hash": "890b0b2d2279f0186ae06f81721ab6d3"
+    "mtime": 1798048794.539793,
+    "seen": 1798048827.9467032,
+    "ast_hash": "52fb2c22888a404045c64f0261fac3c1",
+    "semantic_hash": "52fb2c22888a404045c64f0261fac3c1"
   },
   "apps/web/src/core/LoginPage.tsx": {
-    "mtime": 1798045190.6397073,
-    "seen": 1798045299.0680451,
-    "ast_hash": "3d2bff67e0ea29f658c7bbfb42bbbcc3",
-    "semantic_hash": "3d2bff67e0ea29f658c7bbfb42bbbcc3"
+    "mtime": 1798048791.1578193,
+    "seen": 1798048827.946878,
+    "ast_hash": "51e29aeb6787c8b15cd22a6d128aa4c3",
+    "semantic_hash": "51e29aeb6787c8b15cd22a6d128aa4c3"
   },
   "apps/web/src/core/SearchPage.tsx": {
     "mtime": 1797877561.8097441,
@@ -66,10 +66,10 @@
     "semantic_hash": "2036de56e5f5284553166a0dfa01b1a4"
   },
   "apps/web/src/lib/api.ts": {
-    "mtime": 1797955476.2458982,
-    "seen": 1798043540.180052,
-    "ast_hash": "7b8dd99d582258543f09c36e4f2fbab9",
-    "semantic_hash": "7b8dd99d582258543f09c36e4f2fbab9"
+    "mtime": 1798048761.6562884,
+    "seen": 1798048827.947402,
+    "ast_hash": "30b2afc2d9d63327e6a1db86285b5945",
+    "semantic_hash": "30b2afc2d9d63327e6a1db86285b5945"
   },
   "apps/web/src/main.tsx": {
     "mtime": 1797948203.3494258,
@@ -362,10 +362,10 @@
     "semantic_hash": "88ca34a52d79241e48be58fe7fd4f3b3"
   },
   "apps/web/src/lib/staticDemo.ts": {
-    "mtime": 1798048276.4001594,
-    "seen": 1798048305.966156,
-    "ast_hash": "a0cda1021ac7f7f90d61a0a656846199",
-    "semantic_hash": "a0cda1021ac7f7f90d61a0a656846199"
+    "mtime": 1798048762.9074564,
+    "seen": 1798048827.9475021,
+    "ast_hash": "4d64eeb9adb251cabfcbc16413e6b949",
+    "semantic_hash": "4d64eeb9adb251cabfcbc16413e6b949"
   },
   "apps/web/src/modules/dashboard/M4DashboardPage.tsx": {
     "mtime": 1798043098.8825228,
@@ -452,10 +452,10 @@
     "semantic_hash": "2cf3da822abb2948a9516f61ee9339e2"
   },
   "services/api/app/core/stations.py": {
-    "mtime": 1798045097.8303976,
-    "seen": 1798045299.076693,
-    "ast_hash": "2d3dfd89f4082e4107266ec1d2898adf",
-    "semantic_hash": "2d3dfd89f4082e4107266ec1d2898adf"
+    "mtime": 1798048696.9804025,
+    "seen": 1798048827.950868,
+    "ast_hash": "6bc93e2d43f0cb415575b19dae6f72d9",
+    "semantic_hash": "6bc93e2d43f0cb415575b19dae6f72d9"
   },
   "services/api/tests/test_station_template.py": {
     "mtime": 1798045135.1808302,
@@ -516,5 +516,17 @@
     "seen": 1798047973.215591,
     "ast_hash": "4c72ca14d4eab3570d423c8eaf8b4f05",
     "semantic_hash": "4c72ca14d4eab3570d423c8eaf8b4f05"
+  },
+  "apps/web/src/core/KavalOpsPage.tsx": {
+    "mtime": 1798048764.0382383,
+    "seen": 1798048827.9468749,
+    "ast_hash": "2babcd16d0955a305948ada34e8dd015",
+    "semantic_hash": "2babcd16d0955a305948ada34e8dd015"
+  },
+  "apps/web/src/lib/demoUsers.ts": {
+    "mtime": 1798048695.6928062,
+    "seen": 1798048827.9475,
+    "ast_hash": "a17ba42fb8fc06eb870d92da2270c439",
+    "semantic_hash": "a17ba42fb8fc06eb870d92da2270c439"
   }
 }

@@ -2,7 +2,7 @@ export interface UserInfo {
   user_id: string;
   username: string;
   full_name: string;
-  role: "PATROL_ANALYST" | "INVESTIGATING_OFFICER" | "SUPERVISOR" | "LEGAL_CELL" | "ADMIN";
+  role: "PATROL_ANALYST" | "INVESTIGATING_OFFICER" | "SUPERVISOR" | "LEGAL_CELL" | "AUDITOR" | "ADMIN";
   badge_number?: string;
   station_name?: string;
   district?: string;
