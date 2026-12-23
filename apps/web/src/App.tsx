@@ -10,6 +10,7 @@ const SearchPage = lazy(() => import("./core/SearchPage").then((m) => ({ default
 const DirectoryPage = lazy(() => import("./core/DirectoryPage").then((m) => ({ default: m.DirectoryPage })));
 const StationsPage = lazy(() => import("./core/StationsPage").then((m) => ({ default: m.StationsPage })));
 const WorkbenchPage = lazy(() => import("./core/WorkbenchPage").then((m) => ({ default: m.WorkbenchPage })));
+const GovernancePage = lazy(() => import("./core/GovernancePage").then((m) => ({ default: m.GovernancePage })));
 const MessagesPage = lazy(() => import("./core/MessagesPage").then((m) => ({ default: m.MessagesPage })));
 const AdminAuditPage = lazy(() => import("./core/AdminAuditPage").then((m) => ({ default: m.AdminAuditPage })));
 const PatrolPage = lazy(() => import("./modules/patrol/PatrolPage").then((m) => ({ default: m.PatrolPage })));
@@ -58,6 +59,7 @@ function GuardedApp() {
                 <Route path="/directory" element={<DirectoryPage />} />
                 <Route path="/stations" element={<StationsPage />} />
                 <Route path="/workbench" element={<WorkbenchPage />} />
+                <Route path="/governance" element={<GovernancePage />} />
                 <Route path="/messages" element={<MessagesPage />} />
                 <Route path="/admin" element={<AdminAuditPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

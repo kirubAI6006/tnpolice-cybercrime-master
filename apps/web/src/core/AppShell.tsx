@@ -14,6 +14,7 @@ import {
   MessageSquare,
   MessageSquareWarning,
   Radar,
+  Scale,
   Search,
   ShieldCheck,
   WifiOff,
@@ -110,6 +111,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: "/directory", label: t("navDirectory"), icon: BookUser, show: true },
     { to: "/stations", label: "Stations (TN)", icon: Building2, show: true },
     { to: "/workbench", label: "Workbench (5-View)", icon: GitFork, show: true },
+    { to: "/governance", label: "Governance (P7)", icon: Scale, show: true },
     { to: "/messages", label: t("navMessages"), icon: MessageSquare, show: true },
     { to: "/admin", label: t("navAdmin"), icon: ShieldCheck, show: ["ADMIN", "SUPERVISOR", "LEGAL_CELL"].includes(user?.role || "") },
   ].filter((n) => n.show);

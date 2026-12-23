@@ -647,6 +647,8 @@ def update_form_draft(
         raise HTTPException(status_code=409, detail="FORM_APPROVED_IMMUTABLE")
     f.payload_json = json.dumps(body.payload)
     f.revision_no += 1
+    from app.core.governance import run_form_validation
+    val = run_form_validation(db, f, "EDIT", user.username)
     db.commit()
     record_audit(
         db,
@@ -655,9 +657,9 @@ def update_form_draft(
         user_id=user.user_id,
         actor_role=user.role,
         case_ref=f.case_ref,
-        details={"form_id": f.form_id, "revision_no": f.revision_no, "template_version": f.template_version},
+        details={"form_id": f.form_id, "revision_no": f.revision_no, "template_version": f.template_version, "validation": val["verdict"]},
     )
-    return {"form": _form_dict(f)}
+    return {"form": _form_dict(f), "validation": val}
 
 
 @router.post("/forms/{form_id}/submit")
@@ -675,13 +677,15 @@ def submit_form(
     _assert_case_access(db, user, c)
     f.status = "SUBMITTED"
     f.submitted_by = user.username
+    from app.core.governance import run_form_validation
+    val = run_form_validation(db, f, "SUBMIT", user.username)
     _emit_notification(
         db,
         station_id=f.station_id,
         severity="INFO",
         category="FORM_SUBMITTED",
         title=f"Form awaiting approval: {f.form_type}",
-        message=f"{f.case_ref} (tpl v{f.template_version}) submitted by {user.username}.",
+        message=f"{f.case_ref} (tpl v{f.template_version}) submitted by {user.username}. Validation: {val['verdict']}.",
         ref_id=f.form_id,
     )
     db.commit()
@@ -692,9 +696,9 @@ def submit_form(
         user_id=user.user_id,
         actor_role=user.role,
         case_ref=f.case_ref,
-        details={"form_id": f.form_id, "template_version": f.template_version},
+        details={"form_id": f.form_id, "template_version": f.template_version, "validation": val["verdict"]},
     )
-    return {"form": _form_dict(f)}
+    return {"form": _form_dict(f), "validation": val}
 
 
 @router.post("/forms/{form_id}/approve")
@@ -717,6 +721,14 @@ def approve_form(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="SELF_APPROVAL_FORBIDDEN: Submitter cannot approve their own form (two-person rule).",
         )
+    from app.core.governance import run_form_validation
+    val = run_form_validation(db, f, "APPROVE", user.username)
+    if val["verdict"] == "BLOCK":
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"VALIDATION_BLOCKED: Fix issues before approval ({val['issues']}).",
+        )
     f.status = "APPROVED"
     f.approved_by = user.username
     db.commit()
@@ -727,9 +739,9 @@ def approve_form(
         user_id=user.user_id,
         actor_role=user.role,
         case_ref=f.case_ref,
-        details={"form_id": f.form_id, "template_version": f.template_version, "approved_by": user.username},
+        details={"form_id": f.form_id, "template_version": f.template_version, "approved_by": user.username, "validation": val["verdict"]},
     )
-    return {"form": _form_dict(f)}
+    return {"form": _form_dict(f), "validation": val}
 
 
 @router.get("/forms/{form_id}/export")

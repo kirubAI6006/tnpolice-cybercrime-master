@@ -427,6 +427,25 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       },
     } as T;
   }
+  if (url === "/api/core/consultations") {
+    return { consultations: [{ ticket_id: "ct1", station_id: "SYN-TN-CHN-01", case_ref: "TN-SYN-CHN-2026-0001", domain: "LEGAL", priority: "HIGH", question: "Confirm admissibility checklist for synthetic screenshot & bank CSV hash chain.", status: "OPEN", opinion_text: null, citations_ref: null, requested_by: "chn.io@demo.local", answered_by: null }] } as T;
+  }
+  if (url === "/api/core/report-validations") {
+    return { runs: [{ run_id: "vr1", form_id: "df1", case_ref: "TN-SYN-CHN-2026-0001", stage_trigger: "SUBMIT", verdict: "PASS", issues: [], content_sha256: "a".repeat(64), template_version: "1.0.0", triggered_by: "chn.io@demo.local" }] } as T;
+  }
+  if (url === "/api/core/citizen-submissions") return { submissions: [] } as T;
+  if (url === "/api/core/advisories") {
+    return { advisories: [
+      { adv_id: "ad1", title: "Safety Advisory: Fake Bank KYC Update SMS Links (Demo)", category: "BANKING_PHISHING", body: "Never share OTP/PIN via SMS links.", status: "APPROVED", created_by: "patrol@demo.local", approved_by: "supervisor@demo.local" },
+      { adv_id: "ad2", title: "Draft Advisory: Prepaid E-Commerce Caution", category: "ECOMMERCE_FRAUD", body: "Draft pending supervisory approval.", status: "DRAFT", created_by: "patrol@demo.local", approved_by: null },
+    ] } as T;
+  }
+  if (url === "/api/core/experts") {
+    return { experts: [
+      { expert_id: "ex1", display_name: "Legal Cell Desk (Demo)", specialty: "LEGAL_PROSECUTION", unit_name: "TN-CCW Legal Cell HQ", routing_channel: "internal://consult/legal-desk", verification_status: "UNVERIFIED_DEMO" },
+      { expert_id: "ex2", display_name: "Digital Forensics Lab Queue (Demo)", specialty: "DIGITAL_FORENSICS", unit_name: "TN Forensic Science Unit", routing_channel: "internal://consult/dfsl-queue", verification_status: "UNVERIFIED_DEMO" },
+    ] } as T;
+  }
   if (url === "/api/a/domains") return { domains: DOMAINS } as T;
   if (url.startsWith("/api/a/domains/")) {
     const id = url.split("/")[4];

@@ -142,3 +142,13 @@
 | P3-WB-03 | Missing-information tracker & draft requisition generator | `core_case_missing_info`, `draft-request` | Draft-only (never auto-sends); station isolation; audited | `test_p3_workbench_epistemic_tags_isolation_draft_and_5_views` | TESTED |
 | P3-WB-04 | 5-view Investigation Map (Timeline, Entity Graph, Money Trail, Infra/Location, Offence Matrix) | `GET /common-cases/{id}/investigation-map`, `WorkbenchPage.tsx` | Zero `accused`/`offender` labels; reconciled Decimal BFS; `Requires legal review`; external map tiles disabled (`NC-2`) | `test_p3_workbench_epistemic_tags_isolation_draft_and_5_views` | TESTED |
 | P3-WB-05 | Controlled metadata-only cross-module references | `core_cross_module_refs` | IDs/pointers only (zero raw P2 evidence pooled); station isolated & audited | `test_p3_workbench_epistemic_tags_isolation_draft_and_5_views` | TESTED |
+
+## 10. Phase 7 — Governance & Coordination (§25–§28, Annex A §8–11, §33.4–33.5)
+
+| ID | Requirement | Implementation | Security Control | Test ID | Status |
+|---|---|---|---|---|---|
+| P7-GOV-01 | Legal & Forensic Consultation tickets (cited opinions) | `core/governance.py`, `GovernancePage.tsx` | Station-isolated; IO blocked from answering (`403`); mandatory `citations_ref`; notifies & audits | `test_p7_legal_consultation_workflow_and_rbac` | TESTED |
+| P7-GOV-02 | AI Report Validation Engine (auto-revalidated on edit/submit/approve) | `run_form_validation`, hooked into `station_ops.py` | Blocks `[INSERT]`/`TBD`/guilt assertions (`409 VALIDATION_BLOCKED`); SHA-256 stamped | `test_p7_ai_report_validation_blocks_placeholders_and_guilt_then_passes` | TESTED |
+| P7-GOV-03 | Citizen intake & opaque tracking code + triage queue | `/api/public/submissions`, `/api/core/citizen-submissions` | Strictly separated from police cases; internal triage notes NEVER leaked to public | `test_p7_citizen_intake_privacy_public_advisories_and_experts` | TESTED |
+| P7-GOV-04 | Approved public advisories feed (two-person publish gate) | `/api/core/advisories`, `/api/public/advisories` | `DRAFT` hidden from public; `403 SELF_APPROVAL_FORBIDDEN` | `test_p7_citizen_intake_privacy_public_advisories_and_experts` | TESTED |
+| P7-GOV-05 | Expert Directory & Specialty Routing | `/api/core/experts`, `GovernancePage.tsx` Experts tab | `UNVERIFIED_DEMO` internal routing queues only; zero fake phone numbers | `test_p7_citizen_intake_privacy_public_advisories_and_experts` | TESTED |
