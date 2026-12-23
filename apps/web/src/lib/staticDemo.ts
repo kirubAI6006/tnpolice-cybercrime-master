@@ -377,6 +377,56 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       forms: [{ form_id: "df1", case_ref: "TN-SYN-CHN-2026-0001", form_type: "COMPLAINT_INTELLIGENCE_INTAKE", template_version: "1.0.0", revision_no: 1, payload: { channel: "Synthetic NCRP Demo", amount_inr: "25000.00" }, status: "SUBMITTED", submitted_by: "chn.io@demo.local", approved_by: null }],
     } as T;
   }
+  if (url === "/api/core/knowledge-base") {
+    return {
+      count: 4,
+      refs: [
+        { ref_id: "kb1", category: "POLICE_MANUAL", title: "Digital Evidence & BSA §63 Hash Chain SOP (Index Placeholder)", issuing_authority: "State CCW / BPR&D", version_tag: "PENDING_OFFICIAL_UPLOAD", state_scope: "NATIONAL_REF", summary: "Reference slot awaiting verified official circular PDF.", verification_status: "UNVERIFIED_REFERENCE_INDEX" },
+        { ref_id: "kb2", category: "TN_STATE_REF", title: "Tamil Nadu CCW Station Escalation Directory", issuing_authority: "Tamil Nadu Police (Home Dept)", version_tag: "UNVERIFIED", state_scope: "TN", summary: "Placeholder awaiting official TN-50 G.O. notifications.", verification_status: "UNVERIFIED_REFERENCE_INDEX" },
+        { ref_id: "kb3", category: "NATIONAL_I4C_NCRB", title: "NCRB Crime in India 2024 — TN Baseline Reference", issuing_authority: "NCRB (MHA)", version_tag: "2024_REF_PANEL", state_scope: "NATIONAL_REF", summary: "Isolated statistical baseline (5793 = 2417 + 3340 + 36).", verification_status: "UNVERIFIED_REFERENCE_INDEX" },
+        { ref_id: "kb4", category: "BANKING_PAYMENT", title: "NPCI / RBI UPI Dispute Workflow Reference", issuing_authority: "RBI / NPCI", version_tag: "PENDING_OFFICIAL_UPLOAD", state_scope: "NATIONAL_REF", summary: "Index pointer for nodal escalation matrix (CFCFRMS UNAVAILABLE).", verification_status: "UNVERIFIED_REFERENCE_INDEX" },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/investigation-map")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      station_id: "SYN-TN-CHN-01",
+      access_via: "STATION_SCOPE",
+      template_version: "1.0.0",
+      views: {
+        timeline: [
+          { ts: "2026-12-23T10:00:00Z", kind: "STAGE_EVENT", label: "OPEN -> VERIFICATION", epistemic_tag: "VERIFIED", provenance: "Template v1.0.0" },
+          { ts: "2026-12-23T10:05:00Z", kind: "CLAIM", label: "Complainant reported Rs 25,000 debit (synthetic demo).", epistemic_tag: "ALLEGED", provenance: "Synthetic Intake Form rev#1" },
+        ],
+        entity_graph: {
+          nodes: [
+            { id: "e1", kind: "UPI_ID", label: "sbi.verify@okhdfcbank", epistemic_tag: "OBSERVED", provenance: "Synthetic NCRP-2026-TN-9001" },
+            { id: "e2", kind: "DOMAIN", label: "sbi-kyc-update-alert.xyz", epistemic_tag: "OBSERVED", provenance: "Synthetic NCRP-2026-TN-9001" },
+            { id: "e3", kind: "PHONE", label: "+919840123456", epistemic_tag: "ALLEGED", provenance: "Synthetic SMS snippet" },
+          ],
+          edges: [
+            { id: "r1", source: "e2", target: "e1", relation_type: "REQUESTED_PAYMENT_TO", epistemic_tag: "OBSERVED", provenance: "Synthetic narrative row 1" },
+            { id: "r2", source: "e2", target: "e3", relation_type: "LISTED_CONTACT_PHONE", epistemic_tag: "ALLEGED", provenance: "Synthetic SMS snippet" },
+          ],
+        },
+        money_trail: { complaint_amount: "25000.00", traced_amount: "25000.00", untraced_amount: "0.00", in_transit_amount: "0.00", reconciled: true, data_note: "SYNTHETIC_DEMO illustrative chain." },
+        infra_location: { external_map_tiles: "DISABLED_FLAG_OFF (NC-2)", items: [{ kind: "DOMAIN", value: "sbi-kyc-update-alert.xyz", epistemic_tag: "OBSERVED", geo_status: "UNVERIFIED_OFFLINE" }] },
+        offence_matrix: {
+          status: "Requires legal review",
+          suggested_sections: [],
+          ai_note: "AI supports investigators; never determines guilt or statutory offence mapping (§33.5.12).",
+          epistemic_counts: { OBSERVED: 1, ALLEGED: 1, INFERRED: 0, CONTRADICTED: 0, VERIFIED: 0, UNKNOWN: 1 },
+          claims: [
+            { claim_id: "c1", statement: "Complainant reported Rs 25,000 debit following phishing link (synthetic demo).", epistemic_tag: "ALLEGED", source_provenance: "Synthetic Intake Form rev#1" },
+            { claim_id: "c2", statement: "Domain matched local blacklist fixture.", epistemic_tag: "OBSERVED", source_provenance: "Synthetic M1 NCRP-2026-TN-9001" },
+          ],
+          missing_info: [{ gap_id: "g1", gap_type: "BANK_KYC", description: "Nodal bank KYC for sbi.verify@okhdfcbank", severity: "HIGH", status: "OPEN", draft_request_text: null }],
+          cross_module_refs: [{ link_id: "x1", source_module: "M1_PATROL", external_ref_id: "NCRP-2026-TN-9001", metadata_note: "Metadata-only cross-link" }],
+        },
+      },
+    } as T;
+  }
   if (url === "/api/a/domains") return { domains: DOMAINS } as T;
   if (url.startsWith("/api/a/domains/")) {
     const id = url.split("/")[4];

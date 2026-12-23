@@ -132,3 +132,13 @@
 | P2-OPS-03 | 13 standard form instances pinned to historical `template_version` | `core_case_form_instances`, `StationsPage.tsx` Forms drawer | Publishing v2.0.0 leaves existing forms pinned at v1.0.0 | `test_p2_forms_version_pinning_two_person_approval_and_exports` | TESTED |
 | P2-OPS-04 | Two-person form approval + immutable approved state + PDF/DOCX export w/ SHA-256 | `POST /forms/{id}/{submit,approve}`, `GET /forms/{id}/export` | `403 SELF_APPROVAL_FORBIDDEN`; `409 FORM_APPROVED_IMMUTABLE`; `X-Artifact-SHA256` & `X-Template-Version` | `test_p2_forms_version_pinning_two_person_approval_and_exports` | TESTED |
 | P2-OPS-05 | Scoped live Station Metrics Dashboard | `GET /api/core/stations/metrics`, `StationsPage.tsx` Metrics tab | Station-scoped / multi-station supervisor / ADMIN metadata only | `test_p2_station_metrics_scoping` | TESTED |
+
+## 9. Phase 3 — Investigation Workbench Foundations (Annex A §2, §4–6, §33.4–33.5)
+
+| ID | Requirement | Implementation | Security Control | Test ID | Status |
+|---|---|---|---|---|---|
+| P3-WB-01 | Knowledge Base & Reference Library index (honest `UNVERIFIED_REFERENCE_INDEX`) | `core/workbench.py`, `WorkbenchPage.tsx` KB tab | Read-all; write restricted to `ADMIN`/`SUPERVISOR`/`LEGAL_CELL`; zero fabricated statutes | `test_p3_knowledge_base_index_and_rbac` | TESTED |
+| P3-WB-02 | 6-way epistemic claim separation + mandatory provenance | `core_case_claims`, `POST /common-cases/{id}/claims` | `400 INVALID_EPISTEMIC_TAG`; `422` missing provenance; audited | `test_p3_workbench_epistemic_tags_isolation_draft_and_5_views` | TESTED |
+| P3-WB-03 | Missing-information tracker & draft requisition generator | `core_case_missing_info`, `draft-request` | Draft-only (never auto-sends); station isolation; audited | `test_p3_workbench_epistemic_tags_isolation_draft_and_5_views` | TESTED |
+| P3-WB-04 | 5-view Investigation Map (Timeline, Entity Graph, Money Trail, Infra/Location, Offence Matrix) | `GET /common-cases/{id}/investigation-map`, `WorkbenchPage.tsx` | Zero `accused`/`offender` labels; reconciled Decimal BFS; `Requires legal review`; external map tiles disabled (`NC-2`) | `test_p3_workbench_epistemic_tags_isolation_draft_and_5_views` | TESTED |
+| P3-WB-05 | Controlled metadata-only cross-module references | `core_cross_module_refs` | IDs/pointers only (zero raw P2 evidence pooled); station isolated & audited | `test_p3_workbench_epistemic_tags_isolation_draft_and_5_views` | TESTED |
