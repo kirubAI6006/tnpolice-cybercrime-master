@@ -206,6 +206,10 @@ def seed_all(db: Session) -> None:
         db.commit()
 
     from app.core.comms import seed_directory_and_messages
+    from app.core.flags import seed_feature_flags
+    from app.modules.ref.router import seed_ref_data
+    seed_feature_flags(db)
+    seed_ref_data(db)
     seed_directory_and_messages(db)
     record_audit(db, module_name="CORE", action_type="SEED_INITIALIZED", actor_type="SYSTEM", details={"ts": datetime.now(timezone.utc).isoformat()})
 

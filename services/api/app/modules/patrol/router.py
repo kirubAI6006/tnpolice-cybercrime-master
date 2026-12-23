@@ -83,6 +83,8 @@ def _domain_dict(d: PatrolDomain) -> dict:
         "human_status": d.human_status,
         "human_category": d.human_category,
         "flagged_for_web": bool(d.flagged_for_web),
+        "proposed_by": d.proposed_by,
+        "reviewer_id": d.reviewer_id,
         "reviewer_remarks": d.reviewer_remarks,
         "reviewed_at": d.reviewed_at.isoformat() if d.reviewed_at else None,
         "complaint_count": d.complaint_count,
@@ -389,6 +391,7 @@ def verify_domain(
     # Stricter BD-04 gate: final CONFIRMED lock on web desktop only; mobile flags for web
     if surface in ("MOBILE_PWA", "MOBILE_ANDROID", "MOBILE_IOS") and decision == "CONFIRMED":
         d.flagged_for_web = 1
+        d.proposed_by = user.user_id
         d.reviewer_remarks = f"[Mobile Triage] {body.remarks}".strip()
         d.reviewer_id = user.user_id
         db.commit()
@@ -401,6 +404,16 @@ def verify_domain(
             "domain": _domain_dict(d),
             "gate_note": "Final classification confirmation requires Web desktop review (BD-04 / brd.md §7.5). Flagged for web queue.",
         }
+
+    # ADR-006 two-person verification: proposer cannot confirm their own classification
+    if decision == "CONFIRMED" and d.proposed_by and d.proposed_by == user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="SELF_VERIFICATION_FORBIDDEN: Proposer cannot confirm their own classification (ADR-006 two-person rule).",
+        )
+
+    if decision in ("MODIFIED", "REQUIRES_FURTHER_EXAMINATION"):
+        d.proposed_by = user.user_id
 
     d.human_status = decision
     d.human_category = body.category or d.ai_category

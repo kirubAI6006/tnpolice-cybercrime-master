@@ -100,6 +100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { to: "/", label: t("navHome"), icon: LayoutDashboard, show: true },
+    { to: "/m4", label: "M4 Case Intel", icon: FileSearch, show: true },
     { to: "/patrol", label: t("navPatrol"), icon: Radar, show: user?.role !== "ADMIN" },
     { to: "/investigate", label: t("navInvestigate"), icon: FolderLock, show: true },
     { to: "/honeypot", label: t("navHoneypot"), icon: MessageSquareWarning, show: user?.role !== "ADMIN" && user?.role !== "PATROL_ANALYST" },

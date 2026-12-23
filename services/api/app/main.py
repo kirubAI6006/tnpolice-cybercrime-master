@@ -1,4 +1,4 @@
-"""TN-CIIP FastAPI Modular Monolith Entrypoint."""
+"""TN-CIIP Master App FastAPI Entrypoint — profile-gated, fail-closed (S0)."""
 from __future__ import annotations
 
 import os
@@ -7,14 +7,22 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.comms import router as comms_router
 from app.core.config import APP_VERSION, CORS_ORIGINS, ZONE_MODE
 from app.core.db import SessionLocal, init_db
-from app.core.comms import router as comms_router
+from app.core.flags import router as flags_router
+from app.core.profiles import resolve_profile
 from app.core.router import router as core_router
+from app.modules.dashboard.router import router as m4_router
 from app.modules.honeypot.router import router as honeypot_router
 from app.modules.investigate.router import router as investigate_router
+from app.modules.mobile.router import router as mobile_router
 from app.modules.patrol.router import router as patrol_router
+from app.modules.ref.router import router as ref_router
 from app.seed import seed_all
+
+
+ACTIVE_PROFILE = resolve_profile()
 
 
 @asynccontextmanager
@@ -26,36 +34,59 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(
-    title="TN Police Cybercrime Intelligence & Investigation Platform (TN-CIIP)",
-    version=APP_VERSION,
-    description="Unified governance + P1 Patrol + P2 Air-Gapped CoWork + P3 Interactive Honeypots",
-    lifespan=lifespan,
-)
+def build_app(profile_name: str | None = None) -> FastAPI:
+    """Profile-aware app factory (T0-1..T0-5). Fails closed on unknown profile."""
+    prof = resolve_profile(profile_name) if profile_name is not None else ACTIVE_PROFILE
+    application = FastAPI(
+        title=f"TN Police Cyber Crime Master App (TN-CIIP · {prof.name})",
+        version=APP_VERSION,
+        description="Tamil Nadu-only scope (state_code=TN). Profile-gated SH, REF, M1, M2, M3, M4, MB.",
+        lifespan=lifespan,
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Client-Surface"],
+    )
+    application.include_router(core_router)
+    application.include_router(comms_router)
+    application.include_router(flags_router)
+    if prof.load_ref:
+        application.include_router(ref_router)
+    if prof.load_m1_patrol:
+        application.include_router(patrol_router)
+    if prof.load_m2_investigation:
+        application.include_router(investigate_router)
+    if prof.load_m3_honeypot:
+        application.include_router(honeypot_router)
+    if prof.load_m4_central or prof.load_m4_station_case:
+        application.include_router(m4_router)
+    if prof.load_mobile_mb:
+        application.include_router(mobile_router)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "X-Client-Surface"],
-)
+    @application.get("/")
+    def root():
+        return {
+            "platform": "TN-CIIP Master App",
+            "state_code": "TN",
+            "version": APP_VERSION,
+            "profile": prof.name,
+            "zone_mode": ZONE_MODE,
+            "modules_loaded": {
+                "ref": prof.load_ref,
+                "m1_patrol": prof.load_m1_patrol,
+                "m2_investigation": prof.load_m2_investigation,
+                "m3_honeypot": prof.load_m3_honeypot,
+                "m4_central": prof.load_m4_central,
+                "m4_station_case": prof.load_m4_station_case,
+                "mb_mobile": prof.load_mobile_mb,
+            },
+            "docs": "/docs",
+        }
 
-app.include_router(core_router)
-app.include_router(comms_router)
-if ZONE_MODE in ("UNIFIED_LOCAL", "P1_ZONE_A"):
-    app.include_router(patrol_router)
-if ZONE_MODE in ("UNIFIED_LOCAL", "P2_OFFLINE"):
-    app.include_router(investigate_router)
-if ZONE_MODE in ("UNIFIED_LOCAL", "P3_ZONE_C"):
-    app.include_router(honeypot_router)
+    return application
 
 
-@app.get("/")
-def root():
-    return {
-        "platform": "TN-CIIP",
-        "version": APP_VERSION,
-        "zone_mode": ZONE_MODE,
-        "docs": "/docs",
-    }
+app = build_app()

@@ -21,7 +21,18 @@ from app.core.config import (
 from app.core.db import get_db
 from app.core.models import User, UserSession
 
-ALL_ROLES = {"PATROL_ANALYST", "INVESTIGATING_OFFICER", "SUPERVISOR", "LEGAL_CELL", "ADMIN"}
+ALL_ROLES = {
+    "PATROL_ANALYST",
+    "VERIFYING_OFFICER",
+    "INVESTIGATING_OFFICER",
+    "APPROVING_AUTHORITY",
+    "ANALYST",
+    "SUPERVISOR",
+    "LEGAL_CELL",
+    "LEGAL_REVIEWER",
+    "AUDITOR",
+    "ADMIN",
+}
 
 
 def hash_password(plain: str) -> str:

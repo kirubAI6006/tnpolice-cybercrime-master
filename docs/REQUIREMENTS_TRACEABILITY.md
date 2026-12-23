@@ -90,9 +90,22 @@
 
 | ID | Requirement | Target | Test ID | Status |
 |---|---|---|---|---|
-| WM-01 | Responsive Web (`1440`, `1024`, `768`, `390`, `320`) | `apps/web` | `T-UI-RESP` | PLANNED |
-| WM-02 | Installable Mobile PWA (`manifest.webmanifest`, safe `sw.js`) | `apps/web/public` | `T-UI-PWA` | PLANNED |
-| WM-03 | Zero sensitive API caching in SW / `localStorage` | `sw.js` + code review | `T-SEC-SW` | PLANNED |
-| WM-04 | Remote/Mobile blocked from P2 raw evidence & chat | API + UI route guard | `T-P2-REMOTE-BLK` | PLANNED |
-| WM-05 | Mobile P3 instant pause/kill-switch/takeover w/ server Guard | `modules/honeypot` mobile UI | `T-MOB-KILL` | PLANNED |
-| WM-06 | TN Police official palette + WCAG AA/AAA + `en`/`ta` i18n | `index.css`, `i18n/` | `T-UI-A11Y` | PLANNED |
+| WM-01 | Responsive Web (`1440`, `1024`, `768`, `390`, `320`) | `apps/web` | `T-UI-RESP` | TESTED_CODE *(browser screenshot QA pending Chrome remote debugging)* |
+| WM-02 | Installable Mobile PWA (`manifest.webmanifest`, safe `sw.js`) | `apps/web/public` | `T-UI-PWA` | TESTED_CODE |
+| WM-03 | Zero sensitive API caching in SW / `localStorage` | `sw.js` + code review | `T-SEC-SW` | TESTED_CODE |
+| WM-04 | Remote/Mobile blocked from P2 raw evidence & chat | API + UI route guard | `T-P2-REMOTE-BLK` | TESTED |
+| WM-05 | Mobile P3 instant pause/kill-switch/takeover w/ server Guard | `modules/honeypot` mobile UI | `T-MOB-KILL` | TESTED |
+| WM-06 | TN Police official palette + WCAG AA/AAA + `en`/`ta` i18n | `index.css`, `i18n/` | `T-UI-A11Y` | TESTED_CODE |
+
+## 6. Master App Enterprise Architecture (`SH`, `REF`, `M1`–`M4`, `MB`, `ADR-001..006`)
+
+| ID | Requirement | Implementation | Test ID | Status |
+|---|---|---|---|---|
+| S0 / ADR-001 | Fail-closed deployment profiles (`CENTRAL`, `STATION_OFFLINE`, `MOBILE`, `UNIFIED_LOCAL`) | `services/api/app/core/profiles.py`, `main.py` (`build_app`) | `T0-1`, `T0-2`, `T0-3`, `T0-5` | TESTED |
+| S0 / ADR-002 | 14 approval-gated feature flags (default OFF, `EXTERNAL_CLOUD_LLM` locked 403) | `services/api/app/core/flags.py`, `AdminAuditPage.tsx` Flags tab | `T0-4` | TESTED |
+| S1 | Contact Directory, Officer Roster, Internal Messaging & WS | `services/api/app/core/comms.py` | `test_directory_and_internal_messaging` | TESTED |
+| S2 / ADR-005 | TN-only scope (`state_code="TN"`, 50 `UNVERIFIED` units) & isolated NCRB 2024 baseline (`5793 = 2417 + 3340 + 36`) | `services/api/app/modules/ref/router.py` | `T0-6` | TESTED |
+| S8 / ADR-006 | M1 two-person verification (`403 SELF_VERIFICATION_FORBIDDEN`) & zero auto-push M1 → M3 (`R5`) | `services/api/app/modules/patrol/{models,router}.py` | `test_m1_two_person_verification_and_no_auto_push_to_m3` | TESTED |
+| S9 / ADR-004 | M4 Case Intelligence Dashboard (S1–S9), deterministic BFS/Decimal flow graph (1–6 layers, split/merge/cycle), empty offence mapping, honest `UNAVAILABLE` I4C connectors | `services/api/app/modules/dashboard/`, `apps/web/src/modules/dashboard/M4DashboardPage.tsx` | `test_m4_graph_layers_1_to_6_exact_reconciliation`, `test_m4_synthetic_split_merge_cycle_and_empty_offence` | TESTED |
+| S15 / R9 | Mobile IDs-only alerts (`{id, module, type, severity}`) & emergency stop `< 5s` | `services/api/app/modules/mobile/router.py` | `test_mb_ids_only_alerts_and_kill_switch_under_5s` | TESTED |
+| S17 | `STATION_OFFLINE` installer image & packet-capture verification | Pending target workstation image | `T17` | BLOCKED |

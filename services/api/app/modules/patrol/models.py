@@ -93,6 +93,7 @@ class PatrolDomain(Base):
     human_status: Mapped[str] = mapped_column(String(40), default="PENDING_VERIFICATION", index=True)
     human_category: Mapped[str | None] = mapped_column(String(64), nullable=True)
     flagged_for_web: Mapped[bool] = mapped_column(Integer, default=0)
+    proposed_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
     reviewer_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     reviewer_remarks: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

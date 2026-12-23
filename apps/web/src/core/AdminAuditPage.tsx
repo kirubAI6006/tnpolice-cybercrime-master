@@ -8,10 +8,11 @@ import { Button, HashBadge, Panel, StatusBadge } from "../components/ui/Primitiv
 export function AdminAuditPage() {
   const { user } = useAuth();
   const [params, setParams] = useSearchParams();
-  const tab = (params.get("tab") || "audit") as "audit" | "rules" | "users";
+  const tab = (params.get("tab") || "audit") as "audit" | "flags" | "rules" | "users";
   const setTab = (t: string) => setParams({ tab: t }, { replace: true });
 
   const [audit, setAudit] = useState<any | null>(null);
+  const [flags, setFlags] = useState<any[]>([]);
   const [users, setUsers] = useState<any[]>([]);
   const [models, setModels] = useState<any | null>(null);
   const [rules, setRules] = useState<any | null>(null);
@@ -20,6 +21,7 @@ export function AdminAuditPage() {
 
   useEffect(() => {
     apiFetch<any>("/api/core/audit?limit=80").then(setAudit).catch((e) => setErr(e.message));
+    apiFetch<any>("/api/core/flags").then((r) => setFlags(r.flags || [])).catch(() => {});
     apiFetch<any>("/api/core/models").then(setModels).catch(() => {});
     apiFetch<any>("/api/core/config/rules").then(setRules).catch(() => {});
     if (user?.role === "ADMIN") {
@@ -57,6 +59,7 @@ export function AdminAuditPage() {
         {(
           [
             ["audit", "Audit & Models"],
+            ["flags", `Feature Flags (${flags.length})`],
             ["rules", "YAML Rules & 21 Categories"],
             ...(user?.role === "ADMIN" ? [["users", `Officers (${users.length})`]] : []),
           ] as [string, string][]
@@ -154,6 +157,23 @@ export function AdminAuditPage() {
             </div>
           </Panel>
         </>
+      )}
+
+      {tab === "flags" && (
+        <Panel title="Approval-Gated Feature Flags (R4)" subtitle="Every legal, platform, and security flag defaults OFF. EXTERNAL_CLOUD_LLM permanently locked OFF.">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[12px]">
+            {flags.map((f) => (
+              <div key={f.flag_key} className="border border-[#DDD9CE] rounded-[6px] p-3 bg-[#FAF9F5] space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="mono font-bold text-[#0B1F3A]">{f.flag_key}</span>
+                  <StatusBadge label={f.hard_locked_off ? "LOCKED OFF" : f.enabled ? "ON" : "OFF"} tone={f.hard_locked_off ? "critical" : f.enabled ? "ok" : "neutral"} />
+                </div>
+                <div className="text-[#111827]">{f.description}</div>
+                <div className="text-[#4B5563]">Category: {f.category} · Gate: {f.decision_dep || "Approval Ref"}</div>
+              </div>
+            ))}
+          </div>
+        </Panel>
       )}
 
       {tab === "rules" && (

@@ -100,11 +100,21 @@ def test_p1_import_hitl_gate_and_notice(client: TestClient):
     assert mob.json()["domain"]["human_status"] == "PENDING_VERIFICATION"
     assert mob.json()["domain"]["flagged_for_web"] is True
 
-    # Web confirmation unlocks Section 79(3)(b) notice generation
+    # ADR-006 two-person rule: same proposer cannot self-confirm on web
+    self_blk = client.post(
+        f"/api/a/domains/{target['id']}/verify",
+        json={"decision": "CONFIRMED", "category": "FAKE_BANK", "remarks": "Self confirm attempt"},
+        headers=hdr,
+    )
+    assert self_blk.status_code == 403
+    assert "SELF_VERIFICATION_FORBIDDEN" in self_blk.text
+
+    # Second reviewer (Supervisor) web confirmation unlocks Section 79(3)(b) notice generation
+    sup_hdr = {"Authorization": f"Bearer {_login(client, 'supervisor@demo.local')}"}
     ok = client.post(
         f"/api/a/domains/{target['id']}/verify",
         json={"decision": "CONFIRMED", "category": "FAKE_BANK", "remarks": "Confirmed phishing indicators"},
-        headers=hdr,
+        headers=sup_hdr,
     )
     assert ok.status_code == 200
     notice = client.post("/api/a/notices/generate", json={"domain_id": target["id"]}, headers=hdr)

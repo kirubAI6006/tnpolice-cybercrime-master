@@ -90,9 +90,19 @@ def init_db() -> None:
     # Ensure all module ORM models are registered before create_all
     from app.core import models as _core_models  # noqa: F401
     from app.core import comms as _core_comms  # noqa: F401
+    from app.core import flags as _core_flags  # noqa: F401
+    from app.modules.ref import router as _ref_models  # noqa: F401
     from app.modules.patrol import models as _patrol_models  # noqa: F401
     from app.modules.investigate import models as _inv_models  # noqa: F401
     from app.modules.honeypot import models as _hp_models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    if is_sqlite:
+        with engine.begin() as conn:
+            cols = {
+                row[1]
+                for row in conn.execute(text("PRAGMA table_info(patrol_domains)")).fetchall()
+            }
+            if cols and "proposed_by" not in cols:
+                conn.execute(text("ALTER TABLE patrol_domains ADD COLUMN proposed_by VARCHAR(36)"))
     install_immutability_triggers()

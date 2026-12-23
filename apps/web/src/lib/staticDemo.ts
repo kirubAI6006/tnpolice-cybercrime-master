@@ -224,6 +224,90 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
   if (url === "/api/core/models") return { runtime: { status: "NOT_RUN_OFFLINE" }, models: [{ model_id: "m1", model_name: "qwen2.5:14b-instruct-q4_K_M", weights_sha256: "a".repeat(64) }] } as T;
   if (url === "/api/core/config/rules") return { payment_risk: { version: "payment-1.0.0", rules: [{ code: "PAY-01", category: "ANONYMITY", weight: 8, title: "Anonymous fund transfer mechanism", explain: "Preview rule — full 16 rules in on-prem backend." }] }, fraud_categories: { categories: [{ code: "FAKE_BANK", label_en: "Fake Bank / KYC Impersonation", label_ta: "போலி வங்கி / KYC" }] } } as T;
   if (url === "/api/core/users") return { users: Object.values(USERS) } as T;
+  if (url === "/api/core/flags") {
+    return {
+      flags: [
+        { flag_key: "M3_REAL_ENGAGEMENT", enabled: false, hard_locked_off: false, category: "M3", description: "Allow real external engagements on authorised accounts", decision_dep: "TN-D6" },
+        { flag_key: "M3_TELEGRAM_CONNECTOR", enabled: false, hard_locked_off: false, category: "M3", description: "Enable live Telegram Bot API connector", decision_dep: "TN-D6" },
+        { flag_key: "M3_WHATSAPP_CONNECTOR", enabled: false, hard_locked_off: false, category: "M3", description: "Enable Meta WhatsApp Cloud API connector (24h window)", decision_dep: "TN-D6" },
+        { flag_key: "M1_EXTERNAL_ENRICHMENT", enabled: false, hard_locked_off: false, category: "M1", description: "Allow external WHOIS/RDAP/DNS/threat feed egress", decision_dep: "TN-D1" },
+        { flag_key: "M4_MAP_TILES", enabled: false, hard_locked_off: false, category: "M4", description: "External map tiles (offline only when OFF)", decision_dep: "R11" },
+        { flag_key: "M4_GEOLOCATION", enabled: false, hard_locked_off: false, category: "M4", description: "External IP geolocation", decision_dep: "R11" },
+        { flag_key: "NATIONAL_I4C_NCRP_API", enabled: false, hard_locked_off: false, category: "NATIONAL", description: "Live I4C NCRP route", decision_dep: "TN-D1" },
+        { flag_key: "EXTERNAL_CLOUD_LLM", enabled: false, hard_locked_off: true, category: "SECURITY", description: "PERMANENTLY BLOCKED: External cloud LLM APIs prohibited (NC-1/R11)", decision_dep: "P-01/NC-1" },
+      ],
+    } as T;
+  }
+  if (url === "/api/m4/overview") {
+    return {
+      screen: "S1_OVERVIEW",
+      state_code: "TN",
+      operational_totals: { m1_complaints: 3, m1_domains: 2, shared_indicators: 8, tn_reporting_units_loaded: 50 },
+      reconciliation_sample: { complaint_id: "NCRP-2026-TN-9001", complaint_amount: "100000.00", traced_amount: "75000.00", untraced_amount: "15000.00", in_transit_amount: "10000.00", reconciled: true },
+      severity_thresholds: "unset - pending approval (TN-D7 / DEC-M4-01)",
+      offence_mapping_status: "Requires legal review (table ships EMPTY per R8)",
+      map_tiles_enabled: false,
+      geolocation_enabled: false,
+      national_interfaces: [
+        { system: "NCRP (cybercrime.gov.in)", status: "UNAVAILABLE", note: "Manual lawful import active" },
+        { system: "Samanvaya", status: "UNAVAILABLE", note: "Access route to be confirmed" },
+        { system: "Suspect Registry", status: "UNAVAILABLE", note: "Treat as lead only" },
+        { system: "CFCFRMS", status: "UNAVAILABLE", note: "Access route to be confirmed" },
+      ],
+    } as T;
+  }
+  if (url === "/api/m4/money-trail") {
+    return {
+      complaint_id: "NCRP-2026-TN-9001",
+      complaint_amount: "100000.00",
+      traced_amount: "75000.00",
+      untraced_amount: "15000.00",
+      in_transit_amount: "10000.00",
+      reconciled: true,
+      max_layer: 4,
+      splits: ["MULE_L1_A", "VICTIM_SRC"],
+      merges: ["MULE_L2_Y", "MULE_L3_Z"],
+      cycles_detected: [{ edge_id: "e10", source: "MULE_L3_Z", target: "MULE_L1_A" }],
+      nodes: [
+        { id: "VICTIM_SRC", label: "VICTIM_SRC", layer: 0, is_split: true, is_merge: false },
+        { id: "MULE_L1_A", label: "MULE_L1_A", layer: 1, is_split: true, is_merge: false },
+        { id: "MULE_L1_B", label: "MULE_L1_B", layer: 1, is_split: false, is_merge: false },
+        { id: "GATEWAY_HOLD", label: "GATEWAY_HOLD", layer: 1, is_split: false, is_merge: false },
+        { id: "MULE_L2_X", label: "MULE_L2_X", layer: 2, is_split: false, is_merge: false },
+        { id: "MULE_L2_Y", label: "MULE_L2_Y", layer: 2, is_split: false, is_merge: true },
+        { id: "MULE_L3_Z", label: "MULE_L3_Z", layer: 3, is_split: false, is_merge: true },
+        { id: "MULE_L4_ATM", label: "MULE_L4_ATM", layer: 4, is_split: false, is_merge: false },
+      ],
+      edges: [
+        { edge_id: "e1", source: "VICTIM_SRC", target: "MULE_L1_A", amount: "60000.00", status: "TRACED" },
+        { edge_id: "e2", source: "VICTIM_SRC", target: "MULE_L1_B", amount: "25000.00", status: "TRACED" },
+        { edge_id: "e3", source: "VICTIM_SRC", target: "GATEWAY_HOLD", amount: "10000.00", status: "IN_TRANSIT" },
+        { edge_id: "e4", source: "MULE_L1_A", target: "MULE_L2_X", amount: "40000.00", status: "TRACED" },
+        { edge_id: "e5", source: "MULE_L1_A", target: "MULE_L2_Y", amount: "20000.00", status: "TRACED" },
+        { edge_id: "e6", source: "MULE_L1_B", target: "MULE_L2_Y", amount: "25000.00", status: "TRACED" },
+        { edge_id: "e7", source: "MULE_L2_X", target: "MULE_L3_Z", amount: "40000.00", status: "TRACED" },
+        { edge_id: "e8", source: "MULE_L2_Y", target: "MULE_L3_Z", amount: "45000.00", status: "TRACED" },
+        { edge_id: "e9", source: "MULE_L3_Z", target: "MULE_L4_ATM", amount: "75000.00", status: "TRACED" },
+        { edge_id: "e10", source: "MULE_L3_Z", target: "MULE_L1_A", amount: "10000.00", status: "TRACED" },
+      ],
+    } as T;
+  }
+  if (url === "/api/m4/where") {
+    return {
+      screen: "S2_WHERE",
+      note: "Static preview shows representative TN units; full 50 units served by backend REF module.",
+      units: [
+        { unit_id: "TN-COM-01", unit_name: "Chennai", unit_type: "COMMISSIONERATE", jurisdiction_status: "UNVERIFIED" },
+        { unit_id: "TN-COM-02", unit_name: "Avadi", unit_type: "COMMISSIONERATE", jurisdiction_status: "UNVERIFIED" },
+        { unit_id: "TN-COM-04", unit_name: "Coimbatore City", unit_type: "COMMISSIONERATE", jurisdiction_status: "UNVERIFIED" },
+        { unit_id: "TN-DIS-03", unit_name: "Coimbatore", unit_type: "DISTRICT", jurisdiction_status: "UNVERIFIED" },
+        { unit_id: "TN-RLY-01", unit_name: "Railway Chennai", unit_type: "RAILWAY", jurisdiction_status: "UNVERIFIED" },
+        { unit_id: "TN-RLY-02", unit_name: "Railway Trichy", unit_type: "RAILWAY", jurisdiction_status: "UNVERIFIED" },
+      ],
+    } as T;
+  }
+  if (url === "/api/m4/offences") return { status: "Requires legal review", mappings: [], note: "Offence mapping table ships EMPTY until Legal Cell sign-off (TN-D7)." } as T;
+  if (url === "/api/m4/supervisor-s9") return { ncrb_reference_panel: { total: 5793, it_act: 2417, ipc_bns: 3340, sll: 36, units: 50, reconciled: true } } as T;
   if (url === "/api/a/domains") return { domains: DOMAINS } as T;
   if (url.startsWith("/api/a/domains/")) {
     const id = url.split("/")[4];

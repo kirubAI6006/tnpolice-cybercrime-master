@@ -13,6 +13,7 @@ const AdminAuditPage = lazy(() => import("./core/AdminAuditPage").then((m) => ({
 const PatrolPage = lazy(() => import("./modules/patrol/PatrolPage").then((m) => ({ default: m.PatrolPage })));
 const InvestigatePage = lazy(() => import("./modules/investigate/InvestigatePage").then((m) => ({ default: m.InvestigatePage })));
 const HoneypotPage = lazy(() => import("./modules/honeypot/HoneypotPage").then((m) => ({ default: m.HoneypotPage })));
+const M4DashboardPage = lazy(() => import("./modules/dashboard/M4DashboardPage").then((m) => ({ default: m.M4DashboardPage })));
 
 const Loader = () => (
   <div className="min-h-[240px] flex items-center justify-center text-[#0B1F3A] text-[14px] font-semibold">
@@ -50,6 +51,7 @@ function GuardedApp() {
                 <Route path="/patrol" element={<PatrolPage />} />
                 <Route path="/investigate" element={<InvestigatePage />} />
                 <Route path="/honeypot" element={<HoneypotPage />} />
+                <Route path="/m4" element={<M4DashboardPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/directory" element={<DirectoryPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
