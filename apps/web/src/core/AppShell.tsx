@@ -7,6 +7,7 @@ import {
   FileSearch,
   FolderLock,
   GitFork,
+  Globe,
   LayoutDashboard,
   Lock,
   LogOut,
@@ -17,6 +18,7 @@ import {
   Scale,
   Search,
   ShieldCheck,
+  User,
   WifiOff,
   X,
 } from "lucide-react";
@@ -24,20 +26,69 @@ import { apiFetch, IS_STATIC_DEMO } from "../lib/api";
 import { useAuth } from "./AuthContext";
 import { Button, TnpShieldMark } from "../components/ui/Primitives";
 
+interface HeaderNotif {
+  notif_id: string;
+  station_id: string;
+  severity: string;
+  category: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  created_at: string;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, locked, lang, setLang, t, lock, unlock, logout } = useAuth();
   const [unlockPw, setUnlockPw] = useState("");
   const [unlockErr, setUnlockErr] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [notifs, setNotifs] = useState<HeaderNotif[]>([]);
+  const [notifUnread, setNotifUnread] = useState(0);
   const [online, setOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
+  const headerActionsRef = React.useRef<HTMLDivElement>(null);
   const loc = useLocation();
+
+  const refreshNotifs = React.useCallback(() => {
+    apiFetch<{ unread_count: number; notifications: HeaderNotif[] }>("/api/core/notifications")
+      .then((r) => {
+        setNotifs(r.notifications || []);
+        setNotifUnread(r.unread_count || 0);
+      })
+      .catch(() => {});
+  }, []);
 
   React.useEffect(() => {
     apiFetch<{ unread_count: number }>("/api/core/messages/unread")
       .then((r) => setUnread(r.unread_count))
       .catch(() => {});
-  }, [loc.pathname]);
+    refreshNotifs();
+    setProfileOpen(false);
+    setNotifOpen(false);
+  }, [loc.pathname, refreshNotifs]);
+
+  React.useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (headerActionsRef.current && !headerActionsRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setProfileOpen(false);
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   React.useEffect(() => {
     const on = () => setOnline(true);
@@ -243,11 +294,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="p-3 border-t border-[#1A355C] space-y-2 text-[12px]">
-            <div className="rounded-[6px] bg-[#132F56] px-3 py-2">
-              <div className="font-semibold text-white truncate">{user?.full_name}</div>
-              <div className="text-[#D4A23C] font-semibold text-[11px]">{user?.role.replace(/_/g, " ")}</div>
-              <div className="text-[#CBD5E1] text-[11px] truncate">{user?.station_name} · {user?.district}</div>
-            </div>
             <div className="flex gap-1.5">
               <button
                 type="button"
@@ -285,35 +331,199 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div ref={headerActionsRef} className="relative flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Internal Messages link */}
               <NavLink
                 to="/messages"
                 aria-label={`Internal messages (${unread} unread)`}
                 className="relative min-h-[38px] min-w-[38px] lg:min-h-[34px] lg:min-w-[34px] rounded-[6px] border border-[#2B4B77] text-white inline-flex items-center justify-center hover:bg-[#132F56]"
               >
-                <Bell className="w-4 h-4" aria-hidden="true" />
+                <MessageSquare className="w-4 h-4" aria-hidden="true" />
                 {unread > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#9B1C1C] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#B47B1A] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {unread > 99 ? "99+" : unread}
                   </span>
                 )}
               </NavLink>
+
+              {/* Notification Alerts Bell + Dropdown */}
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !notifOpen;
+                  setNotifOpen(next);
+                  setProfileOpen(false);
+                  if (next) refreshNotifs();
+                }}
+                aria-expanded={notifOpen}
+                aria-label={`Recent alerts and notifications (${notifUnread} unread)`}
+                className="relative min-h-[38px] min-w-[38px] lg:min-h-[34px] lg:min-w-[34px] rounded-[6px] border border-[#2B4B77] text-white inline-flex items-center justify-center hover:bg-[#132F56]"
+              >
+                <Bell className="w-4 h-4" aria-hidden="true" />
+                {notifUnread > 0 && (
+                  <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#9B1C1C] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                    {notifUnread > 99 ? "99+" : notifUnread}
+                  </span>
+                )}
+              </button>
+
+              {/* Language Switcher: Icon on mobile, label on sm+ */}
               <button
                 type="button"
                 onClick={() => setLang(lang === "en" ? "ta" : "en")}
-                className="min-h-[38px] lg:min-h-[34px] px-3 rounded-[6px] border border-[#D4A23C]/70 text-[#FDF8EC] text-[12px] font-semibold hover:bg-[#132F56]"
-                aria-label="Switch language between English and Tamil"
+                className="min-h-[38px] min-w-[38px] sm:min-w-0 sm:px-3 lg:min-h-[34px] rounded-[6px] border border-[#D4A23C]/70 text-[#FDF8EC] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#132F56]"
+                aria-label={`Switch language between English and Tamil (current: ${lang === "en" ? "English" : "Tamil"})`}
+                title={lang === "en" ? "Switch to தமிழ்" : "Switch to English"}
               >
-                {lang === "en" ? "தமிழ்" : "EN"}
+                <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">{lang === "en" ? "தமிழ்" : "EN"}</span>
               </button>
+
+              {/* User Profile: Icon on mobile, compact avatar+name on sm+ */}
               <button
                 type="button"
-                onClick={lock}
-                className="lg:hidden min-h-[38px] min-w-[38px] rounded-[6px] border border-[#2B4B77] text-white inline-flex items-center justify-center"
-                aria-label={t("lockScreen")}
+                onClick={() => {
+                  setProfileOpen(!profileOpen);
+                  setNotifOpen(false);
+                }}
+                aria-expanded={profileOpen}
+                aria-label="Open officer profile details"
+                className="min-h-[38px] min-w-[38px] sm:min-w-0 sm:px-2.5 lg:min-h-[34px] rounded-[6px] border border-[#D4A23C]/70 bg-[#132F56] text-white inline-flex items-center justify-center gap-2 hover:bg-[#1A3F73]"
               >
-                <Lock className="w-4 h-4" aria-hidden="true" />
+                <User className="w-4 h-4 text-[#D4A23C] shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline text-[12px] font-semibold max-w-[128px] truncate">
+                  {user?.full_name}
+                </span>
               </button>
+
+              {/* Alerts Dropdown Popover */}
+              {notifOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Recent alerts"
+                  className="fixed left-2 right-2 top-[68px] sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:absolute sm:w-[360px] z-50 bg-white text-[#111827] border border-[#DDD9CE] rounded-[8px] shadow-lg overflow-hidden"
+                >
+                  <div className="bg-[#0B1F3A] text-white px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div className="text-[13px] font-bold">Recent Alerts ({notifUnread} unread)</div>
+                    {notifUnread > 0 && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await apiFetch("/api/core/notifications/read-all", { method: "POST" }).catch(() => {});
+                          refreshNotifs();
+                        }}
+                        className="text-[11px] font-semibold text-[#D4A23C] hover:underline"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-[320px] overflow-y-auto divide-y divide-[#EDEAE0]">
+                    {notifs.length === 0 ? (
+                      <p className="p-4 text-[12px] text-[#4B5563]">No recent station alerts.</p>
+                    ) : (
+                      notifs.slice(0, 8).map((n) => {
+                        const sevCls =
+                          n.severity === "CRITICAL"
+                            ? "bg-[#FEF2F2] text-[#9B1C1C] border-[#FECACA]"
+                            : n.severity === "WARN"
+                            ? "bg-[#FEFCE8] text-[#854D0E] border-[#FDE68A]"
+                            : "bg-[#F0FDF4] text-[#166534] border-[#BBF7D0]";
+                        return (
+                          <div key={n.notif_id} className={`p-3 text-[12px] space-y-1 ${n.is_read ? "opacity-70" : "bg-[#FAF9F5]"}`}>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={`inline-flex rounded border px-1.5 py-0.5 text-[10px] font-bold ${sevCls}`}>
+                                {n.severity}
+                              </span>
+                              <span className="font-mono text-[10px] text-[#4B5563]">{n.station_id}</span>
+                            </div>
+                            <div className="font-semibold text-[#0B1F3A]">{n.title}</div>
+                            <p className="text-[11px] text-[#4B5563] leading-snug">{n.message}</p>
+                            {!n.is_read && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  await apiFetch(`/api/core/notifications/${n.notif_id}/read`, { method: "POST" }).catch(() => {});
+                                  refreshNotifs();
+                                }}
+                                className="text-[11px] font-semibold text-[#0B1F3A] hover:underline"
+                              >
+                                Mark read
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                  <div className="border-t border-[#EDEAE0] bg-[#FAF9F5] px-3.5 py-2 flex items-center justify-between text-[12px]">
+                    <NavLink
+                      to="/stations?tab=notifications"
+                      onClick={() => setNotifOpen(false)}
+                      className="font-semibold text-[#0B1F3A] hover:underline"
+                    >
+                      View all station alerts →
+                    </NavLink>
+                    <button type="button" onClick={() => setNotifOpen(false)} className="text-[#4B5563] hover:text-[#111827]">
+                      Close
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Officer Profile Details Popover */}
+              {profileOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Officer profile"
+                  className="fixed left-2 right-2 top-[68px] sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:absolute sm:w-[300px] z-50 bg-white text-[#111827] border border-[#DDD9CE] rounded-[8px] shadow-lg overflow-hidden"
+                >
+                  <div className="authority-strip" />
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-10 h-10 rounded-full bg-[#0B1F3A] text-[#D4A23C] flex items-center justify-center shrink-0">
+                        <User className="w-5 h-5" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-[14px] text-[#0B1F3A] break-words">{user?.full_name}</div>
+                        <div className="text-[11px] font-bold text-[#B47B1A]">{user?.role.replace(/_/g, " ")}</div>
+                      </div>
+                    </div>
+                    <dl className="text-[12px] space-y-1.5 border-t border-[#EDEAE0] pt-2.5">
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4B5563]">Officer ID</dt>
+                        <dd className="font-mono font-medium text-right break-all">{user?.username}</dd>
+                      </div>
+                      {user?.badge_number && (
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-[#4B5563]">Badge</dt>
+                          <dd className="font-mono font-medium">{user.badge_number}</dd>
+                        </div>
+                      )}
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4B5563]">Station</dt>
+                        <dd className="font-medium text-right">{user?.station_name || "—"}</dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4B5563]">District</dt>
+                        <dd className="font-medium text-right">{user?.district || "—"}</dd>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-[#4B5563]">Language</dt>
+                        <dd className="font-medium">{lang === "en" ? "English" : "தமிழ்"}</dd>
+                      </div>
+                    </dl>
+                    <div className="flex gap-2 pt-2 border-t border-[#EDEAE0]">
+                      <Button variant="secondary" size="sm" className="flex-1" onClick={lock}>
+                        <Lock className="w-3.5 h-3.5" aria-hidden="true" /> Lock
+                      </Button>
+                      <Button variant="danger" size="sm" className="flex-1" onClick={logout}>
+                        <LogOut className="w-3.5 h-3.5" aria-hidden="true" /> Sign Out
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </header>
 

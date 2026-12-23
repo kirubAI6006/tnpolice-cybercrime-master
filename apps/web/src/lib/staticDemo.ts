@@ -363,10 +363,11 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
   }
   if (url === "/api/core/notifications") {
     return {
-      unread_count: 2,
+      unread_count: 3,
       notifications: [
+        { notif_id: "dn0", station_id: "SYN-TN-CHN-01", severity: "CRITICAL", category: "SLA_OVERDUE", title: "SLA Overdue: Bank freeze acknowledgement", message: "Task passed 24h SLA for TN-SYN-CHN-2026-0001. Supervisory attention required.", is_read: false, created_at: "2026-12-23T12:15:00Z" },
         { notif_id: "dn1", station_id: "SYN-TN-CHN-01", severity: "WARN", category: "TASK_ASSIGNED", title: "High-priority verification task assigned", message: "Synthetic demo alert for TN-SYN-CHN-2026-0001.", is_read: false, created_at: "2026-12-23T12:00:00Z" },
-        { notif_id: "dn2", station_id: "SYN-TN-MDU-01", severity: "INFO", category: "TEMPLATE_PUBLISHED", title: "Station provisioned on TPL-TN-CCPS v1.0.0", message: "Common TN workspace ready (UNVERIFIED).", is_read: false, created_at: "2026-12-23T12:00:00Z" },
+        { notif_id: "dn2", station_id: "SYN-TN-MDU-01", severity: "INFO", category: "TEMPLATE_PUBLISHED", title: "Station provisioned on TPL-TN-CCPS v1.0.0", message: "Common TN workspace ready (UNVERIFIED).", is_read: false, created_at: "2026-12-23T11:30:00Z" },
       ],
     } as T;
   }
