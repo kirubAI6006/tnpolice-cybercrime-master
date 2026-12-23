@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { BookOpen, Clock, FileWarning, GitFork, Globe, IndianRupee, Plus, ShieldCheck } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { useAuth } from "./AuthContext";
@@ -68,7 +69,18 @@ const TAG_TONE: Record<string, "ok" | "info" | "warn" | "critical" | "neutral"> 
 
 export function WorkbenchPage() {
   const { user } = useAuth();
-  const [tab, setTab] = useState<TabId>("matrix");
+  const [params, setParams] = useSearchParams();
+  const urlTab = (params.get("tab") || "matrix") as TabId;
+  const [tab, setTabState] = useState<TabId>(urlTab);
+  const setTab = (next: TabId) => {
+    setTabState(next);
+    setParams({ tab: next }, { replace: true });
+  };
+  useEffect(() => {
+    if (["timeline", "graph", "money", "infra", "matrix", "kb"].includes(urlTab)) {
+      setTabState(urlTab);
+    }
+  }, [urlTab]);
   const [cases, setCases] = useState<CommonCase[]>([]);
   const [selectedCase, setSelectedCase] = useState("");
   const [imap, setImap] = useState<InvMap | null>(null);

@@ -219,6 +219,29 @@ def seed_governance(db: Session) -> None:
         ])
         db.commit()
 
+    if not db.execute(select(CitizenSubmission)).scalars().first():
+        db.add_all([
+            CitizenSubmission(
+                tracking_code="TN-SUB-2026-DEMO01",
+                district="Chennai",
+                category="Banking / KYC Phishing",
+                summary="Synthetic demo report: suspicious SMS requesting KYC update link verification.",
+                status="UNDER_TRIAGE",
+                internal_triage_note="Synthetic triage note — never exposed to public tracker.",
+                data_origin="CITIZEN_REPORT_UNVERIFIED",
+                triaged_by="patrol@demo.local",
+            ),
+            CitizenSubmission(
+                tracking_code="TN-SUB-2026-DEMO02",
+                district="Madurai",
+                category="E-Commerce Prepaid Fraud",
+                summary="Synthetic demo report: prepaid gadget order seller stopped responding.",
+                status="RECEIVED",
+                data_origin="CITIZEN_REPORT_UNVERIFIED",
+            ),
+        ])
+        db.commit()
+
     if not db.execute(select(ExpertProfile)).scalars().first():
         db.add_all([
             ExpertProfile(display_name="Legal Cell Desk (Demo)", specialty="LEGAL_PROSECUTION", unit_name="TN-CCW Legal Cell HQ", routing_channel="internal://consult/legal-desk"),

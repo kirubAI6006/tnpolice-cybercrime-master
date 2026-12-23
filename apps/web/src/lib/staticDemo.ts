@@ -433,7 +433,24 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
   if (url === "/api/core/report-validations") {
     return { runs: [{ run_id: "vr1", form_id: "df1", case_ref: "TN-SYN-CHN-2026-0001", stage_trigger: "SUBMIT", verdict: "PASS", issues: [], content_sha256: "a".repeat(64), template_version: "1.0.0", triggered_by: "chn.io@demo.local" }] } as T;
   }
-  if (url === "/api/core/citizen-submissions") return { submissions: [] } as T;
+  if (url === "/api/core/citizen-submissions") {
+    return {
+      submissions: [
+        { sub_id: "cs1", tracking_code: "TN-SUB-2026-DEMO01", district: "Chennai", category: "Banking / KYC Phishing", summary: "Synthetic demo report: suspicious SMS requesting KYC update link verification.", status: "UNDER_TRIAGE", internal_triage_note: "Synthetic internal note", data_origin: "CITIZEN_REPORT_UNVERIFIED" },
+        { sub_id: "cs2", tracking_code: "TN-SUB-2026-DEMO02", district: "Madurai", category: "E-Commerce Prepaid Fraud", summary: "Synthetic demo report: prepaid gadget order seller stopped responding.", status: "RECEIVED", internal_triage_note: null, data_origin: "CITIZEN_REPORT_UNVERIFIED" },
+      ],
+    } as T;
+  }
+  if (url === "/api/public/advisories") {
+    return { advisories: [{ adv_id: "ad1", title: "Safety Advisory: Fake Bank KYC Update SMS Links (Demo)", category: "BANKING_PHISHING", body: "Never enter OTP, PIN, or banking passwords via SMS links. Demo advisory only.", lang: "en" }] } as T;
+  }
+  if (url === "/api/public/submissions" && method === "POST") {
+    return { tracking_code: "TN-SUB-2026-PREVIEW", status: "RECEIVED", notice: "Static preview submission recorded locally only." } as T;
+  }
+  if (url.startsWith("/api/public/submissions/")) {
+    const code = url.split("/").pop() || "TN-SUB-2026-DEMO01";
+    return { tracking_code: code.toUpperCase(), status: code.includes("DEMO02") ? "RECEIVED" : "UNDER_TRIAGE", district: "Chennai", category: "Banking / KYC Phishing", updated_at: "2026-12-23T12:00:00Z" } as T;
+  }
   if (url === "/api/core/advisories") {
     return { advisories: [
       { adv_id: "ad1", title: "Safety Advisory: Fake Bank KYC Update SMS Links (Demo)", category: "BANKING_PHISHING", body: "Never share OTP/PIN via SMS links.", status: "APPROVED", created_by: "patrol@demo.local", approved_by: "supervisor@demo.local" },

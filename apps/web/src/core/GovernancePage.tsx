@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { CheckCircle2, Globe, MessageSquareText, Plus, ShieldCheck, Users } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import { useAuth } from "./AuthContext";
@@ -64,7 +65,18 @@ type TabId = "consults" | "validation" | "citizen" | "experts";
 
 export function GovernancePage() {
   const { user } = useAuth();
-  const [tab, setTab] = useState<TabId>("consults");
+  const [params, setParams] = useSearchParams();
+  const urlTab = (params.get("tab") || "consults") as TabId;
+  const [tab, setTabState] = useState<TabId>(urlTab);
+  const setTab = (next: TabId) => {
+    setTabState(next);
+    setParams({ tab: next }, { replace: true });
+  };
+  useEffect(() => {
+    if (["consults", "validation", "citizen", "experts"].includes(urlTab)) {
+      setTabState(urlTab);
+    }
+  }, [urlTab]);
   const [consults, setConsults] = useState<Consult[]>([]);
   const [runs, setRuns] = useState<ValRun[]>([]);
   const [subs, setSubs] = useState<CitizenSub[]>([]);

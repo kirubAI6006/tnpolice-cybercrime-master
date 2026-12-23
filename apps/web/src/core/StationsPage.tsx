@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import {
   AlertTriangle,
   BarChart3,
@@ -123,7 +124,18 @@ type TabId = "metrics" | "stations" | "cases" | "tasks" | "notifications" | "tem
 
 export function StationsPage() {
   const { user } = useAuth();
-  const [tab, setTab] = useState<TabId>("metrics");
+  const [params, setParams] = useSearchParams();
+  const urlTab = (params.get("tab") || "metrics") as TabId;
+  const [tab, setTabState] = useState<TabId>(urlTab);
+  const setTab = (next: TabId) => {
+    setTabState(next);
+    setParams({ tab: next }, { replace: true });
+  };
+  useEffect(() => {
+    if (["metrics", "stations", "cases", "tasks", "notifications", "template"].includes(urlTab)) {
+      setTabState(urlTab);
+    }
+  }, [urlTab]);
   const [stations, setStations] = useState<StationRow[]>([]);
   const [metrics, setMetrics] = useState<StationMetric[]>([]);
   const [scopeMode, setScopeMode] = useState("");

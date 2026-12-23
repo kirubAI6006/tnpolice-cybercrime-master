@@ -101,19 +101,63 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const navItems = [
+  const navItems: {
+    to: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    show: boolean;
+    children?: { to: string; label: string }[];
+  }[] = [
     { to: "/", label: t("navHome"), icon: LayoutDashboard, show: true },
+    {
+      to: "/stations",
+      label: "Stations (TN)",
+      icon: Building2,
+      show: true,
+      children: [
+        { to: "/stations?tab=metrics", label: "Station Metrics" },
+        { to: "/stations?tab=stations", label: "Master Config" },
+        { to: "/stations?tab=cases", label: "Cases & 13 Forms" },
+        { to: "/stations?tab=tasks", label: "Tasks & SLA" },
+        { to: "/stations?tab=notifications", label: "Inbox & Alerts" },
+        { to: "/stations?tab=template", label: "Common Template" },
+      ],
+    },
+    {
+      to: "/workbench",
+      label: "Workbench (5-View)",
+      icon: GitFork,
+      show: true,
+      children: [
+        { to: "/workbench?tab=matrix", label: "Offence & Gaps (E)" },
+        { to: "/workbench?tab=timeline", label: "Timeline (A)" },
+        { to: "/workbench?tab=graph", label: "Entity Graph (B)" },
+        { to: "/workbench?tab=money", label: "Money Trail (C)" },
+        { to: "/workbench?tab=infra", label: "Infra & Loc (D)" },
+        { to: "/workbench?tab=kb", label: "Knowledge Base" },
+      ],
+    },
+    {
+      to: "/governance",
+      label: "Governance (P7)",
+      icon: Scale,
+      show: true,
+      children: [
+        { to: "/governance?tab=consults", label: "Legal / Forensic" },
+        { to: "/governance?tab=validation", label: "AI Validation" },
+        { to: "/governance?tab=citizen", label: "Citizen & Feed" },
+        { to: "/governance?tab=experts", label: "Expert Directory" },
+      ],
+    },
     { to: "/m4", label: "M4 Case Intel", icon: FileSearch, show: true },
     { to: "/patrol", label: t("navPatrol"), icon: Radar, show: user?.role !== "ADMIN" },
     { to: "/investigate", label: t("navInvestigate"), icon: FolderLock, show: true },
     { to: "/honeypot", label: t("navHoneypot"), icon: MessageSquareWarning, show: user?.role !== "ADMIN" && user?.role !== "PATROL_ANALYST" },
     { to: "/search", label: t("navSearch"), icon: Search, show: user?.role !== "ADMIN" },
     { to: "/directory", label: t("navDirectory"), icon: BookUser, show: true },
-    { to: "/stations", label: "Stations (TN)", icon: Building2, show: true },
-    { to: "/workbench", label: "Workbench (5-View)", icon: GitFork, show: true },
-    { to: "/governance", label: "Governance (P7)", icon: Scale, show: true },
     { to: "/messages", label: t("navMessages"), icon: MessageSquare, show: true },
     { to: "/admin", label: t("navAdmin"), icon: ShieldCheck, show: ["ADMIN", "SUPERVISOR", "LEGAL_CELL"].includes(user?.role || "") },
+    { to: "/about", label: "Public Portal", icon: Bell, show: true },
   ].filter((n) => n.show);
 
   // Mobile bottom nav: max 5 tabs (Home, Patrol, Honeypot, Search, More) — P2 raw evidence omitted from mobile bottom bar
@@ -158,23 +202,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <nav className="flex-1 py-3 space-y-0.5" aria-label="Primary">
+          <nav className="flex-1 py-3 space-y-0.5 overflow-y-auto" aria-label="Primary">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = item.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(item.to);
               return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={`flex items-center gap-3 px-4 py-2.5 text-[14px] font-medium border-l-[3px] ${
-                    active
-                      ? "border-[#D4A23C] bg-[#132F56] text-white"
-                      : "border-transparent text-[#CBD5E1] hover:bg-[#132F56]/60 hover:text-white"
-                  }`}
-                >
-                  <Icon className={`w-4.5 h-4.5 shrink-0 ${active ? "text-[#D4A23C]" : "text-[#94A3B8]"}`} aria-hidden="true" />
-                  <span className="truncate">{item.label}</span>
-                </NavLink>
+                <div key={item.to}>
+                  <NavLink
+                    to={item.to}
+                    className={`flex items-center gap-3 px-4 py-2 text-[13px] font-medium border-l-[3px] ${
+                      active
+                        ? "border-[#D4A23C] bg-[#132F56] text-white"
+                        : "border-transparent text-[#CBD5E1] hover:bg-[#132F56]/60 hover:text-white"
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#D4A23C]" : "text-[#94A3B8]"}`} aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </NavLink>
+                  {active && item.children && (
+                    <div className="bg-[#08172B] py-1 pl-10 pr-3 space-y-0.5">
+                      {item.children.map((ch) => {
+                        const subActive = `${loc.pathname}${loc.search}` === ch.to;
+                        return (
+                          <NavLink
+                            key={ch.to}
+                            to={ch.to}
+                            className={`block py-1 px-2 rounded text-[12px] truncate ${
+                              subActive ? "text-[#D4A23C] font-semibold bg-[#132F56]" : "text-[#94A3B8] hover:text-white"
+                            }`}
+                          >
+                            {ch.label}
+                          </NavLink>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </nav>
@@ -320,9 +383,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <div className="grid gap-2">
+              <NavLink to="/stations" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
+                <Building2 className="w-4 h-4" aria-hidden="true" />
+                Stations (TN) · Metrics & SLA
+              </NavLink>
+              <NavLink to="/workbench" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
+                <GitFork className="w-4 h-4" aria-hidden="true" />
+                Workbench (5-View & KB)
+              </NavLink>
+              <NavLink to="/governance" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
+                <Scale className="w-4 h-4" aria-hidden="true" />
+                Governance (Consults & Feed)
+              </NavLink>
+              <NavLink to="/m4" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
+                <FileSearch className="w-4 h-4" aria-hidden="true" />
+                M4 Case Intelligence
+              </NavLink>
               <NavLink to="/directory" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
                 <BookUser className="w-4 h-4" aria-hidden="true" />
                 {t("navDirectory")}
+              </NavLink>
+              <NavLink to="/about" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center gap-2 text-[14px] font-semibold text-[#0B1F3A]">
+                <Bell className="w-4 h-4" aria-hidden="true" />
+                Public Safety & Intake Portal
               </NavLink>
               <NavLink to="/messages" onClick={() => setMoreOpen(false)} className="min-h-[44px] px-3 rounded-[6px] border border-[#DDD9CE] flex items-center justify-between text-[14px] font-semibold text-[#0B1F3A]">
                 <span className="flex items-center gap-2"><MessageSquare className="w-4 h-4" aria-hidden="true" /> {t("navMessages")}</span>
