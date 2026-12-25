@@ -97,6 +97,7 @@ def init_db() -> None:
     from app.core import governance as _core_governance  # noqa: F401
     from app.core import financial_ops as _core_fin  # noqa: F401
     from app.core import custody as _core_custody  # noqa: F401
+    from app.core import hold_recovery as _core_hold_recovery  # noqa: F401
     from app.modules.ref import router as _ref_models  # noqa: F401
     from app.modules.patrol import models as _patrol_models  # noqa: F401
     from app.modules.investigate import models as _inv_models  # noqa: F401

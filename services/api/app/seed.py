@@ -215,6 +215,7 @@ def seed_all(db: Session) -> None:
     from app.core.governance import seed_governance
     from app.core.financial_ops import seed_financial_ops
     from app.core.custody import seed_custody
+    from app.core.hold_recovery import seed_hold_recovery
     from app.modules.ref.router import seed_ref_data
     seed_feature_flags(db)
     seed_ref_data(db)
@@ -224,6 +225,7 @@ def seed_all(db: Session) -> None:
     seed_governance(db)
     seed_financial_ops(db)
     seed_custody(db)
+    seed_hold_recovery(db)
     seed_directory_and_messages(db)
     record_audit(db, module_name="CORE", action_type="SEED_INITIALIZED", actor_type="SYSTEM", details={"ts": datetime.now(timezone.utc).isoformat()})
 

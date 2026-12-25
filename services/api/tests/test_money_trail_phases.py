@@ -70,3 +70,83 @@ def test_stage2_normalisation_and_exact_grouped_complaints():
     assert upi_grp["link_basis"] == "ACCOUNT_OR_UPI"
     assert set(upi_grp["member_victims"]) >= {"VICTIM-01", "VICTIM-02"}
     assert Decimal(upi_grp["total_amount"]) == Decimal("40000.00")
+
+
+def test_stage4_hold_ranking_template_gate_two_person_recovery_and_victim_log():
+    """Stage 4 (§5.1–§5.4, PP-5, PP-6, PP-10, R-05, R-07): Ranking, missing-field block, template gate, 2-person approval, ledger, masked victim log."""
+    client = TestClient(app)
+    io_h = _login(client, "chn.io@demo.local")
+    sup_h = _login(client, "chn.sup@demo.local")
+    cases = client.get("/api/core/common-cases", headers=io_h).json()["cases"]
+    case_id = next(c["case_id"] for c in cases if c["case_ref"] == "TN-SYN-CHN-2026-0001")
+
+    # 1. Hold candidate ranking
+    hc = client.get(f"/api/core/common-cases/{case_id}/hold-candidates", headers=io_h)
+    assert hc.status_code == 200, hc.text
+    assert len(hc.json()["candidates"]) >= 3
+
+    # 2. Missing required fields -> 400
+    bad_fields = client.post(
+        f"/api/core/common-cases/{case_id}/hold-drafts",
+        headers=io_h,
+        json={"account_identifier": "", "bank_name": "", "linked_tx_refs": [], "amount_requested": "0", "plain_reason": "short", "template_id": "TPL-HOLD-DEMO-v1"},
+    )
+    assert bad_fields.status_code == 400
+    assert "account_identifier" in bad_fields.json()["detail"]["missing"]
+
+    # 3. Unapproved / missing template -> 409 LEGAL_REVIEW_REQUIRED
+    no_tpl = client.post(
+        f"/api/core/common-cases/{case_id}/hold-drafts",
+        headers=io_h,
+        json={
+            "account_identifier": "ACCT-SYN-L3-7721",
+            "bank_name": "DemoBank D",
+            "linked_tx_refs": ["UTR-SYN-4401006"],
+            "amount_requested": "10000.00",
+            "plain_reason": "Layer-3 aggregation account receiving funds from Layer-2 split.",
+            "template_id": "TPL-HOLD-PENDING-v2",
+        },
+    )
+    assert no_tpl.status_code == 409
+    assert "LEGAL_REVIEW_REQUIRED" in no_tpl.json()["detail"]
+
+    # 4. Valid approved template -> DRAFTED, same-person approve blocked 403, second-person approves -> SENT_BY_OFFICER
+    ok_d = client.post(
+        f"/api/core/common-cases/{case_id}/hold-drafts",
+        headers=io_h,
+        json={
+            "account_identifier": "ACCT-SYN-L3-7721",
+            "bank_name": "DemoBank D",
+            "linked_tx_refs": ["UTR-SYN-4401006"],
+            "amount_requested": "10000.00",
+            "plain_reason": "Layer-3 aggregation account receiving funds from Layer-2 split.",
+            "template_id": "TPL-HOLD-DEMO-v1",
+        },
+    )
+    assert ok_d.status_code == 200, ok_d.text
+    draft_id = ok_d.json()["draft_id"]
+
+    self_app = client.post(f"/api/core/hold-drafts/{draft_id}/transition", headers=io_h, json={"next_status": "APPROVED"})
+    assert self_app.status_code == 403
+    assert "SELF_APPROVAL_FORBIDDEN" in self_app.json()["detail"]
+
+    sup_app = client.post(f"/api/core/hold-drafts/{draft_id}/transition", headers=sup_h, json={"next_status": "APPROVED"})
+    assert sup_app.status_code == 200 and sup_app.json()["status"] == "APPROVED"
+
+    sent = client.post(f"/api/core/hold-drafts/{draft_id}/transition", headers=io_h, json={"next_status": "SENT_BY_OFFICER", "sent_channel_ref": "OFFICIAL-EMAIL-01"})
+    assert sent.status_code == 200 and sent.json()["status"] == "SENT_BY_OFFICER"
+
+    # 5. Recovery ledger exact reconciliation
+    rl = client.get(f"/api/core/common-cases/{case_id}/recovery-ledger", headers=io_h)
+    assert rl.status_code == 200 and rl.json()["totals"]["reconciled"] is True
+    assert Decimal(rl.json()["totals"]["received"]) == Decimal("40000.00")
+
+    # 6. Victim update log masks phone contact
+    vu = client.post(
+        f"/api/core/common-cases/{case_id}/victim-updates",
+        headers=io_h,
+        json={"victim_ref": "VICTIM-02", "contact_raw": "+919840129988", "channel": "PHONE", "summary": "Updated victim on ₹15,000 seizure order progress.", "amount_held_snapshot": "0.00", "amount_recovered_snapshot": "15000.00"},
+    )
+    assert vu.status_code == 200
+    assert vu.json()["contact_masked"] == "******9988"
+    assert "984012" not in vu.json()["contact_masked"]
