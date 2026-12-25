@@ -48,6 +48,12 @@ DEFAULT_FLAGS: list[tuple[str, str, str, str, bool]] = [
     ("NATIONAL_SAMANVAYA_API", "NATIONAL", "Live I4C Samanvaya MIS interface", "TN-D1", False),
     ("NATIONAL_SUSPECT_REGISTRY_API", "NATIONAL", "Live I4C Suspect Registry lookup (lead only)", "TN-D1", False),
     ("NATIONAL_CFCFRMS_API", "NATIONAL", "Live I4C CFCFRMS financial freeze/complaint API", "TN-D1", False),
+    ("CRYPTO_PUBLIC_CHAIN", "CRYPTO", "Public blockchain tracing (NOT BUILT — BLOCKED pending D-2 decision)", "D-2/H10", True),
+    ("MAP_TILES", "MAP", "External map tiles (disabled; offline vector only when OFF)", "Stage-0", False),
+    ("EXTERNAL_GEOLOCATION", "MAP", "External IP geolocation lookup (disabled by default)", "Stage-0", False),
+    ("DIRECT_BANK_API", "INTEGRATION", "Direct bank electronic hold interface (default OFF; file import only)", "D-10/H2", False),
+    ("DIRECT_TELECOM_API", "INTEGRATION", "Direct telecom CDR/CAF interface (default OFF; file import only)", "D-10/H2", False),
+    ("CLOUD_MODEL", "SECURITY", "PERMANENTLY BLOCKED: External cloud LLM prohibited (NC-1/Stage-0)", "P-01/NC-1", True),
     ("EXTERNAL_CLOUD_LLM", "SECURITY", "PERMANENTLY BLOCKED: External cloud LLM APIs prohibited (NC-1/R11)", "P-01/NC-1", True),
 ]
 
