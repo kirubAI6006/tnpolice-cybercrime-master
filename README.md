@@ -118,7 +118,7 @@ All **11 synthetic demo accounts** share password `ChangeMe-Demo-2026`. Use the 
 | **Security & Auth** | `python-jose` (JWT) + `bcrypt` | `jose >=3.3`, `bcrypt >=4.1` | Session revocation, 30m inactivity lock, MFA step-up stub, backend RBAC |
 | **Evidence & Exports** | ReportLab + stdlib zipfile OOXML + `openpyxl` + `pandas` | `reportlab >=4.1`, `openpyxl >=3.1`, `pandas >=2.2` | SHA-256 digests, PDF/DOCX/CSV/XLSX generation + `?redacted=true` masking |
 | **Local AI Runtime** | Ollama (optional) | Binary at `/usr/local/bin/ollama` | Local-first only; cloud LLM endpoints hard-blocked (`NC-1`) |
-| **Testing & Graph** | Pytest + Graphify | `pytest >=8` (`63/63 pass`), `graphify` (`1104 nodes`) | Automated RBAC, isolation, Policy Guard, reconciliation & AST index |
+| **Testing & Graph** | Pytest + Graphify | `pytest >=8` (`75/75 pass`), `graphify` (`1273 nodes`) | Automated RBAC, isolation, Policy Guard, reconciliation & AST index |
 
 ---
 
