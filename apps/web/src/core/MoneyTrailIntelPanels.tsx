@@ -53,15 +53,15 @@ export function MoneyTrailIntelPanels({ caseId }: { caseId: string }) {
     apiFetch<any>(`/api/core/common-cases/${caseId}/movement-alerts`).then(setAlerts).catch(() => {});
   };
 
-  const tabs: [IntelTab, string, React.ComponentType<{ className?: string }>, string][] = [
-    ["calc", "Non-Double-Counted Calc", Activity, "financial-trail"],
-    ["bank", "Bank Investigation", Building2, "bank-investigation"],
-    ["telecom", "Telecom (CDR/IPDR/CAF)", Phone, "telecom-investigation"],
-    ["crypto", "Crypto / VDA Wallets", Wallet, "crypto-investigation"],
-    ["alerts", `Movement Alerts (${alerts?.alerts?.length || 0})`, ShieldAlert, "financial-trail"],
-    ["geo", "Offline Geospatial", MapPin, "telecom-investigation"],
-    ["ai", "10 AI Specialists", Bot, "ai-assistant"],
-    ["report21", "21-Section Report", FileText, "reports-court-preparation"],
+  const tabs: [IntelTab, string, React.ComponentType<{ className?: string }>, string, string][] = [
+    ["calc", "Overview & Calc", Activity, "financial-trail", "#047857"],
+    ["bank", "Banking & UPI", Building2, "bank-investigation", "#047857"],
+    ["telecom", "Telecom (CDR/IPDR/CAF)", Phone, "telecom-investigation", "#0E7490"],
+    ["crypto", "Crypto / VDA", Wallet, "crypto-investigation", "#6D28D9"],
+    ["alerts", `Movement Alerts (${alerts?.alerts?.length || 0})`, ShieldAlert, "financial-trail", "#B45309"],
+    ["geo", "Geospatial", MapPin, "telecom-investigation", "#0F766E"],
+    ["ai", "10 AI Specialists", Bot, "ai-assistant", "#4F46E5"],
+    ["report21", "21-Sec Report", FileText, "reports-court-preparation", "#334155"],
   ];
 
   const activeHelp = tabs.find((t) => t[0] === tab)?.[3] || "financial-trail";
@@ -69,17 +69,23 @@ export function MoneyTrailIntelPanels({ caseId }: { caseId: string }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="tab-strip">
-          {tabs.map(([id, lbl, Icon]) => (
+        <div className="tab-strip" role="tablist" aria-label="Money Trail Category Navigation">
+          {tabs.map(([id, lbl, Icon, _help, accent]) => (
             <button
               key={id}
+              role="tab"
+              aria-selected={tab === id}
               type="button"
               onClick={() => setTab(id)}
-              className={`min-h-[36px] px-2.5 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 border whitespace-nowrap ${
-                tab === id ? "bg-[#0B1F3A] text-white border-[#0B1F3A]" : "bg-white text-[#0B1F3A] border-[#DDD9CE] hover:bg-[#FAF9F5]"
+              style={tab === id ? { borderBottomColor: accent, borderBottomWidth: 3 } : undefined}
+              className={`min-h-[38px] px-3 rounded-[6px] text-[12px] font-semibold flex items-center gap-1.5 border whitespace-nowrap ${
+                tab === id
+                  ? "bg-[#0B1F3A] text-white border-[#0B1F3A]"
+                  : "bg-white text-[#0B1F3A] border-[#D6D1C4] hover:border-[#0B1F3A]/40 hover:bg-[#FAF9F5]"
               }`}
             >
-              <Icon className="w-3.5 h-3.5" aria-hidden="true" /> {lbl}
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: accent }} aria-hidden="true" />
+              <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" /> {lbl}
             </button>
           ))}
         </div>

@@ -4,6 +4,7 @@ import {
   Bell,
   BookUser,
   Building2,
+  ChevronRight,
   CircleHelp,
   FileSearch,
   FolderLock,
@@ -15,6 +16,8 @@ import {
   Menu,
   MessageSquare,
   MessageSquareWarning,
+  PanelLeftClose,
+  PanelLeftOpen,
   Radar,
   Scale,
   Search,
@@ -25,6 +28,7 @@ import {
 } from "lucide-react";
 import { apiFetch, IS_STATIC_DEMO } from "../lib/api";
 import { DEMO_ACCOUNTS_CATALOG, DEMO_CATEGORIES, DEMO_PASSWORD_VALUE } from "../lib/demoUsers";
+import { resolveRouteMeta } from "../lib/navRegistry";
 import { useAuth } from "./AuthContext";
 import { Button, TnpShieldMark } from "../components/ui/Primitives";
 
@@ -63,8 +67,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     finAlerts: 1,
   });
   const [online, setOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const headerActionsRef = React.useRef<HTMLDivElement>(null);
   const loc = useLocation();
+  const routeMeta = resolveRouteMeta(loc.pathname);
 
   const refreshNotifs = React.useCallback(() => {
     apiFetch<{ unread_count: number; notifications: HeaderNotif[] }>("/api/core/notifications")
@@ -392,14 +398,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="flex flex-1 min-w-0">
-        {/* Desktop Sidebar (>= lg) */}
-        <aside className="hidden lg:flex lg:flex-col lg:w-[248px] shrink-0 bg-[#0B1F3A] text-white border-r border-[#132F56]">
-          <div className="p-4 border-b border-[#1A355C] flex items-center gap-3">
-            <TnpShieldMark className="w-10 h-10 shrink-0" />
-            <div className="min-w-0">
-              <div className="text-[16px] font-bold tracking-tight text-white">{t("brand")}</div>
-              <div className="text-[11px] text-[#CBD5E1] leading-snug truncate">TN Police Cyber Crime Wing</div>
-            </div>
+        {/* Desktop Sidebar (>= lg, collapsible) */}
+        <aside className={`hidden lg:flex lg:flex-col shrink-0 bg-[#0B1F3A] text-white border-r border-[#132F56] transition-all duration-200 ${sidebarCollapsed ? "lg:w-[68px]" : "lg:w-[258px]"}`}>
+          <div className={`p-3.5 border-b border-[#1A355C] flex items-center ${sidebarCollapsed ? "justify-center" : "justify-between gap-2"}`}>
+            {!sidebarCollapsed && (
+              <div className="flex items-center gap-2.5 min-w-0">
+                <TnpShieldMark className="w-9 h-9 shrink-0" />
+                <div className="min-w-0">
+                  <div className="text-[15px] font-bold tracking-tight text-white">{t("brand")}</div>
+                  <div className="text-[10px] text-[#CBD5E1] leading-snug truncate">TN Police Cyber Crime Wing</div>
+                </div>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((v) => !v)}
+              title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              className="p-1.5 rounded-[6px] text-[#CBD5E1] hover:bg-[#132F56] hover:text-white shrink-0"
+            >
+              {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" aria-hidden="true" /> : <PanelLeftClose className="w-4 h-4" aria-hidden="true" />}
+            </button>
           </div>
 
           <nav className="flex-1 py-2 space-y-3 overflow-y-auto" aria-label="Primary">
@@ -408,13 +427,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               if (!visible.length) return null;
               return (
                 <div key={grp.group}>
-                  <div className="px-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
-                    {grp.group}
-                  </div>
+                  {!sidebarCollapsed && (
+                    <div className="px-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                      {grp.group}
+                    </div>
+                  )}
                   <div className="space-y-0.5">
                     {visible.map((item) => {
                       const Icon = item.icon;
                       const active = item.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(item.to);
+                      const meta = resolveRouteMeta(item.to);
                       const cntCls =
                         item.countTone === "red"
                           ? "bg-[#9B1C1C] text-white"
@@ -427,28 +449,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <div key={item.to}>
                           <NavLink
                             to={item.to}
-                            className={`flex items-center justify-between gap-2 px-3.5 py-1.5 text-[13px] font-medium border-l-[3px] ${
+                            title={`${item.label} (${item.tag})`}
+                            style={active ? { borderLeftColor: meta.accentHex } : undefined}
+                            className={`flex items-center ${sidebarCollapsed ? "justify-center px-2 py-2.5" : "justify-between gap-2 px-3.5 py-1.5"} text-[13px] font-medium border-l-[3px] ${
                               active
-                                ? "border-[#D4A23C] bg-[#132F56] text-white"
+                                ? "bg-[#132F56] text-white font-semibold"
                                 : "border-transparent text-[#CBD5E1] hover:bg-[#132F56]/60 hover:text-white"
                             }`}
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
                               <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#D4A23C]" : "text-[#94A3B8]"}`} aria-hidden="true" />
-                              <span className="truncate">{item.label}</span>
+                              {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                             </span>
-                            <span className="flex items-center gap-1 shrink-0">
-                              {item.count !== undefined && item.count > 0 && (
-                                <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold tabular-nums leading-none ${cntCls}`}>
-                                  {item.count > 99 ? "99+" : item.count}
+                            {!sidebarCollapsed && (
+                              <span className="flex items-center gap-1 shrink-0">
+                                {item.count !== undefined && item.count > 0 && (
+                                  <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold tabular-nums leading-none ${cntCls}`}>
+                                    {item.count > 99 ? "99+" : item.count}
+                                  </span>
+                                )}
+                                <span className="px-1 py-0.5 rounded text-[8px] font-bold tracking-tight bg-[#08172B] text-[#D4A23C] border border-[#2B4B77]">
+                                  {item.tag}
                                 </span>
-                              )}
-                              <span className="px-1 py-0.5 rounded text-[8px] font-bold tracking-tight bg-[#08172B] text-[#D4A23C] border border-[#2B4B77]">
-                                {item.tag}
                               </span>
-                            </span>
+                            )}
                           </NavLink>
-                          {active && item.children && (
+                          {!sidebarCollapsed && active && item.children && (
                             <div className="bg-[#08172B] py-1 pl-9 pr-2.5 space-y-0.5">
                               {item.children.map((ch) => {
                                 const subActive = `${loc.pathname}${loc.search}` === ch.to;
@@ -760,6 +786,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Content */}
           <main id="main-content" className="flex-1 p-3 sm:p-4 lg:p-6 pb-24 lg:pb-8 max-w-[1440px] w-full mx-auto min-w-0">
+            <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[#DDD9CE] bg-white px-3 py-1.5 text-[12px]">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="inline-block w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: routeMeta.accentHex }} aria-hidden="true" />
+                <span className="text-[#4B5563] font-medium truncate">{routeMeta.section}</span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#94A3B8] shrink-0" aria-hidden="true" />
+                <span className="font-bold text-[#0B1F3A] truncate">{routeMeta.title}</span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide text-white"
+                  style={{ backgroundColor: routeMeta.accentHex }}
+                >
+                  {routeMeta.zoneLabel}
+                </span>
+                <NavLink
+                  to={`/help?category=${routeMeta.helpSlug}`}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1D4ED8] hover:underline"
+                >
+                  <CircleHelp className="w-3.5 h-3.5" aria-hidden="true" /> Guide
+                </NavLink>
+              </div>
+            </nav>
             {children}
           </main>
 
