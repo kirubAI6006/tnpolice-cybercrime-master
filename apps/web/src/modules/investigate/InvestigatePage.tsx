@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FileText, FolderLock, Link2, Lock, Play, Plus, Send, ShieldAlert } from "lucide-react";
-import { apiDownload, apiFetch, getClientSurface } from "../../lib/api";
+import { apiDownload, apiFetch, ENABLE_P2_ONLINE_DEMO, getClientSurface, IS_STATIC_DEMO } from "../../lib/api";
 import { useAuth } from "../../core/AuthContext";
 import { Button, EmptyState, HashBadge, Panel, StatusBadge } from "../../components/ui/Primitives";
 
@@ -39,7 +39,7 @@ export function InvestigatePage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
 
-  if (isMobile || !isLoopback) {
+  if ((isMobile || !isLoopback) && !ENABLE_P2_ONLINE_DEMO) {
     return (
       <div className="max-w-xl mx-auto py-8">
         <Panel title={t("zoneBNoticeTitle")} subtitle="AIR-GAPPED TRUST BOUNDARY">
@@ -202,6 +202,28 @@ export function InvestigatePage() {
 
   return (
     <div className="space-y-4">
+      {ENABLE_P2_ONLINE_DEMO && (
+        <div
+          role="status"
+          className="rounded-[8px] border-2 border-[#D97706] bg-[#FEFCE8] px-4 py-3 text-[13px] text-[#854D0E] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 shadow-sm"
+        >
+          <div className="flex items-start gap-2.5">
+            <ShieldAlert className="w-5 h-5 text-[#9B1C1C] shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <div className="font-bold text-[#9B1C1C] uppercase tracking-wide text-[12px]">
+                Online Demo Mode Enabled — Local P2 App Temporarily Accessible Online for Demo Purposes
+              </div>
+              <p className="text-[12px] text-[#713F12] mt-0.5">
+                {IS_STATIC_DEMO || !isLoopback || isMobile
+                  ? "Running P2 Investigation CoWork online with synthetic placeholder CDR/IPDR/Bank files & grounded chat for demonstration."
+                  : "Local loopback active; online/mobile access is also temporarily enabled for demo review."}{" "}
+                Flip <code className="font-mono font-bold">ENABLE_P2_ONLINE_DEMO = false</code> in <code className="font-mono">api.ts</code> later to re-lock strict air-gapped loopback-only enforcement.
+              </p>
+            </div>
+          </div>
+          <StatusBadge label="ENABLED FOR DEMO · REVERSIBLE" tone="warn" />
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 bg-[#FDF8EC] border border-[#E7D3A3] rounded-[8px] px-4 py-2.5">
         <div className="flex items-center gap-2 text-[#854D0E] font-semibold text-[13px]">
           <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />

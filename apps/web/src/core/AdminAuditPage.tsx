@@ -18,6 +18,7 @@ export function AdminAuditPage() {
   const [rules, setRules] = useState<any | null>(null);
   const [metrics, setMetrics] = useState<any | null>(null);
   const [retention, setRetention] = useState<any | null>(null);
+  const [pilotPh, setPilotPh] = useState<any | null>(null);
   const [pkgText, setPkgText] = useState("");
   const [pkgResult, setPkgResult] = useState<any | null>(null);
   const [anonMsg, setAnonMsg] = useState("");
@@ -30,6 +31,7 @@ export function AdminAuditPage() {
     apiFetch<any>("/api/core/config/rules").then(setRules).catch(() => {});
     apiFetch<any>("/api/core/metrics?format=json").then(setMetrics).catch(() => {});
     apiFetch<any>("/api/core/governance/retention-summary").then(setRetention).catch(() => {});
+    apiFetch<any>("/api/core/governance/pilot-placeholders").then(setPilotPh).catch(() => {});
     if (user?.role === "ADMIN") {
       apiFetch<any>("/api/core/users").then((r) => setUsers(r.users || [])).catch(() => {});
     }
@@ -243,6 +245,22 @@ export function AdminAuditPage() {
               ))}
             </div>
           </Panel>
+
+          {pilotPh && (
+            <Panel title="Live Infra & Govt Approvals — Demo Placeholder Readiness" subtitle={pilotPh.banner}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-[12px]">
+                {(pilotPh.items || []).map((it: any) => (
+                  <div key={it.id} className="rounded-[6px] border border-[#FDE68A] bg-[#FEFCE8] p-3 space-y-1">
+                    <div className="flex flex-wrap justify-between gap-2 items-center">
+                      <span className="font-bold text-[#0B1F3A]">{it.id} · {it.area}</span>
+                      <StatusBadge label={it.status} tone={it.status === "CONNECTED" ? "ok" : "warn"} />
+                    </div>
+                    <p className="text-[#4B5563] text-[11px]">{it.detail}</p>
+                  </div>
+                ))}
+              </div>
+            </Panel>
+          )}
 
           <Panel title="Retention & Legal Hold Registry (§07.4)" subtitle={retention?.note || "Cases on legal hold cannot be purged."}>
             <div className="space-y-2 text-[12px]">

@@ -511,6 +511,25 @@ def retention_summary(user: User = Depends(require_roles("ADMIN", "SUPERVISOR", 
     }
 
 
+@router.get("/governance/pilot-placeholders")
+def pilot_infra_and_govt_placeholders(_user: User = Depends(get_current_user)):
+    """Demo placeholder status for Live Infra & Govt Approvals so demo reviewers see complete end-to-end readiness."""
+    from app.core.llm_gateway import check_ollama_status
+    ol = check_ollama_status()
+    return {
+        "mode": "DEMO_PLACEHOLDER_ACTIVE",
+        "banner": "DEMO PLACEHOLDER MODE: External infrastructure & government approvals are simulated with synthetic placeholders for demonstration. Replace with official sign-offs before live production.",
+        "items": [
+            {"id": "INF-01", "area": "PostgreSQL 16 + 3 Separate Zone DBs (SRD-005)", "status": "DEMO_SIMULATED", "detail": "SQLite WAL + Alembic 0001_baseline_schema active locally; PG16 DDL ready at migrations/sql/001_phase1_core_schema.sql."},
+            {"id": "INF-02", "area": "Offline P2 Workstation & Pcap Proof (D-7 / Stage 11)", "status": "DEMO_ONLINE_ENABLED", "detail": "P2 temporarily enabled online for demo review (toggle ENABLE_P2_ONLINE_DEMO=false to re-lock air-gap). Synthetic zero-egress manifest logged."},
+            {"id": "GOV-01", "area": "Legal Cell Templates & Court Certificate (D-3 / H3)", "status": "DEMO_PLACEHOLDER", "detail": "2 synthetic demo-approved hold templates + unfilled LEGAL REVIEW REQUIRED court certificate placeholder active."},
+            {"id": "GOV-02", "area": "Live Bank / Telecom / I4C / VASP Feeds (D-2 / D-10)", "status": "DEMO_MOCK_ADAPTERS", "detail": "Offline CSV/XLSX import & mock adapters active; direct APIs gated behind default-OFF feature flags."},
+            {"id": "INF-03", "area": "Local Offline LLM & Tamil OCR (tam+eng)", "status": ol.get("status", "NOT_RUN_OFFLINE"), "detail": f"Ollama endpoint {ol.get('endpoint')} · models: {', '.join(ol.get('available_models') or ['deterministic-fallback'])}."},
+            {"id": "GOV-03", "area": "Official TN-50 Station Codes & Legal Offence Mapping (TN-D7)", "status": "DEMO_PLACEHOLDER", "detail": "50 synthetic TN units seeded (labelled UNVERIFIED_DEMO); NCRB 2024 baseline 5793 = 2417 + 3340 + 36 verified."},
+        ],
+    }
+
+
 @router.post("/common-cases/{case_id}/legal-hold")
 def set_legal_hold(
     case_id: str,

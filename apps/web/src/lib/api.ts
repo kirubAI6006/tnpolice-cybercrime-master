@@ -35,6 +35,13 @@ export const IS_STATIC_DEMO =
   import.meta.env.VITE_STATIC_DEMO === "true" ||
   (typeof window !== "undefined" && window.location.hostname.endsWith("github.io"));
 
+/**
+ * Temporarily enables the P2 Local Offline Investigation module online & on mobile
+ * for interactive demo purposes. Flip to `false` before production deployment to
+ * restore strict air-gapped loopback-only enforcement.
+ */
+export const ENABLE_P2_ONLINE_DEMO = true;
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (IS_STATIC_DEMO) {
     const { staticDemoFetch } = await import("./staticDemo");

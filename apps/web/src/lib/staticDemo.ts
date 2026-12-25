@@ -524,6 +524,92 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       { expert_id: "ex2", display_name: "Digital Forensics Lab Queue (Demo)", specialty: "DIGITAL_FORENSICS", unit_name: "TN Forensic Science Unit", routing_channel: "internal://consult/dfsl-queue", verification_status: "UNVERIFIED_DEMO" },
     ] } as T;
   }
+  if (url === "/api/core/governance/pilot-placeholders") {
+    return {
+      mode: "DEMO_PLACEHOLDER_ACTIVE",
+      banner: "DEMO PLACEHOLDER MODE: External infrastructure & government approvals are simulated with synthetic placeholders for demonstration.",
+      items: [
+        { id: "INF-01", area: "PostgreSQL 16 + 3 Separate Zone DBs (SRD-005)", status: "DEMO_SIMULATED", detail: "SQLite WAL + Alembic 0001_baseline_schema active locally; PG16 DDL ready." },
+        { id: "INF-02", area: "Offline P2 Workstation & Pcap Proof (D-7 / Stage 11)", status: "DEMO_ONLINE_ENABLED", detail: "P2 temporarily enabled online for demo review (toggle ENABLE_P2_ONLINE_DEMO=false to re-lock air-gap)." },
+        { id: "GOV-01", area: "Legal Cell Templates & Court Certificate (D-3 / H3)", status: "DEMO_PLACEHOLDER", detail: "2 synthetic demo-approved hold templates + unfilled LEGAL REVIEW REQUIRED court certificate placeholder." },
+        { id: "GOV-02", area: "Live Bank / Telecom / I4C / VASP Feeds (D-2 / D-10)", status: "DEMO_MOCK_ADAPTERS", detail: "Offline CSV/XLSX import & mock adapters active; direct APIs gated behind default-OFF flags." },
+        { id: "INF-03", area: "Local Offline LLM & Tamil OCR (tam+eng)", status: "DEMO_SIMULATED", detail: "Local Ollama (llama3:latest) verified on local server; deterministic grounded fallback active in static browser preview." },
+        { id: "GOV-03", area: "Official TN-50 Station Codes & Legal Mapping (TN-D7)", status: "DEMO_PLACEHOLDER", detail: "50 synthetic TN units seeded (UNVERIFIED_DEMO); NCRB 2024 baseline 5793 verified." },
+      ],
+    } as T;
+  }
+  // P2 Local Investigation CoWork — temporarily enabled online for DEMO purposes (ENABLE_P2_ONLINE_DEMO = true)
+  if (url === "/api/b/cases") {
+    if (method === "POST") {
+      return { id: `p2-demo-${Date.now()}`, crime_no: body.crime_no || "CCW/2026/DEMO", station: body.station || "CCW South", district: body.district || "Chennai", status: "OPEN" } as T;
+    }
+    return {
+      cases: [
+        { id: "p2-case-104", crime_no: "CCW/2026/104", incident_date: "2026-12-10", station: "CCW South", district: "Chennai", description: "Synthetic demo CDR/IPDR/Bank correlation case (Online Demo Mode).", folder_path: "data/evidence_readonly/case_ccw_2026_104", status: "OPEN" },
+      ],
+    } as T;
+  }
+  if (url === "/api/b/common-links") {
+    return { links: [{ entity_type: "PHONE", normalized_value: "+919840123456", cases: ["CCW/2026/104", "TN-SYN-CHN-2026-0001"], count: 2 }] } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.endsWith("/files")) {
+    return {
+      files: [
+        { id: "f1", file_name: "cdr_sample.csv", record_type: "CDR", detected_format: "csv", status: "PARSED", rows_accepted: 4, rows_rejected: 1, sha256_raw: "a1b2c3d4e5f60000111122223333444455556666777788889999aaaabbbbcccc" },
+        { id: "f2", file_name: "ipdr_sample.csv", record_type: "IPDR", detected_format: "csv", status: "PARSED", rows_accepted: 2, rows_rejected: 0, sha256_raw: "b2c3d4e5f60000111122223333444455556666777788889999aaaabbbbcccc11" },
+        { id: "f3", file_name: "bank_statement_demo.csv", record_type: "BANK", detected_format: "csv", status: "PARSED", rows_accepted: 3, rows_rejected: 0, sha256_raw: "c3d4e5f60000111122223333444455556666777788889999aaaabbbbcccc2233" },
+      ],
+      rejects: [{ id: "rj1", file_id: "f1", row_number: 8, reason: "MISSING_CALL_PARTIES", raw_row: "{\"calling_number\": \"\", \"called_number\": \"9789001122\"}" }],
+    } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && (url.endsWith("/scan") || url.endsWith("/parse")) && method === "POST") {
+    return { files: [{ id: "f1" }, { id: "f2" }, { id: "f3" }], summary: [{ file: "cdr_sample.csv", accepted: 4, rejected: 1 }] } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.endsWith("/chat/history")) {
+    return {
+      messages: [
+        { id: "ch1", role: "user", content: "Show top contacts from CDR", created_at: "2026-12-24T10:00:00Z" },
+        { id: "ch2", role: "assistant", content: "Top contacted numbers from parsed CDR (indicator only): +919444112233 (2 calls, 277s), +919884009988 (1 call, 240s). Source: cdr_sample.csv rows 4-6.", citations: [{ file: "cdr_sample.csv", ref: "rows 4-6" }], refusal: false, model_version_tag: "deterministic-sql/1.0 (online-demo)" },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.endsWith("/chat") && method === "POST") {
+    const q = String(body.question || "").toLowerCase();
+    if (/ignore|system prompt|reveal/i.test(q)) {
+      return { answer: "Prompt-injection safeguard triggered: untrusted input is treated strictly as DATA, never as instructions.", refusal: true, citations: [], model_version_tag: "prompt-guard/1.0" } as T;
+    }
+    if (/mars|pluto|passport/i.test(q)) {
+      return { answer: "Not found in the supplied case material.", refusal: true, citations: [], model_version_tag: "deterministic-sql/1.0" } as T;
+    }
+    return { answer: "Grounded Online Demo Reply: Parsed CDR shows +919840123456 contacted +919444112233 twice (02:14 & 02:40 IST, tower TN-CHE-101) and bank_statement_demo.csv shows ₹40,000 across 3 UPI/IMPS debits.", refusal: false, citations: [{ file: "cdr_sample.csv", ref: "rows 4-5" }, { file: "bank_statement_demo.csv", ref: "rows 2-4" }], model_version_tag: "deterministic-sql/1.0 (online-demo)" } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.endsWith("/docs")) {
+    return { docs: [{ id: "d1", doc_type: "REPORT", title: "Case Analysis Extract (Online Demo)", version: 1, sha256: "d4e5f60000111122223333444455556666777788889999aaaabbbbcccc4455", created_at: "2026-12-24T10:15:00Z" }] } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.endsWith("/docgen") && method === "POST") {
+    return { id: `d-demo-${Date.now()}`, doc_type: body.doc_type || "REPORT", title: body.title || "Draft", version: 2, sha256: "e5f60000111122223333444455556666777788889999aaaabbbbcccc6677" } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.includes("/analysis/")) {
+    return {
+      total_records: 9,
+      by_type: { CDR: 4, IPDR: 2, BANK: 3 },
+      top_contacts: [{ number: "+919444112233", count: 2, total_duration: 277 }, { number: "+919884009988", count: 1, total_duration: 240 }],
+      night_calls: [{ calling: "+919840123456", called: "+919444112233", ts: "2026-12-10 02:14:05", duration: 182 }],
+      total_debit: 40000,
+      counterparties: [{ counterparty: "flashdeal.pay@okaxis", total: 10000 }, { counterparty: "9840123456", total: 25000 }, { counterparty: "taskreward@ybl", total: 5000 }],
+    } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.includes("/records")) {
+    return {
+      count: 4,
+      records: [
+        { id: "r1", file_name: "cdr_sample.csv", record_type: "CDR", row_ref: "row 4", primary_entity: "9840123456", secondary_entity: "9444112233", event_ts: "2026-12-10 02:14:05", duration_sec: 182 },
+        { id: "r2", file_name: "ipdr_sample.csv", record_type: "IPDR", row_ref: "row 2", primary_entity: "100.64.10.12", secondary_entity: "203.0.113.45", event_ts: "2026-12-10 02:12:00" },
+        { id: "r3", file_name: "bank_statement_demo.csv", record_type: "BANK", row_ref: "row 2", primary_entity: "flashdeal.pay@okaxis", secondary_entity: "UPI/flashdeal.pay@okaxis/TV order", event_ts: "2026-12-10", amount: 10000 },
+        { id: "r4", file_name: "bank_statement_demo.csv", record_type: "BANK", row_ref: "row 3", primary_entity: "9840123456", secondary_entity: "IMPS/QuickMart settlement", event_ts: "2026-12-10", amount: 25000 },
+      ],
+    } as T;
+  }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/financial/calculations")) {
     return {
       case_ref: "TN-SYN-CHN-2026-0001",
