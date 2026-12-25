@@ -13,6 +13,7 @@ const WorkbenchPage = lazy(() => import("./core/WorkbenchPage").then((m) => ({ d
 const GovernancePage = lazy(() => import("./core/GovernancePage").then((m) => ({ default: m.GovernancePage })));
 const KavalOpsPage = lazy(() => import("./core/KavalOpsPage").then((m) => ({ default: m.KavalOpsPage })));
 const FinancialTrailPage = lazy(() => import("./core/FinancialTrailPage").then((m) => ({ default: m.FinancialTrailPage })));
+const HelpCentrePage = lazy(() => import("./core/HelpCentrePage").then((m) => ({ default: m.HelpCentrePage })));
 const MessagesPage = lazy(() => import("./core/MessagesPage").then((m) => ({ default: m.MessagesPage })));
 const AdminAuditPage = lazy(() => import("./core/AdminAuditPage").then((m) => ({ default: m.AdminAuditPage })));
 const PatrolPage = lazy(() => import("./modules/patrol/PatrolPage").then((m) => ({ default: m.PatrolPage })));
@@ -63,6 +64,7 @@ function GuardedApp() {
                 <Route path="/workbench" element={<WorkbenchPage />} />
                 <Route path="/governance" element={<GovernancePage />} />
                 <Route path="/kaval-ops" element={<KavalOpsPage />} />
+                <Route path="/help" element={<HelpCentrePage />} />
                 <Route path="/financial" element={<FinancialTrailPage />} />
                 <Route path="/messages" element={<MessagesPage />} />
                 <Route path="/admin" element={<AdminAuditPage />} />

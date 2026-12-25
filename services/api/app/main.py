@@ -21,6 +21,10 @@ from app.core.financial_ops import router as financial_router
 from app.core.custody import router as custody_router
 from app.core.hold_recovery import router as hold_recovery_router
 from app.core.records_crypto_court import router as rcc_router
+from app.core.financial_intake import router as fin_intake_router
+from app.core.intel_modules import router as intel_router
+from app.core.ai_and_reports import router as ai_reports_router
+from app.core.help_centre import router as help_router
 from app.modules.dashboard.router import router as m4_router
 from app.modules.honeypot.router import router as honeypot_router
 from app.modules.investigate.router import router as investigate_router
@@ -70,6 +74,10 @@ def build_app(profile_name: str | None = None) -> FastAPI:
     application.include_router(custody_router)
     application.include_router(hold_recovery_router)
     application.include_router(rcc_router)
+    application.include_router(fin_intake_router)
+    application.include_router(intel_router)
+    application.include_router(ai_reports_router)
+    application.include_router(help_router)
     if prof.load_ref:
         application.include_router(ref_router)
     if prof.load_m1_patrol:

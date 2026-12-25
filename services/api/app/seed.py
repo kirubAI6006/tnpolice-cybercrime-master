@@ -217,6 +217,8 @@ def seed_all(db: Session) -> None:
     from app.core.custody import seed_custody
     from app.core.hold_recovery import seed_hold_recovery
     from app.core.records_crypto_court import seed_records_crypto_court
+    from app.core.intel_modules import seed_intel_modules
+    from app.core.help_centre import seed_help_centre
     from app.modules.ref.router import seed_ref_data
     seed_feature_flags(db)
     seed_ref_data(db)
@@ -228,6 +230,8 @@ def seed_all(db: Session) -> None:
     seed_custody(db)
     seed_hold_recovery(db)
     seed_records_crypto_court(db)
+    seed_intel_modules(db)
+    seed_help_centre(db)
     seed_directory_and_messages(db)
     record_audit(db, module_name="CORE", action_type="SEED_INITIALIZED", actor_type="SYSTEM", details={"ts": datetime.now(timezone.utc).isoformat()})
 

@@ -5,6 +5,7 @@ import { apiFetch } from "../lib/api";
 import { Button, Panel, StatusBadge } from "../components/ui/Primitives";
 import { TrailActionsBar } from "./TrailActionsBar";
 import { HoldRecoveryWorkspace } from "./HoldRecoveryWorkspace";
+import { MoneyTrailIntelPanels } from "./MoneyTrailIntelPanels";
 
 interface CommonCase {
   case_id: string;
@@ -665,6 +666,7 @@ export function FinancialTrailPage() {
             )}
           </Panel>
           <HoldRecoveryWorkspace caseId={caseId} onRefreshParent={() => setRefreshTick((n) => n + 1)} />
+          <MoneyTrailIntelPanels caseId={caseId} />
         </>
       )}
     </div>

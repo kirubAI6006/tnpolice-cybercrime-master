@@ -4,6 +4,7 @@ import {
   Bell,
   BookUser,
   Building2,
+  CircleHelp,
   FileSearch,
   FolderLock,
   GitFork,
@@ -564,6 +565,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">{lang === "en" ? "தமிழ்" : "EN"}</span>
               </button>
+
+              {/* Help & Learning Centre: immediately LEFT of User Profile (Phase 7A) */}
+              <NavLink
+                to="/help"
+                className="min-h-[38px] min-w-[38px] lg:min-h-[34px] lg:min-w-[34px] rounded-[6px] border border-[#D4A23C]/70 text-[#FDF8EC] inline-flex items-center justify-center hover:bg-[#132F56]"
+                aria-label="Open Help and Learning Centre"
+                title="Help & Learning Centre (12 Visual Categories)"
+              >
+                <CircleHelp className="w-4 h-4 text-[#D4A23C]" aria-hidden="true" />
+              </NavLink>
 
               {/* User Profile: Icon on mobile, compact avatar+name on sm+ */}
               <button

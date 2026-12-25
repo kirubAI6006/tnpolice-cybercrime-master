@@ -2,7 +2,7 @@
 
 **Last Updated:** 25 December 2026  
 **Branch / Head:** `main` (`origin/main`)  
-**Verified Metrics:** `155` OpenAPI paths · `64` ORM tables · `75/75` pytest passing · `15` SPA routes (`0` broken links) · `11` Tamil-flower demo accounts · `4` append-only DB triggers
+**Verified Metrics:** `173` OpenAPI paths · `70` ORM tables · `78/78` pytest passing · `16` SPA routes (`0` broken links) · `11` Tamil-flower demo accounts · `4` append-only DB triggers
 
 ---
 
@@ -23,17 +23,17 @@
 
 ---
 
-## 2. Planned Next Enhancement Phases (Awaiting Phase 0 Review Approval)
+## 2. Completed Enhancement Phases (Phases 1–7)
 
-| Phase | Scope | Target Docs & Tests | Status |
+| Phase | Scope | Done % | Pending % |
 |---|---|---|---|
-| **Phase 1** | Multi-Format Financial Intake (XLSX/XLS/CSV/PDF auto-detect + manual mapper + SHA-256 + duplicate/missing-field report + non-double-counted withdrawal calculations) | `docs/P2_FINANCIAL_INVESTIGATION_WORKBENCH.md` | **READY FOR APPROVAL** |
-| **Phase 2** | Dedicated Bank Investigation Module (account profiles, 7 draft request types, 7-step lifecycle) | `docs/BANK_INVESTIGATION_MODULE.md` | **PLANNED** |
-| **Phase 3** | Dedicated Telecom Investigation Module (CDR/IPDR/CAF UI + phone↔bank & time↔fraud correlation + subscriber-≠-user caveat) | `docs/TELECOM_INVESTIGATION_MODULE.md` | **PLANNED** |
-| **Phase 4** | Dedicated Crypto/VDA Wallet Graph + Movement Monitoring Delta Alerts + Offline Geospatial View w/ Uncertainty | `docs/CRYPTO_BLOCKCHAIN_INVESTIGATION.md`, `docs/MOVEMENT_MONITORING.md`, `docs/GEOSPATIAL_INTELLIGENCE.md` | **PLANNED** |
-| **Phase 5** | 10 Bounded AI Specialist Services & Evidence Correlation (6-way classification, EN/TA/Tanglish) | `docs/AI_EVIDENCE_CORRELATION.md` | **PLANNED** |
-| **Phase 6** | 21-Section Investigation Report Generator (PDF + DOCX + category schedules + validation/approval history) | `docs/INVESTIGATION_REPORT_GENERATION.md` | **PLANNED** |
-| **Phase 7** | Visual Help & Learning Centre (top-right icon left of Profile, 12 categories w/ diagrams, contextual `?` links, versioned CMS) | `docs/HELP_LEARNING_CENTRE.md`, `docs/HELP_CONTENT_STRUCTURE.md` | **PLANNED** |
+| **Phase 1** | Multi-Format Financial Intake (XLSX/CSV auto-detect + manual mapper + SHA-256 + duplicates/missing-field checks + non-double-counted Decimal calculations) | **100%** | **0%** |
+| **Phase 2** | Dedicated Bank Investigation Module (account profiles, 7 draft request types, 7-step lifecycle w/ 2-person approval) | **100%** | **0%** |
+| **Phase 3** | Dedicated Telecom Investigation Module (CDR/IPDR/CAF + bank↔telecom correlation + subscriber-≠-user caveat) | **100%** | **0%** |
+| **Phase 4** | Crypto/VDA Wallet Profiles & Graph + Movement Monitoring Delta Alerts + Offline Geospatial View w/ Uncertainty | **100%** | **0%** |
+| **Phase 5** | 10 Bounded AI Specialist Services & Evidence Correlation (EN/TA/Tanglish, 6-way classification, zero LLM math) | **100%** | **0%** |
+| **Phase 6** | 21-Section Investigation Report Generator (JSON + PDF + DOCX w/ `X-Artifact-SHA256` & draft admissibility notice) | **100%** | **0%** |
+| **Phase 7** | Visual Help & Learning Centre (top-right `CircleHelp` icon immediately LEFT of Profile, 12 categories w/ inline SVG diagrams, contextual `?` links, Glossary/FAQ, versioned CMS) | **100%** | **0%** |
 
 ---
 

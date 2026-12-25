@@ -524,6 +524,151 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       { expert_id: "ex2", display_name: "Digital Forensics Lab Queue (Demo)", specialty: "DIGITAL_FORENSICS", unit_name: "TN Forensic Science Unit", routing_channel: "internal://consult/dfsl-queue", verification_status: "UNVERIFIED_DEMO" },
     ] } as T;
   }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/financial/calculations")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      calculation_engine: "DETERMINISTIC_PYTHON_DECIMAL (Zero LLM Arithmetic)",
+      calculated_at: new Date().toISOString(),
+      metrics: { reported_victim_loss: "40000.00", gross_throughput_all_layers: "89500.00", total_credited: "89500.00", total_debited: "89500.00", total_onward_transfers: "49500.00", total_atm_withdrawals: "5500.00", total_other_withdrawals_or_vda: "9000.00", confirmed_hold_amount: "25000.00", confirmed_recovered_amount: "15000.00", reversed_or_refunded_amount: "5000.00", unresolved_amount: "0.00" },
+      double_counting_prevented: true,
+      note: "Reported victim loss sums unique Layer-1 principal only; onward Layer-2+ hops reported separately.",
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/bank-investigation")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      account_profiles: [
+        { identifier: "sbi.verify@okhdfcbank", bank_name: "DemoBank (Synthetic)", status: "HOLD_CONFIRMED_BY_BANK", kyc_summary: "Synthetic KYC placeholder — requires verified bank response", total_credited: "42000.00", total_debited: "21500.00", estimated_retained: "20500.00", tx_count: 5 },
+        { identifier: "ACCT-SYN-L3-7721", bank_name: "DemoBank D (Synthetic)", status: "UNDER_VERIFICATION", kyc_summary: "Layer-3 aggregation account (SYNTHETIC_DEMO)", total_credited: "16500.00", total_debited: "16500.00", estimated_retained: "0.00", tx_count: 5 },
+      ],
+      requests: [
+        { req_id: "bw1", request_type: "KYC", bank_name: "DemoBank (Synthetic)", account_identifier: "sbi.verify@okhdfcbank", amount_involved: "40000.00", justification: "Verify account opening KYC for L1 UPI beneficiary.", legal_authority: "Draft u/s 94 BNSS — LEGAL REVIEW REQUIRED", lifecycle_stage: "BANK_RESPONSE" },
+        { req_id: "bw2", request_type: "ATM_WITHDRAWAL", bank_name: "DemoBank D (Synthetic)", account_identifier: "ATM-CASHOUT-MDU-09", amount_involved: "5500.00", justification: "Preserve ATM CCTV footage & switch journal.", legal_authority: "Draft u/s 94 BNSS — LEGAL REVIEW REQUIRED", lifecycle_stage: "APPROVAL" },
+      ],
+      note: "App prepares drafts & tracks responses; never independently freezes accounts.",
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/telecom")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      attribution_caveat: "IMPORTANT: Subscriber/CAF identity or tower/IP record does NOT establish who physically operated the handset.",
+      cdr_summary: { total_calls: 5, repeated_contacts: [{ calling: "+919840123456", called: "+919444112233", call_count: 2, total_duration_sec: 277, imei: "356789012345678", cell_id: "TN-CHE-101", source_ref: "cdr_sample.csv · rows 4-5" }] },
+      ipdr_records: [{ source_ip: "100.64.10.12", dest_ip: "203.0.113.45", port: 443, start_time: "2026-12-10 02:12:00", bytes: 48210, source_ref: "ipdr_sample.csv · row 2" }],
+      correlations: [{ kind: "PHONE_TO_BANK_TX", phone: "+919840123456", linked_ref: "UTR-SYN-4401001 (₹25,000)", time_delta_min: 6, classification: "AI_INFERRED", basis: "Call window precedes UPI debit by 6 mins." }],
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/crypto-wallets")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      offline_boundary: "STRICT_OFFLINE_IMPORT_ONLY (CRYPTO_PUBLIC_CHAIN flag OFF — D-2/H10)",
+      adapters_evaluated: [
+        { chain: "Bitcoin", open_source_option: "Bitcoin Core (MIT) self-hosted node", status: "EVALUATED_OFFLINE" },
+        { chain: "Ethereum / EVM", open_source_option: "Blockscout (GPL-3.0) self-hosted indexer", status: "EVALUATED_OFFLINE" },
+        { chain: "TRON (USDT TRC-20)", open_source_option: "Official TRON FullNode + Exchange CSV import", status: "OFFLINE_CSV_ACTIVE" },
+      ],
+      wallets: [
+        { wallet_address: "TW-SYN-HOTWALLET-01", network: "TRON (TRC-20)", asset: "USDT-TRC20", total_in: "105.00", total_out: "104.50", attribution_class: "OFFICER_VERIFIED", attribution_caveat: "On-chain movement does NOT identify a natural person without exchange KYC." },
+        { wallet_address: "CRYPTO-TRC20-OFFRAMP", network: "TRON (TRC-20)", asset: "USDT-TRC20", total_in: "103.80", total_out: "0.00", attribution_class: "PUBLIC_CHAIN_OBSERVED", attribution_caveat: "VASP KYC requisition required." },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/movement-alerts")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      live_feed_disclaimer: "Alerts reflect newly imported/refreshed files only — NO false real-time bank visibility claimed.",
+      alerts: [
+        { alert_id: "ma1", account_or_wallet: "CRYPTO-TRC20-OFFRAMP", change_type: "VDA_EXIT", amount: "9000.00", source_ref: "demo_exchange_reply.csv · row 2", urgency_score: 92, rationale: "Onward P2P conversion toward TRC-20 off-ramp.", recommended_action: "Draft VASP KYC & preservation request.", ack_status: "OPEN" },
+        { alert_id: "ma2", account_or_wallet: "ATM-CASHOUT-MDU-09", change_type: "CASH_OUT", amount: "5500.00", source_ref: "ATM switch log · ATM-MDU-0912", urgency_score: 86, rationale: "ATM withdrawal within 4 hours of L3 credit.", recommended_action: "Draft ATM CCTV preservation request.", ack_status: "OPEN" },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/core/movement-alerts/") && url.endsWith("/ack") && method === "POST") {
+    return { alert_id: "ma1", ack_status: "ACKNOWLEDGED" } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/geospatial")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      map_tiles_mode: "OFFLINE_VECTOR_ONLY (MAP_TILES flag OFF — NC-2)",
+      caveat: "Branch, ATM, cell tower, and IP geolocation points carry explicit uncertainty and NEVER prove exact suspect location.",
+      points: [
+        { obs_id: "g1", kind: "ATM", label: "ATM-CASHOUT-MDU-09 · Periyar Bus Stand Area (SYNTHETIC)", district: "Madurai", lat: 9.9195, lng: 78.1193, accuracy_meters: 50, precision_class: "EXACT", source_ref: "ATM-MDU-0912", caveat_note: "Terminal location only — requires CCTV corroboration." },
+        { obs_id: "g2", kind: "CELL_SITE", label: "Tower TN-CHE-101 (Guindy Sector B)", district: "Chennai", lat: 13.0067, lng: 80.2206, accuracy_meters: 1500, precision_class: "APPROXIMATE", source_ref: "CDR CSV · row 2", caveat_note: "1.5 km sector radius — not exact GPS." },
+        { obs_id: "g3", kind: "IP_ESTIMATE", label: "IP 203.0.113.45 (Carrier NAT — Coimbatore Metro)", district: "Coimbatore", lat: 11.0168, lng: 76.9558, accuracy_meters: 25000, precision_class: "INFERRED", source_ref: "IPDR CSV · row 2", caveat_note: "±25 km ISP estimate — not physical address." },
+      ],
+    } as T;
+  }
+  if (url === "/api/core/ai/specialists") {
+    return {
+      count: 10,
+      specialists: [
+        { id: "SP-01", name: "Case Intake Agent", scope: "Column auto-detection & duplicate checks" },
+        { id: "SP-02", name: "Bank Statement Analysis Agent", scope: "Credit/debit & KYC linkage" },
+        { id: "SP-03", name: "Financial Trail Agent", scope: "L0–L4+ graph & split/merge/cycle" },
+        { id: "SP-04", name: "Withdrawal Analysis Agent", scope: "ATM/POS/VDA cash-out analysis" },
+        { id: "SP-05", name: "Telecom Analysis Agent", scope: "CDR/IPDR/CAF & subscriber caveats" },
+        { id: "SP-06", name: "Crypto Analysis Agent", scope: "Offline TRON/ETH/BTC timelines" },
+        { id: "SP-07", name: "Evidence Correlation Agent", scope: "Bank↔Telecom↔Crypto timelines" },
+        { id: "SP-08", name: "Investigation Gap Agent", scope: "Missing statements & overdue replies" },
+        { id: "SP-09", name: "Report Generation Agent", scope: "21-section PDF/DOCX draft assembly" },
+        { id: "SP-10", name: "Evidence Validation Agent", scope: "Placeholder, guilt & PII checks" },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/ai/correlate") && method === "POST") {
+    return { case_ref: "TN-SYN-CHN-2026-0001", specialist: "SP-04 · Withdrawal Analysis Agent", classification: "DETERMINISTICALLY_CALCULATED", refusal: false, answer: "Deterministic ATM/cash withdrawals total ₹5,500.00 (ATM-CASHOUT-MDU-09, ref ATM-MDU-0912). Note: ATM coordinates do not identify the withdrawing person without CCTV.", citations: [{ source: "ATM switch log", ref: "ATM-MDU-0912" }] } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/investigation-report")) {
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      admissibility_notice: "DRAFT FOR OFFICER & LEGAL REVIEW ONLY — Software does not declare reports legally admissible.",
+      section_count: 21,
+      sections: Array.from({ length: 21 }, (_, i) => ({
+        no: i + 1,
+        title: ["Case Information", "Complaint Summary", "Investigation Scope", "Evidence Inventory", "Bank Account Analysis", "Transaction Details", "Financial Trail", "Withdrawal Analysis", "Bank Request History", "Bank Responses", "Telecom Analysis", "Cryptocurrency Analysis", "Evidence Correlation", "Investigation Chronology", "Findings and Observations", "Unverified Information", "Contradictions", "Missing Information", "Further Investigation Requirements", "Officer Process Notes", "Annexures & Legal Review Notice"][i],
+        content: `Synthetic verified summary for section ${i + 1} (TN-SYN-CHN-2026-0001 · cut-off synced).`,
+      })),
+    } as T;
+  }
+  if (url.startsWith("/api/core/help/articles")) {
+    if (method === "POST") {
+      return { slug: body.slug || "custom-article", version_no: 1, approval_status: "DRAFT" } as T;
+    }
+    const cats = [
+      ["platform-introduction", 1, "Platform Introduction", "OFFICIAL_GUIDANCE", "PLATFORM_OVERVIEW", "/"],
+      ["case-management", 2, "Case Management", "OFFICIAL_GUIDANCE", "CASE_FLOW", "/stations"],
+      ["financial-trail", 3, "Financial Trail", "EDUCATIONAL", "FINANCIAL_FLOW", "/financial"],
+      ["bank-investigation", 4, "Bank Investigation", "OFFICIAL_GUIDANCE", "BANK_LIFECYCLE", "/financial"],
+      ["telecom-investigation", 5, "Telecom Investigation", "EDUCATIONAL", "TELECOM_CORR", "/financial"],
+      ["crypto-investigation", 6, "Crypto Investigation", "EDUCATIONAL", "CRYPTO_CHAIN", "/financial"],
+      ["ai-assistant", 7, "AI Investigation Assistant", "EDUCATIONAL", "AI_GROUNDING", "/investigate"],
+      ["digital-evidence-forensics", 8, "Digital Evidence & Forensics", "OFFICIAL_GUIDANCE", "EVIDENCE_LIFECYCLE", "/workbench?tab=custody"],
+      ["cyber-patrolling", 9, "Cyber Patrolling & Intelligence", "OFFICIAL_GUIDANCE", "PATROL_FLOW", "/patrol"],
+      ["honeypot-engagement", 10, "Honeypot & Digital Engagement", "OFFICIAL_GUIDANCE", "HONEYPOT_WORKFLOW", "/honeypot"],
+      ["reports-court-preparation", 11, "Reports & Court Preparation", "LEGAL_REFERENCE", "REPORT_FLOW", "/financial"],
+      ["user-roles-security", 12, "User Roles & Security", "OFFICIAL_GUIDANCE", "ROLE_MATRIX", "/admin"],
+    ] as const;
+    return {
+      count: 12,
+      articles: cats.map(([slug, no, cat, cls, diag, route]) => ({
+        slug, category_no: no, category_title: cat, title: `${cat} — Visual Operational Guide`,
+        description: `Step-by-step TN-CIIP tutorial for ${cat} with diagrams, synthetic examples, and legal guardrails.`,
+        content_class: cls, diagram_type: diag, related_route: route, version_no: 1, author: "legal@demo.local", reviewer: "supervisor@demo.local", approval_status: "APPROVED_DEMO",
+        tutorial: {
+          purpose: `Standardise ${cat} operations under TN-CIIP with full provenance and human oversight.`,
+          why: "Prevents manual errors, data leaks, and unverified legal claims.",
+          who: "Investigating Officers, Supervisors, Analysts, Legal Cell, Forensics.",
+          inputs: "Authorised case records, source files, and role permissions.",
+          steps: ["Open linked module", "Inspect verified records & source citations", "Complete officer review & 2nd-person approval"],
+          outcome: "Audited, source-linked operational output.",
+          example: `Synthetic TN-SYN-CHN-2026-0001 demonstration for ${cat}.`,
+          mistakes: "Treating unverified AI inferences or drafts as confirmed legal proof.",
+          security_legal: "Zero cloud LLM, zero auto-dispatch, append-only audit enforced.",
+        },
+      })),
+      glossary: [{ term: "L0–L4 Layer Trail", definition: "Hierarchical fund-flow hops from Victim Origin (L0) to Exit/Cash-out (L4)." }, { term: "SHA-256 Hash", definition: "Cryptographic digest proving byte-level integrity since hashing." }],
+      faq: [{ q: "Can TN-CIIP auto-freeze a bank account?", a: "No. Officers draft requests, obtain approval, dispatch via official channels, and record bank confirmations." }],
+    } as T;
+  }
   if (url === "/api/core/complaints/grouped") {
     return {
       group_count: 2,
