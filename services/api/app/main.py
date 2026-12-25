@@ -20,6 +20,7 @@ from app.core.governance import core_router as governance_core_router, public_ro
 from app.core.financial_ops import router as financial_router
 from app.core.custody import router as custody_router
 from app.core.hold_recovery import router as hold_recovery_router
+from app.core.records_crypto_court import router as rcc_router
 from app.modules.dashboard.router import router as m4_router
 from app.modules.honeypot.router import router as honeypot_router
 from app.modules.investigate.router import router as investigate_router
@@ -68,6 +69,7 @@ def build_app(profile_name: str | None = None) -> FastAPI:
     application.include_router(financial_router)
     application.include_router(custody_router)
     application.include_router(hold_recovery_router)
+    application.include_router(rcc_router)
     if prof.load_ref:
         application.include_router(ref_router)
     if prof.load_m1_patrol:

@@ -150,3 +150,75 @@ def test_stage4_hold_ranking_template_gate_two_person_recovery_and_victim_log():
     assert vu.status_code == 200
     assert vu.json()["contact_masked"] == "******9988"
     assert "984012" not in vu.json()["contact_masked"]
+
+
+def test_stages_5_6_8_9_requests_crypto_notes_court_report_and_overdue_queue():
+    """Stages 5, 6, 8, 9 (PP-7..9, PP-12..13, R-13, R-14, H10): Records requests/gaps, offline crypto import + public chain 403, immutable dated notes, court report w/ unfilled certificate, station-scoped overdue queue."""
+    from sqlalchemy import text
+    from app.core.db import engine
+
+    client = TestClient(app)
+    io_h = _login(client, "chn.io@demo.local")
+    sup_h = _login(client, "chn.sup@demo.local")
+    mdu_h = _login(client, "mdu.io@demo.local")
+    cases = client.get("/api/core/common-cases", headers=io_h).json()["cases"]
+    case_id = next(c["case_id"] for c in cases if c["case_ref"] == "TN-SYN-CHN-2026-0001")
+
+    # Stage 5: Records requests + gap list + mark reply
+    rq = client.get(f"/api/core/common-cases/{case_id}/records-requests", headers=io_h)
+    assert rq.status_code == 200 and len(rq.json()["awaited_gaps"]) >= 1
+    new_req = client.post(
+        f"/api/core/common-cases/{case_id}/records-requests",
+        headers=io_h,
+        json={"request_type": "BANK_KYC", "target_identifier": "ACCT-SYN-L3-7721", "recipient_entity": "DemoBank D KYC", "period_from": "2026-12-01", "period_to": "2026-12-22"},
+    )
+    assert new_req.status_code == 200
+    mr = client.post(f"/api/core/records-requests/{new_req.json()['request_id']}/mark-reply", headers=io_h, json={"reply_file_name": "kyc_reply_d.pdf"})
+    assert mr.status_code == 200 and mr.json()["status"] == "REPLIED"
+
+    # Stage 6: Offline crypto CSV import (valid + rejected row) + public chain query blocked 403
+    ci = client.post(
+        f"/api/core/common-cases/{case_id}/crypto-import",
+        headers=io_h,
+        json={
+            "source_file": "vasp_reply_02.csv",
+            "csv_text": "tx_timestamp,tx_hash,from_wallet,to_wallet,asset,amount\n2026-12-20T17:00:00Z,HASH-99,TW-SYN-HOTWALLET-01,TW-EXIT-99,USDT-TRC20,50.25\n,BAD,W1,W2,USDT,10\n",
+        },
+    )
+    assert ci.status_code == 200 and ci.json()["accepted_count"] == 1 and ci.json()["rejected_count"] == 1
+    tl = client.get(f"/api/core/common-cases/{case_id}/crypto-timeline", headers=io_h)
+    assert tl.status_code == 200
+    ts_list = [e["tx_timestamp"] for e in tl.json()["entries"]]
+    assert ts_list == sorted(ts_list)
+    assert all(e["source_row"] >= 2 for e in tl.json()["entries"])
+
+    pub_blk = client.post(f"/api/core/common-cases/{case_id}/crypto-public-query", headers=io_h)
+    assert pub_blk.status_code == 403 and "CRYPTO_PUBLIC_CHAIN_BLOCKED" in pub_blk.json()["detail"]
+
+    # Stage 8: Append-only dated notes (DB trigger blocks UPDATE) + Court Report w/ annexure SHA-256 & unfilled certificate
+    dn = client.post(f"/api/core/common-cases/{case_id}/dated-notes", headers=io_h, json={"body": "Verified exchange reply hash and reconciled L4 exit.", "note_type": "PROCESS_NOTE"})
+    assert dn.status_code == 200
+    with engine.begin() as conn:
+        blocked = False
+        try:
+            conn.execute(text("UPDATE core_case_dated_notes SET body='tamper'"))
+        except Exception:
+            blocked = True
+        assert blocked, "Expected DB immutability trigger on core_case_dated_notes"
+
+    cr = client.get(f"/api/core/common-cases/{case_id}/court-report", headers=io_h)
+    assert cr.status_code == 200
+    crj = cr.json()
+    assert crj["certificate_block"]["filled"] is False
+    assert crj["certificate_block"]["status"] == "LEGAL REVIEW REQUIRED"
+    assert len(crj["annexures"]) >= 2
+    assert all(len(a["sha256"]) == 64 for a in crj["annexures"])
+
+    # Stage 9: Station-scoped supervisor overdue queue
+    oq_chn = client.get("/api/core/supervisor/overdue-queue", headers=sup_h)
+    assert oq_chn.status_code == 200 and oq_chn.json()["overdue_count"] >= 1
+    assert all(it["station_id"] == "SYN-TN-CHN-01" for it in oq_chn.json()["items"])
+
+    oq_mdu = client.get("/api/core/supervisor/overdue-queue", headers=mdu_h)
+    assert oq_mdu.status_code == 200
+    assert all(it["station_id"] == "SYN-TN-MDU-01" for it in oq_mdu.json()["items"])
