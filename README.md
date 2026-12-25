@@ -6,7 +6,7 @@
 
 - **Live Static Preview (GitHub Pages):** https://kirubai6006.github.io/tnpolice-cybercrime-master/
 - **Repository:** https://github.com/kirubAI6006/tnpolice-cybercrime-master.git
-- **Automated Verification:** **63/63** backend pytest tests passing (`10.99s`), **0** TypeScript errors, **0** broken SPA links, **129** FastAPI endpoints, **55** ORM tables.
+- **Automated Verification:** **75/75** backend pytest tests passing (`23.29s`), **0** TypeScript errors, **0** broken SPA links, **155** FastAPI endpoints, **64** ORM tables, **4** DB-level append-only immutability triggers.
 
 ---
 
@@ -113,7 +113,7 @@ All **11 synthetic demo accounts** share password `ChangeMe-Demo-2026`. Use the 
 | **Styling & Design System** | Tailwind CSS v4 + Lucide Icons | `tailwindcss ^4.0.9`, `lucide-react ^0.475.0` | Official TN Police palette (`#0B1F3A`, `#D4A23C`, `#9B1C1C`, `#F6F5F0`), WCAG responsive `320px–1440px+` |
 | **Build & PWA** | Vite + Service Worker | `vite ^6.2.0` | Code-split bundles, offline shell (`sw.js`), GitHub Pages static demo adapter |
 | **Charts / Graphs** | Recharts + Inline SVG | `recharts ^3.11.3` + custom SVG DAGs | Zero external map/CDN calls (`NC-2`) |
-| **Backend API** | FastAPI + Uvicorn + Pydantic | `fastapi >=0.115`, `uvicorn >=0.30`, `pydantic >=2.7` | 129 OpenAPI endpoints, profile-gated fail-closed factory (`build_app`) |
+| **Backend API** | FastAPI + Uvicorn + Pydantic | `fastapi >=0.115`, `uvicorn >=0.30`, `pydantic >=2.7` | 155 OpenAPI endpoints, profile-gated fail-closed factory (`build_app`) |
 | **ORM & Database** | SQLAlchemy 2 + PG16 / Dev SQLite | `sqlalchemy >=2.0`, `alembic >=1.13` | 55 ORM tables; PG16 canonical SQL + explicit `DEV_SQLITE_TEST_MODE=true` w/ immutability triggers |
 | **Security & Auth** | `python-jose` (JWT) + `bcrypt` | `jose >=3.3`, `bcrypt >=4.1` | Session revocation, 30m inactivity lock, MFA step-up stub, backend RBAC |
 | **Evidence & Exports** | ReportLab + stdlib zipfile OOXML + `openpyxl` + `pandas` | `reportlab >=4.1`, `openpyxl >=3.1`, `pandas >=2.2` | SHA-256 digests, PDF/DOCX/CSV/XLSX generation + `?redacted=true` masking |
@@ -178,24 +178,27 @@ tnpolice-ciip/
 
 ---
 
-## 6. Service ↔ API Endpoint ↔ Database Table Wiring Matrix (129 Paths · 55 Tables)
+## 6. Service ↔ API Endpoint ↔ Database Table Wiring Matrix (155 Paths · 64 Tables)
 
 | Module / Service File | Key API Prefix | Database Tables Owned | Primary Frontend Route |
 |---|---|---|---|
-| `core/router.py` + `core/auth.py` + `core/audit.py` | `/api/core/{auth,dashboard,audit,indicators,models,config}` | `core_users`, `core_user_sessions`, `core_ai_model_registry`, `core_audit_log`, `core_indicator_index`, `core_system_settings` | `/`, `/search`, `/admin` |
-| `core/flags.py` | `/api/core/flags` | `core_feature_flags` | `/admin` (Feature Flags tab) |
+| `core/router.py` + `core/auth.py` + `core/audit.py` + `core/prompt_guard.py` | `/api/core/{auth,dashboard,audit,indicators,models,config,metrics}` | `core_users`, `core_user_sessions`, `core_ai_model_registry`, `core_audit_log` (append-only), `core_indicator_index`, `core_system_settings` | `/`, `/search`, `/admin` |
+| `core/flags.py` | `/api/core/flags` | `core_feature_flags` (20 approval-gated flags, all default OFF) | `/admin?tab=flags` |
 | `core/comms.py` | `/api/core/{directory,messages,ws}` | `core_directory_contacts`, `core_internal_messages` | `/directory`, `/messages` |
 | `core/stations.py` | `/api/core/{stations,templates,common-cases}` | `core_template_versions`, `core_stations`, `core_station_assignments`, `core_common_cases`, `core_case_workflow_events`, `core_cross_station_shares` | `/stations` |
 | `core/station_ops.py` | `/api/core/{station-tasks,notifications,forms,stations/metrics}` | `core_station_tasks`, `core_station_notifications`, `core_case_form_instances` | `/stations?tab=tasks\|notifications\|cases\|metrics` |
-| `core/financial_ops.py` | `/api/core/common-cases/{id}/financial/*` | `fin_transactions`, `fin_account_statuses`, `fin_bank_requests`, `fin_grievances` | `/financial` |
+| `core/financial_ops.py` | `/api/core/common-cases/{id}/{financial/*,trail-layers}` | `fin_transactions`, `fin_account_statuses`, `fin_bank_requests`, `fin_grievances` | `/financial` |
+| `core/hold_recovery.py` | `/api/core/{complaints/grouped,hold-templates,hold-drafts/*,common-cases/{id}/{hold-candidates,hold-drafts,recovery-ledger,victim-updates}}` | `core_legal_hold_templates`, `core_hold_letter_drafts`, `core_victim_updates` | `/financial` (`HoldRecoveryWorkspace`) |
+| `core/records_crypto_court.py` | `/api/core/{common-cases/{id}/{records-requests,crypto-timeline,crypto-import,crypto-public-query,dated-notes,court-report},supervisor/overdue-queue}` | `core_records_requests`, `core_crypto_timeline`, `core_case_dated_notes` (append-only) | `/financial` (`HoldRecoveryWorkspace`) |
+| `core/custody.py` | `/api/core/{common-cases/{id}/{custody/*,export-package,legal-hold},common-cases/verify-package,governance/retention-summary}` | `core_evidence_devices`, `core_custody_transfers` (append-only), `core_case_legal_holds` | `/workbench?tab=custody`, `/admin?tab=ops` |
 | `core/workbench.py` | `/api/core/{knowledge-base,common-cases/{id}/investigation-map\|claims\|entities\|missing-info\|cross-module-refs}` | `core_knowledge_refs`, `core_case_claims`, `core_case_missing_info`, `core_case_entities`, `core_case_relationships`, `core_cross_module_refs` | `/workbench` |
 | `core/governance.py` | `/api/core/{consultations,report-validations,citizen-submissions,advisories,experts}`, `/api/public/*` | `core_consultations`, `core_report_validations`, `core_citizen_submissions`, `core_public_advisories`, `core_experts` | `/governance`, `/about` |
 | `modules/ref/router.py` | `/api/ref/{units,ncrb-2024}` | `ref_reporting_units`, `ref_ncrb_baseline` | `/m4` |
 | `modules/dashboard/router.py` | `/api/m4/{overview,money-trail,where,offences,supervisor-s9}` | Uses `graph_engine.py` (Decimal BFS) + `ref_*` | `/m4` |
 | `modules/mobile/router.py` | `/api/mb/{alerts,emergency-stop}` | Projects IDs-only alerts & P3 halt flag | Mobile PWA |
 | `modules/patrol/router.py` | `/api/a/*` (incl. `/imports/preview-mapping`, `/verify`, `/notices`) | `patrol_ncrp_imports`, `patrol_complaints`, `patrol_indicators`, `patrol_domains`, `patrol_blacklist`, `patrol_notices`, `patrol_monitor_alerts` | `/patrol` |
-| `modules/investigate/router.py` | `/api/b/*` (loopback `127.0.0.1` + non-mobile only) | `inv_cases`, `inv_evidence_files`, `inv_parsed_records`, `inv_parse_rejects`, `inv_chat_messages`, `inv_generated_docs` | `/investigate` |
-| `modules/honeypot/router.py` | `/api/c/*` (25/25 Policy Guard + mocksites A/B) | `honeypot_connectors`, `honeypot_cases`, `honeypot_conversations`, `honeypot_raw_messages`, `honeypot_extracted_indicators`, `honeypot_correlations`, `honeypot_policy_events` | `/honeypot` |
+| `modules/investigate/router.py` | `/api/b/*` (loopback `127.0.0.1` + non-mobile only, incl. `/rejects`) | `inv_cases`, `inv_evidence_files`, `inv_parsed_records`, `inv_parse_rejects`, `inv_chat_messages`, `inv_generated_docs` | `/investigate` |
+| `modules/honeypot/router.py` | `/api/c/*` (25/25 Policy Guard + mocksites A/B) | `honeypot_connectors`, `honeypot_cases`, `honeypot_conversations`, `honeypot_raw_messages` (append-only), `honeypot_extracted_indicators`, `honeypot_correlations`, `honeypot_policy_events` | `/honeypot` |
 
 ---
 
@@ -222,6 +225,9 @@ cd apps/web && npm run typecheck && npm run build
 ## 8. Governing Specs & Honest External Pilot Blockers
 
 - Traceability: [docs/REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) (`NC-1..18`, `FR-A/B/C`, `FR-FIN-01..12`, `ST-01..08`, `P2-OPS`, `P3-WB`, `P7-GOV`).
+- Phase 0 Existing App Assessment & Enhancement Blueprint: [docs/EXISTING_APPLICATION_ASSESSMENT.md](docs/EXISTING_APPLICATION_ASSESSMENT.md).
+- Implementation Status Register: [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
+- Money Trail, Hold & Recover Runbook (EN/TA): [docs/MONEY_TRAIL_HOLD_RECOVER_RUNBOOK.md](docs/MONEY_TRAIL_HOLD_RECOVER_RUNBOOK.md).
 - Phase 0 Assessment & STRIDE Threat Model: [docs/PHASE0_ASSESSMENT_AND_THREAT_MODEL.md](docs/PHASE0_ASSESSMENT_AND_THREAT_MODEL.md).
 - ADRs (`001–006`): [docs/adr/README.md](docs/adr/README.md).
 - **Honest External Pilot Blockers:** PostgreSQL 16 + Docker runtime (dev runs SQLite), Tauri offline installer packet-capture proof (`S17`), official TN-50 G.O. station codes & Legal Cell offence mapping (`TN-D7`), live P3 social API tokens (`Telegram`/`WhatsApp`/`IG`/`FB`/`X`), live P1 egress capture worker, Ollama model bake-off & Tesseract `tam+eng` verification, and offline Tamil `.woff2` font bundling.

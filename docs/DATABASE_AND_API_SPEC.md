@@ -94,3 +94,19 @@ Production deploys separate DBs per trust zone. Schema names mirror the canonica
 - `POST /api/c/policy/check` (dry-run Guard endpoint)
 - `POST /api/c/cases/{id}/export` (SHA-256 PDF + CSV/XLSX evidence bundle)
 - `WS /api/c/ws` (authenticated live conversation/alert/kill-switch broadcast)
+
+---
+
+## 3. Verified Schema & API Addendum (64 ORM Tables · 155 OpenAPI Paths · Alembic `0001_baseline_schema`)
+
+### Additional Core & Financial Tables (Implemented)
+- **Stations, Ops & Workbench:** `core_template_versions`, `core_stations`, `core_station_assignments`, `core_common_cases`, `core_case_workflow_events`, `core_cross_station_shares`, `core_station_tasks`, `core_station_notifications`, `core_case_form_instances`, `core_knowledge_refs`, `core_case_claims`, `core_case_missing_info`, `core_case_entities`, `core_case_relationships`, `core_cross_module_refs`, `core_feature_flags`, `core_directory_contacts`, `core_internal_messages`.
+- **Governance & Public:** `core_consultations`, `core_report_validations`, `core_citizen_submissions`, `core_public_advisories`, `core_experts`, `ref_reporting_units`, `ref_ncrb_baseline`.
+- **Financial Trail, Hold & Recovery:** `fin_transactions`, `fin_account_statuses`, `fin_bank_requests`, `fin_grievances`, `core_legal_hold_templates`, `core_hold_letter_drafts`, `core_victim_updates`, `core_records_requests`, `core_crypto_timeline`.
+- **Custody, Legal Hold & Dated Notes:** `core_evidence_devices`, `core_custody_transfers` (**APPEND-ONLY DB trigger**), `core_case_legal_holds`, `core_case_dated_notes` (**APPEND-ONLY DB trigger**).
+
+### Additional Verified REST Routes
+- **Trail Layers & CSV Import:** `GET /api/core/common-cases/{id}/trail-layers`, `POST /api/core/common-cases/{id}/financial/transactions/import-csv`
+- **Hold, Recovery & Grouping:** `GET /api/core/complaints/grouped`, `GET /api/core/common-cases/{id}/hold-candidates`, `GET /api/core/hold-templates`, `GET/POST /api/core/common-cases/{id}/hold-drafts`, `POST /api/core/hold-drafts/{id}/transition`, `GET /api/core/common-cases/{id}/recovery-ledger`, `GET/POST /api/core/common-cases/{id}/victim-updates`
+- **Records, Crypto, Notes & Court Report:** `GET/POST /api/core/common-cases/{id}/records-requests`, `POST /api/core/records-requests/{id}/mark-reply`, `GET /api/core/common-cases/{id}/crypto-timeline`, `POST /api/core/common-cases/{id}/crypto-import`, `POST /api/core/common-cases/{id}/crypto-public-query` (`403` locked), `GET/POST /api/core/common-cases/{id}/dated-notes`, `GET /api/core/common-cases/{id}/court-report`, `GET /api/core/supervisor/overdue-queue`
+- **Custody, Signed Packages, Metrics & Legal Hold:** `GET /api/core/common-cases/{id}/custody`, `POST /api/core/common-cases/{id}/custody/devices`, `POST /api/core/common-cases/{id}/custody/devices/{dev}/events`, `GET /api/core/common-cases/{id}/export-package`, `POST /api/core/common-cases/verify-package`, `GET /api/core/governance/retention-summary`, `POST /api/core/common-cases/{id}/legal-hold`, `GET /api/core/metrics` (Prometheus + `?format=json`)
