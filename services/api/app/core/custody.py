@@ -171,6 +171,34 @@ def seed_custody(db: Session) -> None:
             review_date="2027-06-30", reason="Active multi-layer financial trail & pending bank confirmation (SYNTHETIC_DEMO)",
             updated_by="chn.sup@demo.local",
         ))
+    mdu = db.execute(select(CommonCase).where(CommonCase.case_ref == "TN-SYN-MDU-2026-0001")).scalar_one_or_none()
+    if mdu and not db.execute(select(EvidenceDevice).where(EvidenceDevice.case_id == mdu.case_id)).first():
+        mdig = sha256_text("SYNTHETIC_DEMO_MDU|TN-SYN-MDU-2026-0001|DEV-01")
+        dm = EvidenceDevice(
+            case_id=mdu.case_id, case_ref=mdu.case_ref, station_id=mdu.station_id,
+            label="MDU-Exhibit-01 · SIM & CDR Export Pack (SYNTHETIC)",
+            device_type="SIM_CARD", make_model="DemoTel 5G SIM (Demo)", serial_or_imei="SYN-ICCID-89910001",
+            power_network_state="POWERED_OFF", seal_tag="TN-SEAL-MDU-201",
+            authority_basis="SYNTHETIC_DEMO — Requires legal review", image_sha256=mdig,
+            current_custodian="mdu.io@demo.local", current_location="Madurai CCPS Evidence Safe M-02 (Demo)",
+            integrity_status="VERIFIED", collected_by="mdu.io@demo.local", acquired_at="2026-12-21T11:00:00+05:30",
+        )
+        db.add(dm)
+        db.flush()
+        db.add(CustodyTransferEvent(
+            device_id=dm.device_id, case_id=mdu.case_id, station_id=mdu.station_id,
+            event_type="COLLECTED", from_party="Madurai Intake Desk (Demo)", to_party="mdu.io@demo.local",
+            location="Madurai CCPS Evidence Safe M-02 (Demo)", seal_tag="TN-SEAL-MDU-201",
+            purpose="Initial exhibit intake & SHA-256 verification", observed_sha256=mdig,
+            hash_match=True, recorded_by="mdu.io@demo.local",
+        ))
+        if not db.execute(select(CaseLegalHold).where(CaseLegalHold.case_id == mdu.case_id)).first():
+            db.add(CaseLegalHold(
+                case_id=mdu.case_id, case_ref=mdu.case_ref, station_id=mdu.station_id,
+                legal_hold=False, retention_category="STANDARD_5Y",
+                review_date="2027-09-30", reason="Standard Madurai cybercrime retention schedule (SYNTHETIC_DEMO)",
+                updated_by="mdu.io@demo.local",
+            ))
     db.commit()
 
 

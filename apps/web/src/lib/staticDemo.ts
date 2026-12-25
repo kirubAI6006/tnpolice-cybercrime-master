@@ -525,37 +525,149 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
     ] } as T;
   }
   if (url === "/api/core/complaints/grouped") {
-    return { group_count: 1, groups: [{ link_basis: "ACCOUNT_OR_UPI", normalised_identifier: "sbi.verify@okhdfcbank", member_cases: ["TN-SYN-CHN-2026-0001"], member_victims: ["VICTIM-01", "VICTIM-02"], tx_count: 2, total_amount: "40000.00", raw_variants: ["sbi.verify@okhdfcbank"], label: "REPORTED" }], rule: "Exact normalised account/UPI/UTR match only." } as T;
+    return {
+      group_count: 2,
+      groups: [
+        { link_basis: "ACCOUNT_OR_UPI", normalised_identifier: "sbi.verify@okhdfcbank", member_cases: ["TN-SYN-CHN-2026-0001"], member_victims: ["VICTIM-01", "VICTIM-02"], tx_count: 2, total_amount: "40000.00", raw_variants: ["sbi.verify@okhdfcbank"], label: "REPORTED" },
+        { link_basis: "PAYMENT_REF", normalised_identifier: "UTRSYN4401005", member_cases: ["TN-SYN-CHN-2026-0001"], member_victims: ["VICTIM-01"], tx_count: 2, total_amount: "6500.00", raw_variants: ["UTR-SYN-4401005"], label: "TRACED" },
+      ],
+      rule: "Exact normalised account/UPI/UTR match only (SYNTHETIC_DEMO).",
+    } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/hold-candidates")) {
-    return { case_ref: "TN-SYN-CHN-2026-0001", candidates: [{ identifier: "sbi.verify@okhdfcbank", bank_name: "DemoBank", current_status: "HOLD_CONFIRMED_BY_BANK", in_flow: "42000.00", out_flow: "21500.00", retained_balance: "20500.00", linked_victim_count: 2, cashout_risk: false, last_outflow_ts: "2026-12-20T12:00:00Z", priority_score: 64, priority_band: "HIGH" }, { identifier: "CRYPTO-TRC20-OFFRAMP", bank_name: "Unverified VASP", current_status: "UNKNOWN", in_flow: "9000.00", out_flow: "0.00", retained_balance: "9000.00", linked_victim_count: 1, cashout_risk: true, last_outflow_ts: "NOT AVAILABLE", priority_score: 65, priority_band: "HIGH" }], note: "Factual aid only." } as T;
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      candidates: [
+        { identifier: "CRYPTO-TRC20-OFFRAMP", bank_name: "Unverified VASP (Demo)", current_status: "UNKNOWN", in_flow: "9000.00", out_flow: "0.00", retained_balance: "9000.00", linked_victim_count: 1, cashout_risk: true, last_outflow_ts: "NOT AVAILABLE", priority_score: 65, priority_band: "HIGH" },
+        { identifier: "sbi.verify@okhdfcbank", bank_name: "DemoBank (Synthetic)", current_status: "HOLD_CONFIRMED_BY_BANK", in_flow: "42000.00", out_flow: "21500.00", retained_balance: "20500.00", linked_victim_count: 2, cashout_risk: false, last_outflow_ts: "2026-12-20T12:00:00Z", priority_score: 64, priority_band: "HIGH" },
+        { identifier: "ATM-CASHOUT-MDU-09", bank_name: "ATM Switch (Demo)", current_status: "REPORTED", in_flow: "5500.00", out_flow: "0.00", retained_balance: "5500.00", linked_victim_count: 1, cashout_risk: true, last_outflow_ts: "NOT AVAILABLE", priority_score: 58, priority_band: "MEDIUM" },
+        { identifier: "PAYGW-ESCROW-04", bank_name: "DemoPay Gateway", current_status: "HOLD_REQUESTED", in_flow: "6500.00", out_flow: "6500.00", retained_balance: "0.00", linked_victim_count: 1, cashout_risk: false, last_outflow_ts: "2026-12-20T13:15:00Z", priority_score: 27, priority_band: "LOW" },
+      ],
+      note: "Factual aid only (SYNTHETIC_DEMO).",
+    } as T;
   }
   if (url === "/api/core/hold-templates") {
-    return { templates: [{ template_id: "TPL-HOLD-DEMO-v1", title: "Bank Lien / Hold Draft (Demo)", version_tag: "v1.0-demo", approval_status: "APPROVED_LEGAL_CELL", approved_by: "legal@demo.local" }, { template_id: "TPL-HOLD-PENDING-v2", title: "Crypto VASP Draft (Pending)", version_tag: "v0.1-draft", approval_status: "PENDING_LEGAL_REVIEW", approved_by: "" }] } as T;
+    return {
+      templates: [
+        { template_id: "TPL-HOLD-DEMO-v1", title: "Bank Lien / Hold Draft (SYNTHETIC DEMO)", version_tag: "v1.0-demo", approval_status: "APPROVED_LEGAL_CELL", approved_by: "legal@demo.local" },
+        { template_id: "TPL-HOLD-PGW-DEMO-v1", title: "Payment Gateway Escrow Hold Draft (SYNTHETIC DEMO)", version_tag: "v1.0-demo", approval_status: "APPROVED_LEGAL_CELL", approved_by: "legal@demo.local" },
+        { template_id: "TPL-HOLD-PENDING-v2", title: "Crypto VASP Freeze Draft (PENDING LEGAL REVIEW)", version_tag: "v0.1-draft", approval_status: "PENDING_LEGAL_REVIEW", approved_by: "" },
+      ],
+    } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/hold-drafts")) {
-    return { case_ref: "TN-SYN-CHN-2026-0001", drafts: [{ draft_id: "hd1", account_identifier: "PAYGW-ESCROW-04", bank_name: "DemoPay Gateway", linked_tx_refs: ["UTR-SYN-4401005"], amount_requested: "6500.00", plain_reason: "Layer-2 escrow balance linked to VICTIM-01.", template_id: "TPL-HOLD-DEMO-v1", template_version: "v1.0-demo", status: "DRAFTED", drafted_by: "chn.io@demo.local", approved_by: "", due_at: "2026-12-24T10:00:00Z", created_at: "2026-12-23T10:00:00Z" }] } as T;
+    if (method === "POST") {
+      if (body.template_id === "TPL-HOLD-PENDING-v2") {
+        throw new Error("LEGAL_REVIEW_REQUIRED: Hold letter requires an approved Legal Cell template (R-05/H3).");
+      }
+      return { draft_id: `hd-demo-${Date.now()}`, status: "DRAFTED", template_version: "v1.0-demo" } as T;
+    }
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      drafts: [
+        { draft_id: "hd1", account_identifier: "PAYGW-ESCROW-04", bank_name: "DemoPay Gateway", linked_tx_refs: ["UTR-SYN-4401005"], amount_requested: "6500.00", plain_reason: "Layer-2 escrow balance linked to VICTIM-01 reported transfer.", template_id: "TPL-HOLD-PGW-DEMO-v1", template_version: "v1.0-demo", status: "DRAFTED", drafted_by: "chn.io@demo.local", approved_by: "", due_at: "2026-12-24T10:00:00Z", created_at: "2026-12-23T10:00:00Z" },
+        { draft_id: "hd2", account_identifier: "sbi.verify@okhdfcbank", bank_name: "DemoBank (Synthetic)", linked_tx_refs: ["UTR-SYN-4401001", "UTR-SYN-4401002"], amount_requested: "40000.00", plain_reason: "Layer-1 shared beneficiary UPI linked to VICTIM-01 and VICTIM-02.", template_id: "TPL-HOLD-DEMO-v1", template_version: "v1.0-demo", status: "SENT_BY_OFFICER", drafted_by: "chn.io@demo.local", approved_by: "chn.sup@demo.local", sent_channel_ref: "SYN-NODAL-MAIL-2026-01", due_at: "2026-12-26T12:00:00Z", created_at: "2026-12-22T09:00:00Z" },
+        { draft_id: "hd3", account_identifier: "ACCT-SYN-L2-9910", bank_name: "DemoBank C (Synthetic)", linked_tx_refs: ["UTR-SYN-4401003"], amount_requested: "10000.00", plain_reason: "Layer-2 onward IMPS split account; proportional lien approved.", template_id: "TPL-HOLD-DEMO-v1", template_version: "v1.0-demo", status: "APPROVED", drafted_by: "chn.io@demo.local", approved_by: "chn.sup@demo.local", due_at: "2026-12-26T18:00:00Z", created_at: "2026-12-23T08:00:00Z" },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/core/hold-drafts/") && url.endsWith("/transition") && method === "POST") {
+    return { draft_id: "hd1", status: body.next_status || "APPROVED", approved_by: currentDemoUser().username } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/recovery-ledger")) {
-    return { case_ref: "TN-SYN-CHN-2026-0001", accounts: [{ account_identifier: "sbi.verify@okhdfcbank", received: "40000.00", held: "25000.00", released_or_refunded: "0.00", recovered: "15000.00", disputed: "0.00", unaccounted: "0.00", reconciled: true }], totals: { received: "40000.00", held: "25000.00", released_or_refunded: "0.00", recovered: "15000.00", disputed: "0.00", unaccounted: "0.00", reconciled: true }, note: "Computed via exact Decimal." } as T;
+    return { case_ref: "TN-SYN-CHN-2026-0001", accounts: [{ account_identifier: "sbi.verify@okhdfcbank", received: "40000.00", held: "25000.00", released_or_refunded: "0.00", recovered: "15000.00", disputed: "0.00", unaccounted: "0.00", reconciled: true }], totals: { received: "40000.00", held: "25000.00", released_or_refunded: "0.00", recovered: "15000.00", disputed: "0.00", unaccounted: "0.00", reconciled: true }, note: "Computed via exact Decimal (SYNTHETIC_DEMO)." } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/victim-updates")) {
-    return { case_ref: "TN-SYN-CHN-2026-0001", updates: [{ update_id: "vu1", victim_ref: "VICTIM-01", contact_masked: "******3456", channel: "PHONE", summary: "Informed complainant that ₹25,000 hold request is logged with DemoBank.", amount_held_snapshot: "25000.00", amount_recovered_snapshot: "0.00", officer_username: "chn.io@demo.local", next_due_at: "2026-12-28T00:00:00Z", created_at: "2026-12-24T09:00:00Z" }] } as T;
+    if (method === "POST") {
+      return { update_id: `vu-demo-${Date.now()}`, contact_masked: "******9999", next_due_at: new Date(Date.now() + 7 * 86400_000).toISOString() } as T;
+    }
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      updates: [
+        { update_id: "vu1", victim_ref: "VICTIM-01", contact_masked: "******3456", channel: "PHONE", summary: "Informed complainant that ₹25,000 hold request is logged with DemoBank.", amount_held_snapshot: "25000.00", amount_recovered_snapshot: "0.00", officer_username: "chn.io@demo.local", next_due_at: "2026-12-28T00:00:00Z", created_at: "2026-12-24T09:00:00Z" },
+        { update_id: "vu2", victim_ref: "VICTIM-02", contact_masked: "******7812", channel: "IN_PERSON", summary: "Explained competing-claim court procedure for ₹15,000 seized amount.", amount_held_snapshot: "0.00", amount_recovered_snapshot: "15000.00", officer_username: "chn.io@demo.local", next_due_at: "2026-12-25T08:00:00Z", created_at: "2026-12-23T14:30:00Z" },
+      ],
+    } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/records-requests")) {
-    return { case_ref: "TN-SYN-CHN-2026-0001", requests: [{ request_id: "rq1", request_type: "TELECOM_CDR", target_identifier: "+919840123456", recipient_entity: "DemoTel TN Circle", period_from: "2026-12-01", period_to: "2026-12-20", status: "SENT_BY_OFFICER", overdue: true, due_at: "2026-12-23T00:00:00Z" }], awaited_gaps: [{ request_type: "TELECOM_CDR", target_identifier: "+919840123456", recipient_entity: "DemoTel TN Circle", overdue: true, due_at: "2026-12-23T00:00:00Z" }] } as T;
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      requests: [
+        { request_id: "rq1", request_type: "TELECOM_CDR", target_identifier: "+919840123456", recipient_entity: "DemoTel TN Circle Nodal Desk", period_from: "2026-12-01", period_to: "2026-12-20", status: "SENT_BY_OFFICER", overdue: true, due_at: "2026-12-23T00:00:00Z" },
+        { request_id: "rq2", request_type: "BANK_KYC", target_identifier: "sbi.verify@okhdfcbank", recipient_entity: "DemoBank Nodal KYC Desk", period_from: "2026-12-01", period_to: "2026-12-21", status: "REPLIED", overdue: false, due_at: "2026-12-26T00:00:00Z", reply_file_name: "demobank_kyc_reply_01.pdf" },
+        { request_id: "rq3", request_type: "BANK_STATEMENT", target_identifier: "ACCT-SYN-L3-7721", recipient_entity: "DemoBank D Nodal Desk", period_from: "2026-12-15", period_to: "2026-12-22", status: "SENT_BY_OFFICER", overdue: false, due_at: "2026-12-27T00:00:00Z" },
+        { request_id: "rq4", request_type: "CRYPTO_EXCHANGE", target_identifier: "CRYPTO-TRC20-OFFRAMP", recipient_entity: "DemoVASP Compliance Desk", period_from: "2026-12-18", period_to: "2026-12-22", status: "DRAFTED", overdue: false, due_at: "2026-12-28T00:00:00Z" },
+      ],
+      awaited_gaps: [
+        { request_type: "TELECOM_CDR", target_identifier: "+919840123456", recipient_entity: "DemoTel TN Circle Nodal Desk", overdue: true, due_at: "2026-12-23T00:00:00Z" },
+        { request_type: "BANK_STATEMENT", target_identifier: "ACCT-SYN-L3-7721", recipient_entity: "DemoBank D Nodal Desk", overdue: false, due_at: "2026-12-27T00:00:00Z" },
+        { request_type: "CRYPTO_EXCHANGE", target_identifier: "CRYPTO-TRC20-OFFRAMP", recipient_entity: "DemoVASP Compliance Desk", overdue: false, due_at: "2026-12-28T00:00:00Z" },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/crypto-import") && method === "POST") {
+    return { accepted_count: 1, rejected_count: 0, rejected_rows: [], source_sha256: "demo-crypto-sha256-0001" } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/crypto-timeline")) {
-    return { case_ref: "TN-SYN-CHN-2026-0001", public_chain_query_status: "NOT_BUILT_BLOCKED (CRYPTO_PUBLIC_CHAIN OFF — D-2/H10)", entries: [{ entry_id: "ct1", tx_timestamp: "2026-12-20T16:05:00Z", tx_hash: "SYN-TRC20-HASH-001", from_wallet: "ACCT-SYN-L3-7721-FIAT-ONRAMP", to_wallet: "TW-SYN-HOTWALLET-01", asset: "USDT-TRC20", amount: "105.00", source_file: "demo_exchange_reply.csv", source_row: 2 }] } as T;
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      public_chain_query_status: "NOT_BUILT_BLOCKED (CRYPTO_PUBLIC_CHAIN OFF — D-2/H10)",
+      entries: [
+        { entry_id: "ct1", tx_timestamp: "2026-12-20T16:05:00Z", tx_hash: "SYN-TRC20-HASH-001", from_wallet: "ACCT-SYN-L3-7721-FIAT-ONRAMP", to_wallet: "TW-SYN-HOTWALLET-01", asset: "USDT-TRC20", amount: "105.00", source_file: "demo_exchange_reply.csv", source_row: 2 },
+        { entry_id: "ct2", tx_timestamp: "2026-12-20T16:18:00Z", tx_hash: "SYN-TRC20-HASH-002", from_wallet: "TW-SYN-HOTWALLET-01", to_wallet: "TW-SYN-BRIDGE-02", asset: "USDT-TRC20", amount: "104.50", source_file: "demo_exchange_reply.csv", source_row: 3 },
+        { entry_id: "ct3", tx_timestamp: "2026-12-20T16:42:00Z", tx_hash: "SYN-TRC20-HASH-003", from_wallet: "TW-SYN-BRIDGE-02", to_wallet: "CRYPTO-TRC20-OFFRAMP", asset: "USDT-TRC20", amount: "103.80", source_file: "demo_exchange_reply.csv", source_row: 4 },
+      ],
+    } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/dated-notes")) {
-    return { case_ref: "TN-SYN-CHN-2026-0001", notes: [{ note_id: "dn1", note_type: "PROCESS_NOTE", body: "Initial L1–L4 trail reconciled; DemoPay escrow hold drafted.", author_username: "chn.io@demo.local", content_sha256: "a1b2c3d4e5f6", created_at: "2026-12-24T09:00:00Z" }] } as T;
+    if (method === "POST") {
+      return { note_id: `dn-demo-${Date.now()}`, content_sha256: "demo-note-sha256" } as T;
+    }
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      notes: [
+        { note_id: "dn1", note_type: "PROCESS_NOTE", body: "Initial L1–L4 trail reconciled; DemoPay escrow hold drafted.", author_username: "chn.io@demo.local", content_sha256: "a1b2c3d4e5f6", created_at: "2026-12-24T09:00:00Z" },
+        { note_id: "dn2", note_type: "SUPERVISOR_NOTE", body: "Range supervisor reviewed Layer-1 competing claims; zero auto-allocation directed.", author_username: "chn.sup@demo.local", content_sha256: "b2c3d4e5f601", created_at: "2026-12-24T11:30:00Z" },
+        { note_id: "dn3", note_type: "CORRECTION", body: "Correction addendum: ATM cash-out terminal code confirmed as ATM-CASHOUT-MDU-09.", author_username: "chn.io@demo.local", content_sha256: "c3d4e5f60102", created_at: "2026-12-24T14:15:00Z" },
+      ],
+    } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/court-report")) {
-    return { case_ref: "TN-SYN-CHN-2026-0001", annexures: [{ annexure_type: "SEIZED_EXHIBIT", ref: "Exhibits-01 · Subject Handset", sha256: "a1b2c3d4e5f60000111122223333444455556666777788889999aaaabbbbcccc" }], certificate_block: { status: "LEGAL REVIEW REQUIRED", filled: false, placeholder_text: "LEGAL REVIEW REQUIRED — Unfilled placeholder until Legal Cell approves (H3)." } } as T;
+    return {
+      case_ref: "TN-SYN-CHN-2026-0001",
+      annexures: [
+        { annexure_type: "SEIZED_EXHIBIT", ref: "Exhibits-01 · Subject Handset (SYNTHETIC)", sha256: "a1b2c3d4e5f60000111122223333444455556666777788889999aaaabbbbcccc" },
+        { annexure_type: "CRYPTO_EXCHANGE_REPLY", ref: "demo_exchange_reply.csv", sha256: "d4e5f60000111122223333444455556666777788889999aaaabbbbcccc111122" },
+        { annexure_type: "REPLY_BANK_KYC", ref: "demobank_kyc_reply_01.pdf", sha256: "e5f60000111122223333444455556666777788889999aaaabbbbcccc11112233" },
+      ],
+      certificate_block: { status: "LEGAL REVIEW REQUIRED", filled: false, placeholder_text: "LEGAL REVIEW REQUIRED — Unfilled placeholder until Legal Cell approves (H3)." },
+    } as T;
   }
   if (url === "/api/core/supervisor/overdue-queue") {
-    return { station_scope: ["SYN-TN-CHN-01"], overdue_count: 1, items: [{ kind: "HOLD_DRAFT", id: "hd1", case_ref: "TN-SYN-CHN-2026-0001", station_id: "SYN-TN-CHN-01", owner: "chn.io@demo.local", target: "PAYGW-ESCROW-04 (DemoPay Gateway)", status: "DRAFTED", due_at: "2026-12-24T10:00:00Z" }] } as T;
+    return {
+      station_scope: ["SYN-TN-CHN-01"],
+      overdue_count: 3,
+      items: [
+        { kind: "HOLD_DRAFT", id: "hd1", case_ref: "TN-SYN-CHN-2026-0001", station_id: "SYN-TN-CHN-01", owner: "chn.io@demo.local", target: "PAYGW-ESCROW-04 (DemoPay Gateway)", status: "DRAFTED", due_at: "2026-12-24T10:00:00Z" },
+        { kind: "RECORDS_REQUEST", id: "rq1", case_ref: "TN-SYN-CHN-2026-0001", station_id: "SYN-TN-CHN-01", owner: "chn.io@demo.local", target: "TELECOM_CDR: +919840123456", status: "SENT_BY_OFFICER", due_at: "2026-12-23T00:00:00Z" },
+        { kind: "VICTIM_UPDATE", id: "vu2", case_ref: "TN-SYN-CHN-2026-0001", station_id: "SYN-TN-CHN-01", owner: "chn.io@demo.local", target: "VICTIM-02 (******7812)", status: "UPDATE_DUE", due_at: "2026-12-25T08:00:00Z" },
+      ],
+    } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/financial/transactions") && method === "POST") {
+    return { tx_id: `ft-demo-${Date.now()}` } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/financial/transactions/import-csv") && method === "POST") {
+    return { accepted_count: 1, rejected_count: 0, rejected_rows: [] } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/financial/account-status") && method === "POST") {
+    return { acct_id: `fa-demo-${Date.now()}`, status: body.status || "HOLD_CONFIRMED_BY_BANK" } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/custody/devices") && method === "POST") {
+    return { device_id: `dv-demo-${Date.now()}`, image_sha256: "a".repeat(64) } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.includes("/custody/devices/") && url.endsWith("/events") && method === "POST") {
+    return { event_id: `ce-demo-${Date.now()}`, hash_match: true, integrity_status: "VERIFIED" } as T;
   }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/custody")) {
     return {

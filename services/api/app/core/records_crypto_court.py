@@ -107,54 +107,114 @@ class CaseDatedNote(Base):
 
 def seed_records_crypto_court(db: Session) -> None:
     chn = db.execute(select(CommonCase).where(CommonCase.case_ref == "TN-SYN-CHN-2026-0001")).scalar_one_or_none()
-    if not chn:
-        return
-    if not db.execute(select(RecordsRequest).where(RecordsRequest.case_id == chn.case_id)).first():
-        db.add_all([
-            RecordsRequest(
+    if chn:
+        if not db.execute(select(RecordsRequest).where(RecordsRequest.case_id == chn.case_id)).first():
+            db.add_all([
+                RecordsRequest(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    request_type="TELECOM_CDR", target_identifier="+919840123456",
+                    recipient_entity="DemoTel TN Circle Nodal Desk",
+                    period_from="2026-12-01", period_to="2026-12-20",
+                    status="SENT_BY_OFFICER",
+                    due_at=(_utcnow() - timedelta(hours=18)).isoformat(),
+                    created_by="chn.io@demo.local",
+                ),
+                RecordsRequest(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    request_type="BANK_KYC", target_identifier="sbi.verify@okhdfcbank",
+                    recipient_entity="DemoBank Nodal KYC Desk (Synthetic)",
+                    period_from="2026-12-01", period_to="2026-12-21",
+                    status="REPLIED",
+                    due_at=(_utcnow() + timedelta(hours=24)).isoformat(),
+                    reply_file_name="demobank_kyc_reply_01.pdf",
+                    reply_file_sha256=sha256_text("SYNTHETIC_BANK_KYC_REPLY_01"),
+                    created_by="chn.io@demo.local",
+                ),
+                RecordsRequest(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    request_type="BANK_STATEMENT", target_identifier="ACCT-SYN-L3-7721",
+                    recipient_entity="DemoBank D Nodal Desk (Synthetic)",
+                    period_from="2026-12-15", period_to="2026-12-22",
+                    status="SENT_BY_OFFICER",
+                    due_at=(_utcnow() + timedelta(hours=30)).isoformat(),
+                    created_by="chn.io@demo.local",
+                ),
+                RecordsRequest(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    request_type="CRYPTO_EXCHANGE", target_identifier="CRYPTO-TRC20-OFFRAMP",
+                    recipient_entity="DemoVASP Compliance Desk (Offline Reply)",
+                    period_from="2026-12-18", period_to="2026-12-22",
+                    status="DRAFTED",
+                    due_at=(_utcnow() + timedelta(hours=48)).isoformat(),
+                    created_by="chn.io@demo.local",
+                ),
+            ])
+        if not db.execute(select(CryptoTimelineEntry).where(CryptoTimelineEntry.case_id == chn.case_id)).first():
+            src_sha = sha256_text("SYNTHETIC_EXCHANGE_REPLY_CSV|TN-SYN-CHN-2026-0001")
+            db.add_all([
+                CryptoTimelineEntry(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    tx_timestamp="2026-12-20T16:05:00Z", tx_hash="SYN-TRC20-HASH-001",
+                    from_wallet="ACCT-SYN-L3-7721-FIAT-ONRAMP", to_wallet="TW-SYN-HOTWALLET-01",
+                    asset="USDT-TRC20", amount="105.00", source_file="demo_exchange_reply.csv",
+                    source_row=2, source_sha256=src_sha, label="TRACED", imported_by="chn.io@demo.local",
+                ),
+                CryptoTimelineEntry(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    tx_timestamp="2026-12-20T16:18:00Z", tx_hash="SYN-TRC20-HASH-002",
+                    from_wallet="TW-SYN-HOTWALLET-01", to_wallet="TW-SYN-BRIDGE-02",
+                    asset="USDT-TRC20", amount="104.50", source_file="demo_exchange_reply.csv",
+                    source_row=3, source_sha256=src_sha, label="TRACED", imported_by="chn.io@demo.local",
+                ),
+                CryptoTimelineEntry(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    tx_timestamp="2026-12-20T16:42:00Z", tx_hash="SYN-TRC20-HASH-003",
+                    from_wallet="TW-SYN-BRIDGE-02", to_wallet="CRYPTO-TRC20-OFFRAMP",
+                    asset="USDT-TRC20", amount="103.80", source_file="demo_exchange_reply.csv",
+                    source_row=4, source_sha256=src_sha, label="REPORTED", imported_by="chn.io@demo.local",
+                ),
+            ])
+        if not db.execute(select(CaseDatedNote).where(CaseDatedNote.case_id == chn.case_id)).first():
+            t1 = "Initial Layer-1 to Layer-4 money trail reconciled; DemoPay escrow hold draft prepared for supervisor sign-off."
+            n1 = CaseDatedNote(
                 case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
-                request_type="TELECOM_CDR", target_identifier="+919840123456",
-                recipient_entity="DemoTel TN Circle Nodal Desk",
-                period_from="2026-12-01", period_to="2026-12-20",
-                status="SENT_BY_OFFICER",
-                due_at=(_utcnow() - timedelta(hours=18)).isoformat(),  # overdue sample
-                created_by="chn.io@demo.local",
-            ),
-            RecordsRequest(
-                case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
-                request_type="CRYPTO_EXCHANGE", target_identifier="CRYPTO-TRC20-OFFRAMP",
-                recipient_entity="DemoVASP Compliance Desk (Offline Reply)",
-                period_from="2026-12-18", period_to="2026-12-22",
-                status="DRAFTED",
-                due_at=(_utcnow() + timedelta(hours=48)).isoformat(),
-                created_by="chn.io@demo.local",
-            ),
-        ])
-    if not db.execute(select(CryptoTimelineEntry).where(CryptoTimelineEntry.case_id == chn.case_id)).first():
-        src_sha = sha256_text("SYNTHETIC_EXCHANGE_REPLY_CSV|TN-SYN-CHN-2026-0001")
-        db.add_all([
-            CryptoTimelineEntry(
-                case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
-                tx_timestamp="2026-12-20T16:05:00Z", tx_hash="SYN-TRC20-HASH-001",
-                from_wallet="ACCT-SYN-L3-7721-FIAT-ONRAMP", to_wallet="TW-SYN-HOTWALLET-01",
-                asset="USDT-TRC20", amount="105.00", source_file="demo_exchange_reply.csv",
-                source_row=2, source_sha256=src_sha, label="TRACED", imported_by="chn.io@demo.local",
-            ),
-            CryptoTimelineEntry(
-                case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
-                tx_timestamp="2026-12-20T16:18:00Z", tx_hash="SYN-TRC20-HASH-002",
-                from_wallet="TW-SYN-HOTWALLET-01", to_wallet="CRYPTO-TRC20-OFFRAMP",
-                asset="USDT-TRC20", amount="104.50", source_file="demo_exchange_reply.csv",
-                source_row=3, source_sha256=src_sha, label="REPORTED", imported_by="chn.io@demo.local",
-            ),
-        ])
-    if not db.execute(select(CaseDatedNote).where(CaseDatedNote.case_id == chn.case_id)).first():
-        txt = "Initial Layer-1 to Layer-4 money trail reconciled; DemoPay escrow hold draft prepared for supervisor sign-off."
-        db.add(CaseDatedNote(
-            case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
-            note_type="PROCESS_NOTE", body=txt, author_username="chn.io@demo.local",
-            content_sha256=sha256_text(txt),
-        ))
+                note_type="PROCESS_NOTE", body=t1, author_username="chn.io@demo.local",
+                content_sha256=sha256_text(t1),
+            )
+            db.add(n1)
+            db.flush()
+            t2 = "Range supervisor reviewed Layer-1 competing claims; directed zero auto-allocation pending judicial order."
+            t3 = "Correction addendum: ATM cash-out terminal code confirmed as ATM-CASHOUT-MDU-09 per bank switch reply."
+            db.add_all([
+                CaseDatedNote(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    note_type="SUPERVISOR_NOTE", body=t2, author_username="chn.sup@demo.local",
+                    content_sha256=sha256_text(t2),
+                ),
+                CaseDatedNote(
+                    case_id=chn.case_id, case_ref=chn.case_ref, station_id=chn.station_id,
+                    note_type="CORRECTION", body=t3, supersedes_note_id=n1.note_id,
+                    author_username="chn.io@demo.local", content_sha256=sha256_text(t3),
+                ),
+            ])
+    mdu = db.execute(select(CommonCase).where(CommonCase.case_ref == "TN-SYN-MDU-2026-0001")).scalar_one_or_none()
+    if mdu:
+        if not db.execute(select(RecordsRequest).where(RecordsRequest.case_id == mdu.case_id)).first():
+            db.add(RecordsRequest(
+                case_id=mdu.case_id, case_ref=mdu.case_ref, station_id=mdu.station_id,
+                request_type="TELECOM_CAF", target_identifier="+919840778899",
+                recipient_entity="DemoTel Madurai Circle (Synthetic)",
+                period_from="2026-12-10", period_to="2026-12-22",
+                status="SENT_BY_OFFICER", due_at=(_utcnow() - timedelta(hours=5)).isoformat(),
+                created_by="mdu.io@demo.local",
+            ))
+        if not db.execute(select(CaseDatedNote).where(CaseDatedNote.case_id == mdu.case_id)).first():
+            tm = "Madurai station intake complete; CAF requisition issued for linked mobile identifier (SYNTHETIC_DEMO)."
+            db.add(CaseDatedNote(
+                case_id=mdu.case_id, case_ref=mdu.case_ref, station_id=mdu.station_id,
+                note_type="PROCESS_NOTE", body=tm, author_username="mdu.io@demo.local",
+                content_sha256=sha256_text(tm),
+            ))
     db.commit()
 
 
