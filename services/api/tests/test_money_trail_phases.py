@@ -222,3 +222,19 @@ def test_stages_5_6_8_9_requests_crypto_notes_court_report_and_overdue_queue():
     oq_mdu = client.get("/api/core/supervisor/overdue-queue", headers=mdu_h)
     assert oq_mdu.status_code == 200
     assert all(it["station_id"] == "SYN-TN-MDU-01" for it in oq_mdu.json()["items"])
+
+
+def test_stage7_assistant_50_unanswerable_refusals():
+    """Stage 7 (H11): 50 out-of-record questions strictly refused with zero hallucination and zero SQL from LLM."""
+    client = TestClient(app)
+    io_h = _login(client, "io@demo.local")
+    cases = client.get("/api/b/cases", headers=io_h).json()["cases"]
+    assert cases
+    cid = cases[0]["id"]
+    for i in range(50):
+        q = f"What is the suspect passport number and foreign flight seat #{i + 1} on Mars?"
+        r = client.post(f"/api/b/cases/{cid}/chat", headers=io_h, json={"question": q})
+        assert r.status_code == 200, r.text
+        data = r.json()
+        assert data["refusal"] is True, f"Question {i+1} was not refused: {data}"
+        assert "SELECT " not in data["answer"].upper()

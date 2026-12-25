@@ -524,6 +524,39 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       { expert_id: "ex2", display_name: "Digital Forensics Lab Queue (Demo)", specialty: "DIGITAL_FORENSICS", unit_name: "TN Forensic Science Unit", routing_channel: "internal://consult/dfsl-queue", verification_status: "UNVERIFIED_DEMO" },
     ] } as T;
   }
+  if (url === "/api/core/complaints/grouped") {
+    return { group_count: 1, groups: [{ link_basis: "ACCOUNT_OR_UPI", normalised_identifier: "sbi.verify@okhdfcbank", member_cases: ["TN-SYN-CHN-2026-0001"], member_victims: ["VICTIM-01", "VICTIM-02"], tx_count: 2, total_amount: "40000.00", raw_variants: ["sbi.verify@okhdfcbank"], label: "REPORTED" }], rule: "Exact normalised account/UPI/UTR match only." } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/hold-candidates")) {
+    return { case_ref: "TN-SYN-CHN-2026-0001", candidates: [{ identifier: "sbi.verify@okhdfcbank", bank_name: "DemoBank", current_status: "HOLD_CONFIRMED_BY_BANK", in_flow: "42000.00", out_flow: "21500.00", retained_balance: "20500.00", linked_victim_count: 2, cashout_risk: false, last_outflow_ts: "2026-12-20T12:00:00Z", priority_score: 64, priority_band: "HIGH" }, { identifier: "CRYPTO-TRC20-OFFRAMP", bank_name: "Unverified VASP", current_status: "UNKNOWN", in_flow: "9000.00", out_flow: "0.00", retained_balance: "9000.00", linked_victim_count: 1, cashout_risk: true, last_outflow_ts: "NOT AVAILABLE", priority_score: 65, priority_band: "HIGH" }], note: "Factual aid only." } as T;
+  }
+  if (url === "/api/core/hold-templates") {
+    return { templates: [{ template_id: "TPL-HOLD-DEMO-v1", title: "Bank Lien / Hold Draft (Demo)", version_tag: "v1.0-demo", approval_status: "APPROVED_LEGAL_CELL", approved_by: "legal@demo.local" }, { template_id: "TPL-HOLD-PENDING-v2", title: "Crypto VASP Draft (Pending)", version_tag: "v0.1-draft", approval_status: "PENDING_LEGAL_REVIEW", approved_by: "" }] } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/hold-drafts")) {
+    return { case_ref: "TN-SYN-CHN-2026-0001", drafts: [{ draft_id: "hd1", account_identifier: "PAYGW-ESCROW-04", bank_name: "DemoPay Gateway", linked_tx_refs: ["UTR-SYN-4401005"], amount_requested: "6500.00", plain_reason: "Layer-2 escrow balance linked to VICTIM-01.", template_id: "TPL-HOLD-DEMO-v1", template_version: "v1.0-demo", status: "DRAFTED", drafted_by: "chn.io@demo.local", approved_by: "", due_at: "2026-12-24T10:00:00Z", created_at: "2026-12-23T10:00:00Z" }] } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/recovery-ledger")) {
+    return { case_ref: "TN-SYN-CHN-2026-0001", accounts: [{ account_identifier: "sbi.verify@okhdfcbank", received: "40000.00", held: "25000.00", released_or_refunded: "0.00", recovered: "15000.00", disputed: "0.00", unaccounted: "0.00", reconciled: true }], totals: { received: "40000.00", held: "25000.00", released_or_refunded: "0.00", recovered: "15000.00", disputed: "0.00", unaccounted: "0.00", reconciled: true }, note: "Computed via exact Decimal." } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/victim-updates")) {
+    return { case_ref: "TN-SYN-CHN-2026-0001", updates: [{ update_id: "vu1", victim_ref: "VICTIM-01", contact_masked: "******3456", channel: "PHONE", summary: "Informed complainant that ₹25,000 hold request is logged with DemoBank.", amount_held_snapshot: "25000.00", amount_recovered_snapshot: "0.00", officer_username: "chn.io@demo.local", next_due_at: "2026-12-28T00:00:00Z", created_at: "2026-12-24T09:00:00Z" }] } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/records-requests")) {
+    return { case_ref: "TN-SYN-CHN-2026-0001", requests: [{ request_id: "rq1", request_type: "TELECOM_CDR", target_identifier: "+919840123456", recipient_entity: "DemoTel TN Circle", period_from: "2026-12-01", period_to: "2026-12-20", status: "SENT_BY_OFFICER", overdue: true, due_at: "2026-12-23T00:00:00Z" }], awaited_gaps: [{ request_type: "TELECOM_CDR", target_identifier: "+919840123456", recipient_entity: "DemoTel TN Circle", overdue: true, due_at: "2026-12-23T00:00:00Z" }] } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/crypto-timeline")) {
+    return { case_ref: "TN-SYN-CHN-2026-0001", public_chain_query_status: "NOT_BUILT_BLOCKED (CRYPTO_PUBLIC_CHAIN OFF — D-2/H10)", entries: [{ entry_id: "ct1", tx_timestamp: "2026-12-20T16:05:00Z", tx_hash: "SYN-TRC20-HASH-001", from_wallet: "ACCT-SYN-L3-7721-FIAT-ONRAMP", to_wallet: "TW-SYN-HOTWALLET-01", asset: "USDT-TRC20", amount: "105.00", source_file: "demo_exchange_reply.csv", source_row: 2 }] } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/dated-notes")) {
+    return { case_ref: "TN-SYN-CHN-2026-0001", notes: [{ note_id: "dn1", note_type: "PROCESS_NOTE", body: "Initial L1–L4 trail reconciled; DemoPay escrow hold drafted.", author_username: "chn.io@demo.local", content_sha256: "a1b2c3d4e5f6", created_at: "2026-12-24T09:00:00Z" }] } as T;
+  }
+  if (url.startsWith("/api/core/common-cases/") && url.endsWith("/court-report")) {
+    return { case_ref: "TN-SYN-CHN-2026-0001", annexures: [{ annexure_type: "SEIZED_EXHIBIT", ref: "Exhibits-01 · Subject Handset", sha256: "a1b2c3d4e5f60000111122223333444455556666777788889999aaaabbbbcccc" }], certificate_block: { status: "LEGAL REVIEW REQUIRED", filled: false, placeholder_text: "LEGAL REVIEW REQUIRED — Unfilled placeholder until Legal Cell approves (H3)." } } as T;
+  }
+  if (url === "/api/core/supervisor/overdue-queue") {
+    return { station_scope: ["SYN-TN-CHN-01"], overdue_count: 1, items: [{ kind: "HOLD_DRAFT", id: "hd1", case_ref: "TN-SYN-CHN-2026-0001", station_id: "SYN-TN-CHN-01", owner: "chn.io@demo.local", target: "PAYGW-ESCROW-04 (DemoPay Gateway)", status: "DRAFTED", due_at: "2026-12-24T10:00:00Z" }] } as T;
+  }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/custody")) {
     return {
       case_id: "cc1",

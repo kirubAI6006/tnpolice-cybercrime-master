@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, Building, GitBranch, IndianRupee, Scale, Shi
 import { apiFetch } from "../lib/api";
 import { Button, Panel, StatusBadge } from "../components/ui/Primitives";
 import { TrailActionsBar } from "./TrailActionsBar";
+import { HoldRecoveryWorkspace } from "./HoldRecoveryWorkspace";
 
 interface CommonCase {
   case_id: string;
@@ -663,6 +664,7 @@ export function FinancialTrailPage() {
               </div>
             )}
           </Panel>
+          <HoldRecoveryWorkspace caseId={caseId} onRefreshParent={() => setRefreshTick((n) => n + 1)} />
         </>
       )}
     </div>
