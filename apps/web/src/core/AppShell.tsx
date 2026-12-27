@@ -71,6 +71,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const headerActionsRef = React.useRef<HTMLDivElement>(null);
   const loc = useLocation();
   const routeMeta = resolveRouteMeta(loc.pathname);
+  const currentAccount = DEMO_ACCOUNTS_CATALOG.find((a) => a.email === user?.username);
+  const userDesignation = currentAccount?.label || user?.role.replace(/_/g, " ") || "Officer";
 
   const refreshNotifs = React.useCallback(() => {
     apiFetch<{ unread_count: number; notifications: HeaderNotif[] }>("/api/core/notifications")
@@ -629,22 +631,80 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <CircleHelp className="w-4 h-4 text-[#D4A23C]" aria-hidden="true" />
               </NavLink>
 
-              {/* User Profile: Icon on mobile, compact avatar+name on sm+ */}
-              <button
-                type="button"
-                onClick={() => {
-                  setProfileOpen(!profileOpen);
-                  setNotifOpen(false);
-                }}
-                aria-expanded={profileOpen}
-                aria-label="Open officer profile details"
-                className="min-h-[38px] min-w-[38px] sm:min-w-0 sm:px-2.5 lg:min-h-[34px] rounded-[6px] border border-[#D4A23C]/70 bg-[#132F56] text-white inline-flex items-center justify-center gap-2 hover:bg-[#1A3F73]"
-              >
-                <User className="w-4 h-4 text-[#D4A23C] shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline text-[12px] font-semibold max-w-[128px] truncate">
-                  {user?.full_name}
-                </span>
-              </button>
+              {/* User Profile: Icon on mobile, Name + Designation + Hover Help Dossier on sm+ */}
+              <div className="inline-flex items-stretch rounded-[6px] border border-[#D4A23C]/70 bg-[#132F56] text-white">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen(!profileOpen);
+                    setNotifOpen(false);
+                  }}
+                  aria-expanded={profileOpen}
+                  aria-label="Open officer profile details and switcher"
+                  className="min-h-[38px] min-w-[38px] sm:min-w-0 sm:px-2.5 lg:min-h-[36px] inline-flex items-center justify-center gap-2 hover:bg-[#1A3F73] rounded-l-[5px]"
+                >
+                  <User className="w-4 h-4 text-[#D4A23C] shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:flex flex-col items-start text-left leading-tight max-w-[148px]">
+                    <span className="text-[12px] font-bold text-white truncate max-w-full">{user?.full_name}</span>
+                    <span className="text-[10px] font-medium text-[#D4A23C] truncate max-w-full">{userDesignation}</span>
+                  </span>
+                </button>
+
+                {/* Hover/Focus Help Icon showing full Officer Dossier */}
+                <div className="relative group/profilehelp flex items-center border-l border-[#D4A23C]/40">
+                  <button
+                    type="button"
+                    tabIndex={0}
+                    aria-label="Hover or focus to view officer details"
+                    className="min-h-[38px] lg:min-h-[36px] px-1.5 inline-flex items-center justify-center text-[#D4A23C] hover:bg-[#1A3F73] rounded-r-[5px]"
+                  >
+                    <CircleHelp className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                  <div
+                    role="tooltip"
+                    className="pointer-events-none opacity-0 invisible group-hover/profilehelp:opacity-100 group-hover/profilehelp:visible group-focus-within/profilehelp:opacity-100 group-focus-within/profilehelp:visible transition-opacity duration-150 absolute right-0 top-full mt-2 w-[290px] sm:w-[320px] z-50 bg-white text-[#111827] border border-[#DDD9CE] rounded-[8px] shadow-xl overflow-hidden text-left"
+                  >
+                    <div className="authority-strip" />
+                    <div className="p-3 space-y-2 text-[12px]">
+                      <div>
+                        <div className="font-bold text-[13px] text-[#0B1F3A]">{user?.full_name}</div>
+                        <div className="text-[11px] font-semibold text-[#B47B1A]">{userDesignation}</div>
+                      </div>
+                      <dl className="grid grid-cols-[84px_1fr] gap-y-1 text-[11px] border-t border-[#EDEAE0] pt-2">
+                        <dt className="text-[#4B5563] font-semibold">Role</dt>
+                        <dd className="font-mono text-[#0B1F3A]">{user?.role}</dd>
+                        <dt className="text-[#4B5563] font-semibold">Category</dt>
+                        <dd className="text-[#111827]">{currentAccount?.category || "Cyber Crime Wing"}</dd>
+                        <dt className="text-[#4B5563] font-semibold">Badge ID</dt>
+                        <dd className="font-mono text-[#111827]">{currentAccount?.badge || "TN-CCW-DEMO"}</dd>
+                        <dt className="text-[#4B5563] font-semibold">Station</dt>
+                        <dd className="font-mono text-[#111827]">{currentAccount?.station || user?.station_name || "TN-CCW"}</dd>
+                        <dt className="text-[#4B5563] font-semibold">Account</dt>
+                        <dd className="font-mono text-[#4B5563] truncate">{user?.username}</dd>
+                      </dl>
+                      {currentAccount && (
+                        <>
+                          <div className="border-t border-[#EDEAE0] pt-1.5 text-[11px] text-[#4B5563]">
+                            <span className="font-semibold text-[#0B1F3A]">Scope:</span> {currentAccount.accessSummary}
+                          </div>
+                          <div className="flex flex-wrap gap-1 pt-0.5">
+                            {currentAccount.ragAllowed.map((ok) => (
+                              <span key={ok} className="px-1.5 py-0.5 rounded bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] text-[10px] font-semibold">
+                                ✓ {ok}
+                              </span>
+                            ))}
+                            {currentAccount.ragRestricted.map((no) => (
+                              <span key={no} className="px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#9B1C1C] border border-[#FECACA] text-[10px] font-semibold">
+                                ✕ {no}
+                              </span>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               {/* Alerts Dropdown Popover */}
               {notifOpen && (
@@ -736,8 +796,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </div>
                       <div className="min-w-0">
                         <div className="font-bold text-[13px] text-[#0B1F3A] break-words">{user?.full_name}</div>
-                        <div className="text-[11px] font-bold text-[#B47B1A]">{user?.role.replace(/_/g, " ")}</div>
-                        <div className="text-[11px] text-[#4B5563] truncate">{user?.username} · {user?.station_name}</div>
+                        <div className="text-[11px] font-bold text-[#B47B1A]">{userDesignation} · {user?.role.replace(/_/g, " ")}</div>
+                        <div className="text-[11px] text-[#4B5563] truncate">{user?.username} · {currentAccount?.station || user?.station_name}</div>
                       </div>
                     </div>
 
