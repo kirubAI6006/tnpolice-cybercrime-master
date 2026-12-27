@@ -1,10 +1,12 @@
 import React, { useState } from "react";
-import { NavLink, useLocation } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import {
   Bell,
   BookUser,
   Building2,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   CircleHelp,
   FileSearch,
   FolderLock,
@@ -16,12 +18,15 @@ import {
   Menu,
   MessageSquare,
   MessageSquareWarning,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Play,
   Radar,
   Scale,
   Search,
   ShieldCheck,
+  Sun,
   User,
   WifiOff,
   X,
@@ -69,12 +74,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [online, setOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [autoLockMins, setAutoLockMins] = useState<number>(30);
+  const [textSize, setTextSize] = useState<"normal" | "large">(() => (localStorage.getItem("tnciip_text_size") === "large" ? "large" : "normal"));
+  const [themeMode, setThemeMode] = useState<"light" | "dark">(() => (localStorage.getItem("tnciip_theme") === "dark" ? "dark" : "light"));
+  const [showAllUsers, setShowAllUsers] = useState(false);
   const [istClock, setIstClock] = useState<string>("");
   const headerActionsRef = React.useRef<HTMLDivElement>(null);
   const loc = useLocation();
+  const navigate = useNavigate();
   const routeMeta = resolveRouteMeta(loc.pathname);
   const currentAccount = DEMO_ACCOUNTS_CATALOG.find((a) => a.email === user?.username);
   const userDesignation = currentAccount?.label || user?.role.replace(/_/g, " ") || "Officer";
+  const userInitials = (user?.full_name || "OF")
+    .replace(/^(SI|Insp\.|DSP|Adv\.|Admin|Auditor)\s+/i, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() || "")
+    .join("") || "OF";
+  const shortRolePill = user?.role === "ADMIN" ? "Admin" : user?.role === "SUPERVISOR" ? "Supervisor" : user?.role === "LEGAL_CELL" ? "Legal" : "Officer";
+
+  React.useEffect(() => {
+    document.documentElement.style.fontSize = textSize === "large" ? "112%" : "100%";
+    localStorage.setItem("tnciip_text_size", textSize);
+  }, [textSize]);
+
+  React.useEffect(() => {
+    document.documentElement.setAttribute("data-theme", themeMode);
+    localStorage.setItem("tnciip_theme", themeMode);
+  }, [themeMode]);
+
+  React.useEffect(() => {
+    const onShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setProfileOpen(false);
+        navigate("/search");
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [navigate]);
 
   React.useEffect(() => {
     const fmt = () =>
@@ -692,18 +731,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="hidden sm:inline">{lang === "en" ? "தமிழ்" : "EN"}</span>
               </button>
 
-              {/* Help & Learning Centre: immediately LEFT of User Profile (Phase 7A) */}
+              {/* Help & Learning Centre pill immediately LEFT of User Profile */}
               <NavLink
                 to="/help"
-                className="min-h-[38px] min-w-[38px] lg:min-h-[34px] lg:min-w-[34px] rounded-[6px] border border-[#D4A23C]/70 text-[#FDF8EC] inline-flex items-center justify-center hover:bg-[#132F56]"
+                className="min-h-[38px] min-w-[38px] sm:min-w-0 sm:px-3 lg:min-h-[36px] rounded-[8px] border border-[#2B4B77] bg-[#132F56] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#1A3F73]"
                 aria-label="Open Help and Learning Centre"
                 title="Help & Learning Centre (12 Visual Categories)"
               >
                 <CircleHelp className="w-4 h-4 text-[#D4A23C]" aria-hidden="true" />
+                <span className="hidden sm:inline">Help</span>
               </NavLink>
 
-              {/* User Profile (Gokul Kaval style): Name + Designation + Badge + Hover Dossier + Lock/Exit */}
-              <div className="inline-flex items-stretch rounded-[6px] border border-[#D4A23C]/70 bg-[#132F56] text-white">
+              {/* Profile Pill (Matches Reference Layout: Initials Circle + Role + Caret + Hover Dossier) */}
+              <div className="relative group/profilepill">
                 <button
                   type="button"
                   onClick={() => {
@@ -711,96 +751,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     setNotifOpen(false);
                   }}
                   aria-expanded={profileOpen}
-                  aria-label="Open officer profile details and switcher"
-                  className="min-h-[38px] min-w-[38px] sm:min-w-0 sm:px-2.5 lg:min-h-[36px] inline-flex items-center justify-center gap-2 hover:bg-[#1A3F73] rounded-l-[5px]"
+                  aria-label="Open officer profile menu"
+                  className={`min-h-[38px] lg:min-h-[38px] pl-1.5 pr-2.5 py-1 rounded-full inline-flex items-center gap-2 transition ${
+                    profileOpen
+                      ? "bg-[#FAF9F5] text-[#0B1F3A] ring-2 ring-[#D4A23C] border border-[#8A6D3B]"
+                      : "bg-[#FAF9F5] text-[#0B1F3A] border border-[#D4A23C]/80 hover:ring-2 hover:ring-[#D4A23C]/60"
+                  }`}
                 >
-                  <User className="w-4 h-4 text-[#D4A23C] shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:flex flex-col items-start text-left leading-tight max-w-[158px]">
-                    <span className="text-[12px] font-bold text-white truncate max-w-full">{user?.full_name}</span>
-                    <span className="text-[10px] font-medium text-[#D4A23C] truncate max-w-full">
-                      {userDesignation} · {currentAccount?.badge || user?.role}
-                    </span>
+                  <span className="w-7 h-7 rounded-full bg-[#EDE7D6] text-[#5C4920] font-bold text-[12px] inline-flex items-center justify-center shrink-0">
+                    {userInitials}
                   </span>
+                  <span className="hidden sm:inline text-[13px] font-bold text-[#0B1F3A]">
+                    {shortRolePill}
+                  </span>
+                  {profileOpen ? (
+                    <ChevronUp className="w-4 h-4 text-[#4B5563] shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-[#4B5563] shrink-0" aria-hidden="true" />
+                  )}
                 </button>
 
-                {/* Hover/Focus Help Icon showing full Officer Dossier */}
-                <div className="relative group/profilehelp flex items-center border-l border-[#D4A23C]/40">
-                  <button
-                    type="button"
-                    tabIndex={0}
-                    aria-label="Hover or focus to view officer details"
-                    className="min-h-[38px] lg:min-h-[36px] px-1.5 inline-flex items-center justify-center text-[#D4A23C] hover:bg-[#1A3F73] rounded-r-[5px]"
-                  >
-                    <CircleHelp className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
+                {/* Hover Tooltip (when dropdown closed) showing Name, Designation, Badge & Scope */}
+                {!profileOpen && (
                   <div
                     role="tooltip"
-                    className="pointer-events-none opacity-0 invisible group-hover/profilehelp:opacity-100 group-hover/profilehelp:visible group-focus-within/profilehelp:opacity-100 group-focus-within/profilehelp:visible transition-opacity duration-150 absolute right-0 top-full mt-2 w-[290px] sm:w-[320px] z-50 bg-white text-[#111827] border border-[#DDD9CE] rounded-[8px] shadow-xl overflow-hidden text-left"
+                    className="pointer-events-none opacity-0 invisible group-hover/profilepill:opacity-100 group-hover/profilepill:visible transition-opacity duration-150 absolute right-0 top-full mt-2 w-[270px] z-40 bg-white text-[#111827] border border-[#DDD9CE] rounded-[10px] shadow-lg p-3 text-left text-[12px]"
                   >
-                    <div className="authority-strip" />
-                    <div className="p-3 space-y-2 text-[12px]">
-                      <div>
-                        <div className="font-bold text-[13px] text-[#0B1F3A]">{user?.full_name}</div>
-                        <div className="text-[11px] font-semibold text-[#B47B1A]">{userDesignation}</div>
-                      </div>
-                      <dl className="grid grid-cols-[84px_1fr] gap-y-1 text-[11px] border-t border-[#EDEAE0] pt-2">
-                        <dt className="text-[#4B5563] font-semibold">Role</dt>
-                        <dd className="font-mono text-[#0B1F3A]">{user?.role}</dd>
-                        <dt className="text-[#4B5563] font-semibold">Category</dt>
-                        <dd className="text-[#111827]">{currentAccount?.category || "Cyber Crime Wing"}</dd>
-                        <dt className="text-[#4B5563] font-semibold">Badge ID</dt>
-                        <dd className="font-mono text-[#111827]">{currentAccount?.badge || "TN-CCW-DEMO"}</dd>
-                        <dt className="text-[#4B5563] font-semibold">Station</dt>
-                        <dd className="font-mono text-[#111827]">{currentAccount?.station || user?.station_name || "TN-CCW"}</dd>
-                        <dt className="text-[#4B5563] font-semibold">Auto-Lock</dt>
-                        <dd className="font-mono text-[#111827]">{autoLockMins} min inactivity (FR-1.4)</dd>
-                        <dt className="text-[#4B5563] font-semibold">Account</dt>
-                        <dd className="font-mono text-[#4B5563] truncate">{user?.username}</dd>
-                      </dl>
-                      {currentAccount && (
-                        <>
-                          <div className="border-t border-[#EDEAE0] pt-1.5 text-[11px] text-[#4B5563]">
-                            <span className="font-semibold text-[#0B1F3A]">Scope:</span> {currentAccount.accessSummary}
-                          </div>
-                          <div className="flex flex-wrap gap-1 pt-0.5">
-                            {currentAccount.ragAllowed.map((ok) => (
-                              <span key={ok} className="px-1.5 py-0.5 rounded bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] text-[10px] font-semibold">
-                                ✓ {ok}
-                              </span>
-                            ))}
-                            {currentAccount.ragRestricted.map((no) => (
-                              <span key={no} className="px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#9B1C1C] border border-[#FECACA] text-[10px] font-semibold">
-                                ✕ {no}
-                              </span>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
+                    <div className="font-bold text-[#0B1F3A]">{user?.full_name}</div>
+                    <div className="text-[11px] font-semibold text-[#B47B1A]">{userDesignation}</div>
+                    <div className="text-[11px] text-[#4B5563] mt-0.5">{currentAccount?.station || user?.station_name} · Badge: {currentAccount?.badge || "TN-CCW"}</div>
+                    {currentAccount && (
+                      <div className="text-[11px] text-[#4B5563] border-t border-[#EDEAE0] mt-1.5 pt-1.5">{currentAccount.accessSummary}</div>
+                    )}
                   </div>
-                </div>
+                )}
               </div>
-
-              {/* Direct Lock & LogOut Controls (Gokul Kaval Header FR-1.4) */}
-              <button
-                type="button"
-                onClick={lock}
-                title="Lock Application Screen (FR-1.4)"
-                aria-label={t("lockScreen")}
-                className="hidden md:inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-[6px] border border-[#2B4B77] text-[#E2E8F0] text-[12px] font-semibold hover:bg-[#132F56]"
-              >
-                <Lock className="w-3.5 h-3.5 text-[#D4A23C]" aria-hidden="true" />
-                <span>Lock</span>
-              </button>
-              <button
-                type="button"
-                onClick={logout}
-                title="Sign out"
-                aria-label={t("signOut")}
-                className="hidden md:inline-flex items-center justify-center min-h-[36px] min-w-[36px] rounded-[6px] border border-[#7F1D1D] text-[#FECACA] hover:bg-[#9B1C1C] hover:text-white"
-              >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
 
               {/* Alerts Dropdown Popover */}
               {notifOpen && (
@@ -877,47 +862,78 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </div>
               )}
 
-              {/* Officer Profile Details + Live Demo User Switcher Popover */}
+              {/* Officer Profile Dropdown (Exact Structured Layout) */}
               {profileOpen && (
                 <div
                   role="dialog"
-                  aria-label="Officer profile and user switcher"
-                  className="fixed left-2 right-2 top-[68px] sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:absolute sm:w-[340px] z-50 bg-white text-[#111827] border border-[#DDD9CE] rounded-[8px] shadow-lg overflow-hidden"
+                  aria-label="Officer profile and settings"
+                  className="fixed left-2 right-2 top-[68px] sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:absolute sm:w-[340px] z-50 bg-white text-[#111827] border border-[#E2DFD7] rounded-[14px] shadow-xl overflow-hidden max-h-[85vh] overflow-y-auto"
                 >
-                  <div className="authority-strip" />
-                  <div className="p-3.5 space-y-2.5">
-                    <div className="flex items-start gap-2.5">
-                      <div className="w-9 h-9 rounded-full bg-[#0B1F3A] text-[#D4A23C] flex items-center justify-center shrink-0">
-                        <User className="w-4 h-4" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-bold text-[13px] text-[#0B1F3A] break-words">{user?.full_name}</div>
-                        <div className="text-[11px] font-bold text-[#B47B1A]">{userDesignation} · {currentAccount?.badge || user?.role}</div>
-                        <div className="text-[11px] text-[#4B5563] truncate">{user?.username} · {currentAccount?.station || user?.station_name}</div>
-                      </div>
+                  {/* 1. Officer Identity Header */}
+                  <div className="px-5 py-4 border-b border-[#EDEAE0]">
+                    <div className="text-[15px] font-bold text-[#0B1F3A] leading-snug">{user?.full_name}</div>
+                    <div className="text-[13px] text-[#4B5563] mt-0.5">
+                      {userDesignation} · {currentAccount?.station || user?.station_name}
                     </div>
-
-                    {/* Auto-lock Inactivity Timeout (Gokul FR-1.4) */}
-                    <div className="flex items-center justify-between gap-2 rounded-[6px] border border-[#EDEAE0] bg-[#FAF9F5] px-2.5 py-1.5 text-[11px]">
-                      <span className="font-semibold text-[#4B5563]">Auto-Lock Timeout (FR-1.4)</span>
-                      <select
-                        aria-label="Auto-lock timeout"
-                        value={autoLockMins}
-                        onChange={(e) => setAutoLockMins(Number(e.target.value))}
-                        className="rounded border border-[#DDD9CE] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0B1F3A]"
-                      >
-                        <option value={5}>5 min</option>
-                        <option value={15}>15 min</option>
-                        <option value={30}>30 min</option>
-                      </select>
+                    <div className="font-mono text-[12px] text-[#6B7280] mt-1">
+                      Badge: {currentAccount?.badge || "TN-CCW-DEMO"}
                     </div>
+                  </div>
 
-                    {/* Demo User Switcher grouped by Category */}
-                    <div className="border-t border-[#EDEAE0] pt-2">
-                      <div className="text-[10px] font-bold uppercase tracking-wide text-[#4B5563] mb-1.5">
-                        Switch Demo User (Test Working vs Restricted)
-                      </div>
-                      <div className="max-h-[240px] overflow-y-auto space-y-2 pr-1">
+                  {/* 2. ACTIVE MODE (Officer / Admin Segmented Toggle + All 11 Roles Accordion) */}
+                  <div className="px-5 py-3.5 border-b border-[#EDEAE0] space-y-2.5">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                      ACTIVE MODE
+                    </div>
+                    <div className="inline-flex items-center rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-1 gap-1">
+                      {(
+                        [
+                          { email: "io@demo.local", label: "Officer", match: user?.role !== "ADMIN" },
+                          { email: "admin@demo.local", label: "Admin", match: user?.role === "ADMIN" },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.email}
+                          type="button"
+                          disabled={switchingUser !== null}
+                          onClick={async () => {
+                            if (user?.username === opt.email) return;
+                            setSwitchingUser(opt.email);
+                            try {
+                              await login(opt.email, DEMO_PASSWORD_VALUE);
+                              setProfileOpen(false);
+                              window.location.assign(window.location.pathname);
+                            } finally {
+                              setSwitchingUser(null);
+                            }
+                          }}
+                          className={`px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold transition ${
+                            opt.match
+                              ? "bg-white text-[#0B1F3A] shadow-sm border border-[#CBD5E1]"
+                              : "text-[#64748B] hover:text-[#0B1F3A]"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[12px] text-[#64748B] leading-snug">
+                      {user?.role === "ADMIN"
+                        ? "Governance, audit chain & feature flags only (P2 restricted)."
+                        : currentAccount?.accessSummary || "Full access to investigate cases & draft notices."}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowAllUsers(!showAllUsers)}
+                      className="text-[11px] font-semibold text-[#1D4ED8] hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>{showAllUsers ? "Hide other demo roles" : "Switch other demo officer (11 roles)"}</span>
+                      {showAllUsers ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+
+                    {showAllUsers && (
+                      <div className="max-h-[190px] overflow-y-auto space-y-2 pt-1 pr-1">
                         {DEMO_CATEGORIES.map((cat) => {
                           const group = DEMO_ACCOUNTS_CATALOG.filter((a) => a.category === cat);
                           return (
@@ -950,14 +966,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                     >
                                       <div className="flex items-center justify-between gap-1">
                                         <span className="font-semibold text-[#0B1F3A] truncate">
-                                          {switchingUser === a.email ? "Switching…" : a.label}
+                                          {switchingUser === a.email ? "Switching…" : `${a.fullName} — ${a.label}`}
                                         </span>
                                         <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded shrink-0 ${isCurrent ? "bg-[#0B1F3A] text-white" : "bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]"}`}>
                                           {isCurrent ? "ACTIVE" : "SWITCH"}
                                         </span>
                                       </div>
-                                      <div className="text-[10px] text-[#166534] truncate">✓ {a.ragAllowed.slice(0, 2).join(", ")}</div>
-                                      <div className="text-[10px] text-[#9B1C1C] truncate">✕ {a.ragRestricted.slice(0, 2).join(", ")}</div>
                                     </button>
                                   );
                                 })}
@@ -966,16 +980,140 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           );
                         })}
                       </div>
+                    )}
+                  </div>
+
+                  {/* 3. Quick Actions List */}
+                  <div className="py-2 border-b border-[#EDEAE0]">
+                    <button
+                      type="button"
+                      onClick={() => { setProfileOpen(false); navigate("/search"); }}
+                      className="w-full px-5 py-2.5 flex items-center gap-3 text-[13.5px] font-semibold text-[#0B1F3A] hover:bg-[#F8FAFC] text-left"
+                    >
+                      <Search className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+                      <span>Find Phone / Account (Ctrl+K)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setProfileOpen(false); navigate("/help?category=platform-introduction"); }}
+                      className="w-full px-5 py-2.5 flex items-center gap-3 text-[13.5px] font-semibold text-[#0B1F3A] hover:bg-[#F8FAFC] text-left"
+                    >
+                      <Play className="w-4 h-4 text-[#8A6D3B] shrink-0" aria-hidden="true" />
+                      <span>Start Guided Tour (7 Steps)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setProfileOpen(false); navigate("/help"); }}
+                      className="w-full px-5 py-2.5 flex items-center gap-3 text-[13.5px] font-semibold text-[#0B1F3A] hover:bg-[#F8FAFC] text-left"
+                    >
+                      <CircleHelp className="w-4 h-4 text-[#2563EB] shrink-0" aria-hidden="true" />
+                      <span>Help Center &amp; Glossary</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setProfileOpen(false); navigate("/admin"); }}
+                      className="w-full px-5 py-2.5 flex items-center gap-3 text-[13.5px] font-semibold text-[#0B1F3A] hover:bg-[#F8FAFC] text-left"
+                    >
+                      <ShieldCheck className="w-4 h-4 text-[#166534] shrink-0" aria-hidden="true" />
+                      <span>System Audit &amp; Settings</span>
+                    </button>
+                  </div>
+
+                  {/* 4. Preferences (Language, Text Size, Theme, Auto-lock) */}
+                  <div className="px-5 py-3.5 border-b border-[#EDEAE0] space-y-3 text-[13px]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-[#475569]">Language</span>
+                      <div className="inline-flex items-center rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setLang("en")}
+                          className={`px-3 py-1 rounded-[8px] text-[12px] font-semibold ${lang === "en" ? "bg-white text-[#0B1F3A] shadow-sm border border-[#CBD5E1]" : "text-[#64748B]"}`}
+                        >
+                          EN
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLang("ta")}
+                          className={`px-3 py-1 rounded-[8px] text-[12px] font-semibold ${lang === "ta" ? "bg-white text-[#0B1F3A] shadow-sm border border-[#CBD5E1]" : "text-[#64748B]"}`}
+                        >
+                          தமிழ்
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="flex gap-2 pt-2 border-t border-[#EDEAE0]">
-                      <Button variant="secondary" size="sm" className="flex-1" onClick={lock}>
-                        <Lock className="w-3.5 h-3.5" aria-hidden="true" /> Lock
-                      </Button>
-                      <Button variant="danger" size="sm" className="flex-1" onClick={logout}>
-                        <LogOut className="w-3.5 h-3.5" aria-hidden="true" /> Sign Out
-                      </Button>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-[#475569]">Text Size</span>
+                      <div className="inline-flex items-center rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setTextSize("normal")}
+                          className={`px-3 py-1 rounded-[8px] text-[12px] font-semibold ${textSize === "normal" ? "bg-white text-[#0B1F3A] shadow-sm border border-[#CBD5E1]" : "text-[#64748B]"}`}
+                        >
+                          Normal
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setTextSize("large")}
+                          className={`px-3 py-1 rounded-[8px] text-[12px] font-semibold ${textSize === "large" ? "bg-white text-[#0B1F3A] shadow-sm border border-[#CBD5E1]" : "text-[#64748B]"}`}
+                        >
+                          Large
+                        </button>
+                      </div>
                     </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-[#475569]">Theme</span>
+                      <div className="inline-flex items-center rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setThemeMode("light")}
+                          className={`px-2.5 py-1 rounded-[8px] text-[12px] font-semibold inline-flex items-center gap-1 ${themeMode === "light" ? "bg-white text-[#0B1F3A] shadow-sm border border-[#CBD5E1]" : "text-[#64748B]"}`}
+                        >
+                          <Sun className="w-3.5 h-3.5" aria-hidden="true" /> Light
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setThemeMode("dark")}
+                          className={`px-2.5 py-1 rounded-[8px] text-[12px] font-semibold inline-flex items-center gap-1 ${themeMode === "dark" ? "bg-white text-[#0B1F3A] shadow-sm border border-[#CBD5E1]" : "text-[#64748B]"}`}
+                        >
+                          <Moon className="w-3.5 h-3.5" aria-hidden="true" /> Dark
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="profile-autolock" className="font-medium text-[#475569]">Auto-lock</label>
+                      <select
+                        id="profile-autolock"
+                        value={autoLockMins}
+                        onChange={(e) => setAutoLockMins(Number(e.target.value))}
+                        className="min-w-[140px] rounded-[10px] border border-[#CBD5E1] bg-white px-3 py-1.5 text-[12.5px] font-medium text-[#0B1F3A]"
+                      >
+                        <option value={5}>5 min</option>
+                        <option value={15}>15 min</option>
+                        <option value={30}>30 min</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* 5. Session Footer (Lock Screen & Sign Out) */}
+                  <div className="py-2">
+                    <button
+                      type="button"
+                      onClick={() => { setProfileOpen(false); lock(); }}
+                      className="w-full px-5 py-2.5 flex items-center gap-3 text-[13.5px] font-semibold text-[#0B1F3A] hover:bg-[#F8FAFC] text-left"
+                    >
+                      <Lock className="w-4 h-4 text-[#475569] shrink-0" aria-hidden="true" />
+                      <span>Lock Screen</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setProfileOpen(false); logout(); }}
+                      className="w-full px-5 py-2.5 flex items-center gap-3 text-[13.5px] font-semibold text-[#9B1C1C] hover:bg-[#FEF2F2] text-left"
+                    >
+                      <LogOut className="w-4 h-4 text-[#9B1C1C] shrink-0" aria-hidden="true" />
+                      <span>Sign Out</span>
+                    </button>
                   </div>
                 </div>
               )}
