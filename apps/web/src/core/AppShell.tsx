@@ -26,6 +26,7 @@ import { resolveRouteMeta } from "../lib/navRegistry";
 import { useAuth } from "./AuthContext";
 import { Button, Spinner, TnpShieldMark } from "../components/ui/Primitives";
 import { buildNavGroups, COUNT_TONE_CLASS, MenuCounts } from "./shell/navModel";
+import { GuidedTour } from "./shell/GuidedTour";
 
 interface HeaderNotif {
   notif_id: string;
@@ -112,6 +113,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
   const [showAllUsers, setShowAllUsers] = useState(false);
   const [switchingUser, setSwitchingUser] = useState<string | null>(null);
   const [unread, setUnread] = useState(0);
@@ -622,12 +625,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
 
                     <div className="py-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          setNotifOpen(false);
+                          setMoreOpen(false);
+                          setTourStep(0);
+                          setTourOpen(true);
+                        }}
+                        className="w-full px-5 h-11 flex items-center gap-3 text-[13.5px] font-medium text-[#0B1F3A] hover:bg-[#F6F5F0] text-left"
+                      >
+                        <Play className="w-4 h-4 text-[#926212]" /> Start guided tour (7 steps)
+                      </button>
                       {[
-                        { icon: Play, label: "Start guided tour", to: "/help?category=platform-introduction" },
                         { icon: CircleHelp, label: "Help centre & glossary", to: "/help" },
                         { icon: ShieldCheck, label: "Audit & settings", to: "/admin" },
                       ].map((r) => (
-                        <button key={r.to} type="button" onClick={() => navigate(r.to)} className="w-full px-5 h-11 flex items-center gap-3 text-[13.5px] font-medium text-[#0B1F3A] hover:bg-[#F6F5F0] text-left">
+                        <button
+                          key={r.to}
+                          type="button"
+                          onClick={() => {
+                            setProfileOpen(false);
+                            navigate(r.to);
+                          }}
+                          className="w-full px-5 h-11 flex items-center gap-3 text-[13.5px] font-medium text-[#0B1F3A] hover:bg-[#F6F5F0] text-left"
+                        >
                           <r.icon className="w-4 h-4 text-[#926212]" /> {r.label}
                         </button>
                       ))}
@@ -782,6 +805,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       )}
+      {/* ========================= Interactive Guided Tour ========================= */}
+      <GuidedTour open={tourOpen} stepIndex={tourStep} onStepChange={setTourStep} onClose={() => setTourOpen(false)} />
     </div>
   );
 }
