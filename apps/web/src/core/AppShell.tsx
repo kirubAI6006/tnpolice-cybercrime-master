@@ -217,6 +217,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       countTone?: "red" | "amber" | "green" | "slate";
       icon: React.ComponentType<{ className?: string }>;
       show: boolean;
+      restricted?: boolean;
       children?: { to: string; label: string; count?: number; tone?: "red" | "amber" }[];
     }[];
   }[] = [
@@ -237,7 +238,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           count: menuCounts.p1Pending || undefined,
           countTone: "amber",
           icon: Radar,
-          show: user?.role !== "ADMIN",
+          show: true,
+          restricted: user?.role === "ADMIN",
           children: [
             { to: "/patrol?tab=queue", label: "Domains & HITL Gate", count: menuCounts.p1Pending || undefined, tone: "amber" },
             { to: "/patrol?tab=patrol", label: "6-Agent Patrol Run" },
@@ -253,7 +255,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           count: menuCounts.crossIocs || undefined,
           countTone: "slate",
           icon: Search,
-          show: user?.role !== "ADMIN",
+          show: true,
+          restricted: user?.role === "ADMIN",
         },
         {
           to: "/kaval-ops",
@@ -300,6 +303,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           countTone: "red",
           icon: Scale,
           show: true,
+          restricted: user?.role === "ADMIN",
         },
         {
           to: "/workbench",
@@ -309,6 +313,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           countTone: "slate",
           icon: GitFork,
           show: true,
+          restricted: user?.role === "ADMIN",
           children: [
             { to: "/workbench?tab=matrix", label: "Offence & Gaps (E)" },
             { to: "/workbench?tab=timeline", label: "Timeline (A)" },
@@ -324,6 +329,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           tag: "ZONE-B",
           icon: FolderLock,
           show: true,
+          restricted: user?.role !== "INVESTIGATING_OFFICER",
           children: [
             { to: "/investigate?tab=chat", label: "Chat, Intake & OCR" },
             { to: "/investigate?tab=records", label: "Parsed Records" },
@@ -344,7 +350,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           count: menuCounts.p3Active || undefined,
           countTone: "amber",
           icon: MessageSquareWarning,
-          show: user?.role !== "ADMIN" && user?.role !== "PATROL_ANALYST",
+          show: true,
+          restricted: !["INVESTIGATING_OFFICER", "SUPERVISOR", "LEGAL_CELL"].includes(user?.role || ""),
         },
       ],
     },
@@ -388,7 +395,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           count: menuCounts.auditEvents || undefined,
           countTone: "green",
           icon: ShieldCheck,
-          show: ["ADMIN", "SUPERVISOR", "LEGAL_CELL"].includes(user?.role || ""),
+          show: true,
+          restricted: !["ADMIN", "SUPERVISOR", "LEGAL_CELL", "AUDITOR"].includes(user?.role || ""),
         },
         { to: "/about", label: "Public Citizen Portal", tag: "PUBLIC", icon: Bell, show: true },
       ],
@@ -497,9 +505,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                     {item.count > 99 ? "99+" : item.count}
                                   </span>
                                 )}
-                                <span className="px-1 py-0.5 rounded text-[8px] font-bold tracking-tight bg-[#08172B] text-[#D4A23C] border border-[#2B4B77]">
-                                  {item.tag}
-                                </span>
+                                {item.restricted ? (
+                                  <span className="px-1 py-0.5 rounded text-[8px] font-bold tracking-tight bg-[#7F1D1D] text-[#FECACA] border border-[#991B1B]" title="Restricted for current role — click to view Unauthorised screen">
+                                    403
+                                  </span>
+                                ) : (
+                                  <span className="px-1 py-0.5 rounded text-[8px] font-bold tracking-tight bg-[#08172B] text-[#D4A23C] border border-[#2B4B77]">
+                                    {item.tag}
+                                  </span>
+                                )}
                               </span>
                             )}
                           </NavLink>

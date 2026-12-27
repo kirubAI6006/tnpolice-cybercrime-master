@@ -4,6 +4,7 @@ import { CheckSquare, CircleHelp, FileText, FolderLock, Link2, Lock, Play, Plus,
 import { apiDownload, apiFetch, ENABLE_P2_ONLINE_DEMO, getClientSurface, IS_STATIC_DEMO } from "../../lib/api";
 import { useAuth } from "../../core/AuthContext";
 import { Button, EmptyState, HashBadge, Panel, StatusBadge } from "../../components/ui/Primitives";
+import { UnauthorizedScreen } from "../../components/ui/UnauthorizedScreen";
 
 type InvTab = "chat" | "records" | "analytics" | "cowork" | "links" | "docs";
 
@@ -64,19 +65,11 @@ export function InvestigatePage() {
 
   if (user?.role !== "INVESTIGATING_OFFICER") {
     return (
-      <div className="max-w-xl mx-auto py-8">
-        <Panel title="Role Separation Enforced (NC-13)" subtitle="HTTP 403 at Backend">
-          <div className="space-y-3 text-[14px] text-[#111827]">
-            <div className="flex items-center gap-2 text-[#9B1C1C] font-semibold">
-              <ShieldAlert className="w-5 h-5" aria-hidden="true" />
-              <span>{user?.role.replace(/_/g, " ")} cannot access P2 chat, evidence parsing, or doc generation.</span>
-            </div>
-            <p className="text-[13px] text-[#4B5563]">
-              Sign in as <strong>io@demo.local</strong> (INVESTIGATING_OFFICER) on loopback (127.0.0.1) to operate Zone B.
-            </p>
-          </div>
-        </Panel>
-      </div>
+      <UnauthorizedScreen
+        moduleName="P2 AI Investigation & CoWork (Zone B)"
+        allowedRoles={["INVESTIGATING_OFFICER"]}
+        reason="Role separation (NC-13): only Investigating Officers may access P2 chat, evidence parsing, or document generation."
+      />
     );
   }
 

@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./core/AuthContext";
 import { AppShell } from "./core/AppShell";
 import { LoginPage } from "./core/LoginPage";
 import { PublicInfoPage } from "./core/PublicInfoPage";
+import { UnauthorizedScreen } from "./components/ui/UnauthorizedScreen";
 
 const DashboardPage = lazy(() => import("./core/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const SearchPage = lazy(() => import("./core/SearchPage").then((m) => ({ default: m.SearchPage })));
@@ -26,6 +27,24 @@ const Loader = () => (
     Loading module…
   </div>
 );
+
+function RequireRole({
+  allowed,
+  moduleName,
+  reason,
+  children,
+}: {
+  allowed: string[];
+  moduleName: string;
+  reason?: string;
+  children: React.ReactElement;
+}) {
+  const { user } = useAuth();
+  if (!user || !allowed.includes(user.role)) {
+    return <UnauthorizedScreen moduleName={moduleName} allowedRoles={allowed} reason={reason} />;
+  }
+  return children;
+}
 
 function GuardedApp() {
   const { user, loading } = useAuth();
@@ -54,20 +73,97 @@ function GuardedApp() {
             <Suspense fallback={<Loader />}>
               <Routes>
                 <Route path="/" element={<DashboardPage />} />
-                <Route path="/patrol" element={<PatrolPage />} />
-                <Route path="/investigate" element={<InvestigatePage />} />
-                <Route path="/honeypot" element={<HoneypotPage />} />
+                <Route
+                  path="/patrol"
+                  element={
+                    <RequireRole
+                      allowed={["PATROL_ANALYST", "INVESTIGATING_OFFICER", "SUPERVISOR", "LEGAL_CELL", "AUDITOR"]}
+                      moduleName="P1 Cyber Patrolling (Zone A)"
+                      reason="System Administrators are separated from operational P1 patrolling and NCRP complaint intake."
+                    >
+                      <PatrolPage />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/investigate"
+                  element={
+                    <RequireRole
+                      allowed={["INVESTIGATING_OFFICER"]}
+                      moduleName="P2 AI Investigation & CoWork (Zone B)"
+                      reason="Role separation (NC-13): only Investigating Officers may access P2 raw evidence parsing, grounded chat, and document generation."
+                    >
+                      <InvestigatePage />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/honeypot"
+                  element={
+                    <RequireRole
+                      allowed={["INVESTIGATING_OFFICER", "SUPERVISOR", "LEGAL_CELL"]}
+                      moduleName="P3 Interactive Honeypots (Zone C)"
+                      reason="Controlled honeypot engagements and kill-switch controls are restricted to authorised Investigation, Supervisory, and Legal Cell officers."
+                    >
+                      <HoneypotPage />
+                    </RequireRole>
+                  }
+                />
                 <Route path="/m4" element={<M4DashboardPage />} />
-                <Route path="/search" element={<SearchPage />} />
+                <Route
+                  path="/search"
+                  element={
+                    <RequireRole
+                      allowed={["PATROL_ANALYST", "INVESTIGATING_OFFICER", "SUPERVISOR", "LEGAL_CELL", "AUDITOR"]}
+                      moduleName="Indicator Registry (IOC Search)"
+                      reason="System Administrators cannot query operational case/patrol IOC intelligence."
+                    >
+                      <SearchPage />
+                    </RequireRole>
+                  }
+                />
                 <Route path="/directory" element={<DirectoryPage />} />
                 <Route path="/stations" element={<StationsPage />} />
-                <Route path="/workbench" element={<WorkbenchPage />} />
+                <Route
+                  path="/workbench"
+                  element={
+                    <RequireRole
+                      allowed={["PATROL_ANALYST", "INVESTIGATING_OFFICER", "SUPERVISOR", "LEGAL_CELL", "AUDITOR"]}
+                      moduleName="5-View Investigation Workbench & Custody"
+                      reason="System Administrators are restricted from raw case evidence views and chain-of-custody records."
+                    >
+                      <WorkbenchPage />
+                    </RequireRole>
+                  }
+                />
                 <Route path="/governance" element={<GovernancePage />} />
                 <Route path="/kaval-ops" element={<KavalOpsPage />} />
                 <Route path="/help" element={<HelpCentrePage />} />
-                <Route path="/financial" element={<FinancialTrailPage />} />
+                <Route
+                  path="/financial"
+                  element={
+                    <RequireRole
+                      allowed={["PATROL_ANALYST", "INVESTIGATING_OFFICER", "SUPERVISOR", "LEGAL_CELL", "AUDITOR"]}
+                      moduleName="Money Trail Intelligence (Financial Workbench)"
+                      reason="System Administrators cannot access victim financial trails, bank/telecom records, or hold/recovery ledgers."
+                    >
+                      <FinancialTrailPage />
+                    </RequireRole>
+                  }
+                />
                 <Route path="/messages" element={<MessagesPage />} />
-                <Route path="/admin" element={<AdminAuditPage />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <RequireRole
+                      allowed={["ADMIN", "SUPERVISOR", "LEGAL_CELL", "AUDITOR"]}
+                      moduleName="Audit Chain, Feature Flags & Administration"
+                      reason="Audit governance, feature flags, and officer management are restricted to Admin, Supervisory, Legal Cell, and Auditor roles."
+                    >
+                      <AdminAuditPage />
+                    </RequireRole>
+                  }
+                />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Suspense>
