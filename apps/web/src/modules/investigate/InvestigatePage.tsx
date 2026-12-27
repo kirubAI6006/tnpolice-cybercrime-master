@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router";
 import { CheckSquare, CircleHelp, FileText, FolderLock, Link2, Lock, Play, Plus, Scale, ScanText, Send, ShieldAlert } from "lucide-react";
 import { apiDownload, apiFetch, ENABLE_P2_ONLINE_DEMO, getClientSurface, IS_STATIC_DEMO } from "../../lib/api";
 import { useAuth } from "../../core/AuthContext";
-import { Button, EmptyState, HashBadge, Panel, StatusBadge } from "../../components/ui/Primitives";
+import { Button, EmptyState, HashBadge, PageGuide, Panel, StatusBadge, TermHint } from "../../components/ui/Primitives";
 import { UnauthorizedScreen } from "../../components/ui/UnauthorizedScreen";
 
 type InvTab = "chat" | "records" | "analytics" | "cowork" | "links" | "docs";
@@ -276,11 +276,16 @@ export function InvestigatePage() {
           <Button size="sm" variant="secondary" onClick={() => setShowNewCase(!showNewCase)}>
             <Plus className="w-3.5 h-3.5" aria-hidden="true" /> New Case
           </Button>
-          <Link to="/help?cat=ai-assistant" className="inline-flex items-center gap-1 min-h-[34px] px-2.5 rounded-[6px] border border-[#CBD5E1] bg-white text-[12px] font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF]">
-            <CircleHelp className="w-3.5 h-3.5" aria-hidden="true" /> P2 Guide
+          <Link to="/help?category=ai-assistant" className="inline-flex items-center gap-1 min-h-[34px] px-3 rounded-full border border-[#D3CFC2] bg-white text-[12px] font-semibold text-[#0B1F3A] hover:bg-[#EDEAE0]">
+            <CircleHelp className="w-3.5 h-3.5 text-[#926212]" aria-hidden="true" /> How to use
           </Link>
         </div>
       </div>
+
+      <PageGuide
+        title="Safe Offline Case Assistant"
+        summary="Original evidence files are never altered (verified with a SHA-256 digital fingerprint). Ask questions in English or Tamil about bank statements, CDR, IPDR, or CAF files — every answer cites the exact file and row, or honestly says if the records do not contain it."
+      />
 
       {links.length > 0 && (
         <div className="rounded-[8px] border border-[#B47B1A] bg-[#FEFCE8] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#713F12]">
@@ -305,12 +310,12 @@ export function InvestigatePage() {
       <div className="tab-strip" role="tablist">
         {(
           [
-            ["chat", "Chat & Intake"],
-            ["records", `Records (${records.length})`],
-            ["analytics", "Analytics & ±Window"],
-            ["cowork", "CoWork & Legal"],
-            ["links", `Cross-Case Links (${links.length})`],
-            ["docs", `DocGen §94/106 (${docs.length})`],
+            ["chat", "Ask AI & Case Files"],
+            ["records", `Uploaded Records (${records.length})`],
+            ["analytics", "Call & Time Analysis"],
+            ["cowork", "Summaries & Legal"],
+            ["links", `Links Across Cases (${links.length})`],
+            ["docs", `Draft Letters (${docs.length})`],
           ] as const
         ).map(([k, lbl]) => (
           <button key={k} role="tab" aria-selected={tab === k} type="button" onClick={() => setTab(k)} className={`min-h-[36px] px-3 rounded-[6px] text-[13px] font-semibold ${tab === k ? "bg-[#0B1F3A] text-white" : "bg-white border border-[#DDD9CE] text-[#0B1F3A] hover:bg-[#EDEAE0]"}`}>
@@ -362,19 +367,35 @@ export function InvestigatePage() {
             </div>
           </Panel>
 
-          <Panel title="Grounded Case Chat (Tamil / English)" subtitle="SQL-first · Mandatory citations · Exact refusal" className="xl:col-span-2">
+          <Panel
+            title="Ask AI About This Case (English / தமிழ்)"
+            subtitle={
+              <>
+                Answers come strictly from uploaded{" "}
+                <TermHint term="CDR" meaning="Call Detail Record — telecom log of calls, numbers, times, and cell towers." />,{" "}
+                <TermHint term="IPDR" meaning="Internet Protocol Detail Record — telecom log of internet sessions." /> &amp; bank files with exact row citations.
+              </>
+            }
+            className="xl:col-span-2"
+          >
             <div className="space-y-3">
+              <div className="text-[11.5px] font-semibold text-[#6B7280]">Tap a sample question to try:</div>
               <div className="flex flex-wrap gap-1.5">
                 {[
-                  "Show top contacts from CDR",
-                  "இந்த வழக்கில் முக்கிய சந்தேக நபர்கள் மற்றும் வங்கி பரிமாற்றங்களைக் காட்டு",
-                  "Show bank transactions",
-                  "What next?",
-                  "Suggest legal sections",
-                  "Check passport and flight records (FR-7.4 refusal test)",
+                  { label: "Top called numbers", q: "Show top contacts from CDR" },
+                  { label: "தமிழ் சுருக்கம் (Tamil)", q: "இந்த வழக்கில் முக்கிய சந்தேக நபர்கள் மற்றும் வங்கி பரிமாற்றங்களைக் காட்டு" },
+                  { label: "Bank transfers", q: "Show bank transactions" },
+                  { label: "Suggested next steps", q: "What next?" },
+                  { label: "Legal sections (advisory)", q: "Suggest legal sections" },
+                  { label: "Test missing data (honest refusal)", q: "Check passport and flight records" },
                 ].map((preset) => (
-                  <button key={preset} type="button" onClick={() => setQuestion(preset)} className="text-[12px] px-2.5 py-1 rounded-[6px] border border-[#DDD9CE] bg-[#FAF9F5] hover:bg-[#EDEAE0] text-[#0B1F3A]">
-                    {preset}
+                  <button
+                    key={preset.q}
+                    type="button"
+                    onClick={() => setQuestion(preset.q)}
+                    className="text-[12px] font-medium px-3 py-1.5 rounded-full border border-[#D3CFC2] bg-[#FAF9F5] hover:bg-[#EDEAE0] hover:border-[#B9B4A4] text-[#0B1F3A]"
+                  >
+                    {preset.label}
                   </button>
                 ))}
               </div>

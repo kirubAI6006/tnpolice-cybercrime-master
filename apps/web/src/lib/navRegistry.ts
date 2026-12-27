@@ -26,22 +26,22 @@ export const MODULE_ACCENTS = {
 } as const;
 
 export const ROUTE_META: Record<string, RouteNavMeta> = {
-  "/": { path: "/", section: "Command Centre", title: "Command Dashboard", zoneLabel: "COMMAND", accentHex: MODULE_ACCENTS.command, helpSlug: "platform-introduction" },
-  "/m4": { path: "/m4", section: "Command Centre", title: "M4 Case Intelligence", zoneLabel: "M4 · S9", accentHex: MODULE_ACCENTS.command, helpSlug: "financial-trail" },
-  "/patrol": { path: "/patrol", section: "Intelligence (P1)", title: "P1 Cyber Patrolling", zoneLabel: "ZONE A · P1", accentHex: MODULE_ACCENTS.intelligence, helpSlug: "cyber-patrolling" },
-  "/search": { path: "/search", section: "Intelligence (P1)", title: "Indicator Registry (IOC)", zoneLabel: "IOC INDEX", accentHex: MODULE_ACCENTS.intelligence, helpSlug: "cyber-patrolling" },
-  "/kaval-ops": { path: "/kaval-ops", section: "Intelligence (P1)", title: "Kaval Ops Suite (T1–T3)", zoneLabel: "KAVAL OPS", accentHex: MODULE_ACCENTS.intelligence, helpSlug: "cyber-patrolling" },
-  "/stations": { path: "/stations", section: "Investigations (P2)", title: "Stations & Case Registry", zoneLabel: "STATION OPS", accentHex: MODULE_ACCENTS.investigations, helpSlug: "case-management" },
-  "/financial": { path: "/financial", section: "Investigations (P2)", title: "Money Trail Intelligence", zoneLabel: "FINANCIAL TRAIL", accentHex: MODULE_ACCENTS.financial, helpSlug: "financial-trail" },
-  "/workbench": { path: "/workbench", section: "Investigations (P2)", title: "5-View Workbench & Custody", zoneLabel: "WORKBENCH · P2", accentHex: MODULE_ACCENTS.evidence, helpSlug: "digital-evidence-forensics" },
-  "/investigate": { path: "/investigate", section: "Investigations (P2)", title: "P2 AI Investigation & CoWork", zoneLabel: "ZONE B · P2", accentHex: MODULE_ACCENTS.investigations, helpSlug: "ai-assistant" },
-  "/honeypot": { path: "/honeypot", section: "Controlled Engagement (P3)", title: "P3 Interactive Honeypots", zoneLabel: "ZONE C · P3", accentHex: MODULE_ACCENTS.engagement, helpSlug: "honeypot-engagement" },
-  "/directory": { path: "/directory", section: "Collaboration", title: "Police & Nodal Directory", zoneLabel: "DIRECTORY", accentHex: MODULE_ACCENTS.collaboration, helpSlug: "case-management" },
-  "/messages": { path: "/messages", section: "Collaboration", title: "Internal Messages", zoneLabel: "MESSAGES", accentHex: MODULE_ACCENTS.collaboration, helpSlug: "case-management" },
-  "/governance": { path: "/governance", section: "Collaboration", title: "Legal, Forensics & Citizen", zoneLabel: "GOVERNANCE · P7", accentHex: MODULE_ACCENTS.governance, helpSlug: "reports-court-preparation" },
-  "/admin": { path: "/admin", section: "Reports & Governance", title: "Audit Chain & Admin", zoneLabel: "ADMIN · AUDIT", accentHex: MODULE_ACCENTS.governance, helpSlug: "user-roles-security" },
-  "/about": { path: "/about", section: "Reports & Governance", title: "Public Citizen Portal", zoneLabel: "PUBLIC", accentHex: MODULE_ACCENTS.governance, helpSlug: "platform-introduction" },
-  "/help": { path: "/help", section: "Help & Learning", title: "Help & Learning Centre (12 Categories)", zoneLabel: "HELP CENTRE", accentHex: MODULE_ACCENTS.help, helpSlug: "platform-introduction" },
+  "/": { path: "/", section: "Overview", title: "Home Dashboard", zoneLabel: "HOME", accentHex: MODULE_ACCENTS.command, helpSlug: "platform-introduction" },
+  "/m4": { path: "/m4", section: "Overview", title: "Case Overview & Reports", zoneLabel: "OVERVIEW", accentHex: MODULE_ACCENTS.command, helpSlug: "financial-trail" },
+  "/patrol": { path: "/patrol", section: "Online Patrol (P1)", title: "Check Suspicious Websites", zoneLabel: "PATROL · P1", accentHex: MODULE_ACCENTS.intelligence, helpSlug: "cyber-patrolling" },
+  "/search": { path: "/search", section: "Overview", title: "Search Phone / UPI / Link", zoneLabel: "SEARCH", accentHex: MODULE_ACCENTS.intelligence, helpSlug: "cyber-patrolling" },
+  "/kaval-ops": { path: "/kaval-ops", section: "Online Patrol (P1)", title: "Operations & Readiness", zoneLabel: "OPS SUITE", accentHex: MODULE_ACCENTS.intelligence, helpSlug: "cyber-patrolling" },
+  "/stations": { path: "/stations", section: "Case Investigation (P2)", title: "Station Cases & Tasks", zoneLabel: "STATIONS", accentHex: MODULE_ACCENTS.investigations, helpSlug: "case-management" },
+  "/financial": { path: "/financial", section: "Case Investigation (P2)", title: "Trace Stolen Money", zoneLabel: "MONEY TRAIL", accentHex: MODULE_ACCENTS.financial, helpSlug: "financial-trail" },
+  "/workbench": { path: "/workbench", section: "Case Investigation (P2)", title: "Timeline & Link Graph", zoneLabel: "WORKBENCH", accentHex: MODULE_ACCENTS.evidence, helpSlug: "digital-evidence-forensics" },
+  "/investigate": { path: "/investigate", section: "Case Investigation (P2)", title: "Case Files & AI Assistant", zoneLabel: "OFFLINE · P2", accentHex: MODULE_ACCENTS.investigations, helpSlug: "ai-assistant" },
+  "/honeypot": { path: "/honeypot", section: "Approved Decoys (P3)", title: "Controlled Honeypots", zoneLabel: "HONEYPOT · P3", accentHex: MODULE_ACCENTS.engagement, helpSlug: "honeypot-engagement" },
+  "/directory": { path: "/directory", section: "Team & Support", title: "Police & Bank Contacts", zoneLabel: "CONTACTS", accentHex: MODULE_ACCENTS.collaboration, helpSlug: "case-management" },
+  "/messages": { path: "/messages", section: "Team & Support", title: "Officer Messages", zoneLabel: "MESSAGES", accentHex: MODULE_ACCENTS.collaboration, helpSlug: "case-management" },
+  "/governance": { path: "/governance", section: "Team & Support", title: "Legal & Citizen Desk", zoneLabel: "LEGAL DESK", accentHex: MODULE_ACCENTS.governance, helpSlug: "reports-court-preparation" },
+  "/admin": { path: "/admin", section: "Audit & Public", title: "Activity Log & Admin", zoneLabel: "AUDIT", accentHex: MODULE_ACCENTS.governance, helpSlug: "user-roles-security" },
+  "/about": { path: "/about", section: "Audit & Public", title: "Public Citizen Portal", zoneLabel: "PUBLIC", accentHex: MODULE_ACCENTS.governance, helpSlug: "platform-introduction" },
+  "/help": { path: "/help", section: "Help & Learning", title: "Help & Visual Guides", zoneLabel: "HELP", accentHex: MODULE_ACCENTS.help, helpSlug: "platform-introduction" },
 };
 
 export function resolveRouteMeta(pathname: string): RouteNavMeta {

@@ -2,16 +2,17 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import {
   Bell,
+  Building2,
   Check,
   ChevronDown,
   ChevronRight,
   CircleHelp,
   FileSearch,
   Globe,
+  LayoutDashboard,
   Lock,
   LogOut,
   Menu,
-  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Play,
@@ -25,7 +26,7 @@ import { DEMO_ACCOUNTS_CATALOG, DEMO_CATEGORIES, DEMO_PASSWORD_VALUE } from "../
 import { resolveRouteMeta } from "../lib/navRegistry";
 import { useAuth } from "./AuthContext";
 import { Button, Spinner, TnpShieldMark } from "../components/ui/Primitives";
-import { buildNavGroups, COUNT_TONE_CLASS, MenuCounts } from "./shell/navModel";
+import { buildNavModel, COUNT_TONE_CLASS, MenuCounts, NavItem } from "./shell/navModel";
 import { GuidedTour } from "./shell/GuidedTour";
 
 interface HeaderNotif {
@@ -111,6 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [unlockErr, setUnlockErr] = useState("");
   const [unlocking, setUnlocking] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [sidebarMoreOpen, setSidebarMoreOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
@@ -124,7 +126,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("tnciip_sidebar") === "collapsed");
   const [bannerHidden, setBannerHidden] = useState(() => sessionStorage.getItem("tnciip_banner") === "hidden");
   const [textSize, setTextSize] = useState<"normal" | "large">(() => (localStorage.getItem("tnciip_text_size") === "large" ? "large" : "normal"));
-  const [istClock, setIstClock] = useState("");
   const [menuCounts, setMenuCounts] = useState<MenuCounts>({
     stationsCases: 0,
     tasksOverdue: 0,
@@ -150,7 +151,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       .map((w) => w[0]?.toUpperCase() || "")
       .join("") || "OF";
 
-  const navGroups = useMemo(() => buildNavGroups(user?.role || "", menuCounts, unread, notifUnread), [user?.role, menuCounts, unread, notifUnread]);
+  const nav = useMemo(() => buildNavModel(user?.role || "", menuCounts, unread), [user?.role, menuCounts, unread]);
+  const isMoreRouteActive = nav.more.some((m) => isActivePath(loc.pathname, m.to));
+
+  useEffect(() => {
+    if (isMoreRouteActive) setSidebarMoreOpen(true);
+  }, [isMoreRouteActive]);
 
   useEffect(() => {
     document.documentElement.style.fontSize = textSize === "large" ? "112%" : "100%";
@@ -159,6 +165,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     localStorage.setItem("tnciip_sidebar", collapsed ? "collapsed" : "open");
   }, [collapsed]);
+
+  useEffect(() => {
+    const onStartTour = () => {
+      setProfileOpen(false);
+      setNotifOpen(false);
+      setMoreOpen(false);
+      setTourStep(0);
+      setTourOpen(true);
+    };
+    window.addEventListener("tnciip:start-tour", onStartTour);
+    return () => window.removeEventListener("tnciip:start-tour", onStartTour);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -185,13 +203,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       document.removeEventListener("mousedown", onDown);
     };
   }, [navigate]);
-
-  useEffect(() => {
-    const fmt = () => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()) + " IST";
-    setIstClock(fmt());
-    const id = window.setInterval(() => setIstClock(fmt()), 15000);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     const on = () => setOnline(true);
@@ -231,10 +242,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       .catch(() => {});
     apiFetch<{ consultations?: { status: string }[] }>("/api/core/consultations")
       .then((r) => setMenuCounts((p) => ({ ...p, openConsults: (r.consultations || []).filter((c) => c.status === "OPEN").length })))
-      .catch(() => {});
-    apiFetch<{ count?: number }>("/api/core/knowledge-base").then((r) => setMenuCounts((p) => ({ ...p, kbRefs: r.count || 0 }))).catch(() => {});
-    apiFetch<{ submissions?: any[] }>("/api/core/citizen-submissions")
-      .then((r) => setMenuCounts((p) => ({ ...p, citizenSubs: (r.submissions || []).length })))
       .catch(() => {});
   }, [loc.pathname, refreshNotifs]);
 
@@ -313,14 +320,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const tabs = [
-    { to: "/", label: t("navHome"), icon: navGroups[0].items[0].icon },
-    { to: "/patrol", label: "Patrol", icon: navGroups[1].items[0].icon },
-    { to: "/honeypot", label: "Honeypot", icon: navGroups[3].items[0].icon },
-    { to: "/search", label: "Search", icon: Search },
+  /* 4 clear mobile tabs: Home, Search, Cases, More */
+  const mobileTabs = [
+    { to: "/", label: lang === "ta" ? "முகப்பு" : "Home", icon: LayoutDashboard },
+    { to: "/search", label: lang === "ta" ? "தேடல்" : "Search", icon: Search },
+    { to: "/stations", label: lang === "ta" ? "வழக்குகள்" : "Cases", icon: Building2 },
   ];
-  const activeTabIdx = tabs.findIndex((x) => isActivePath(loc.pathname, x.to));
-  const sideW = collapsed ? "lg:w-[76px]" : "lg:w-[272px]";
+  const activeTabIdx = mobileTabs.findIndex((x) => isActivePath(loc.pathname, x.to));
+  const sideW = collapsed ? "lg:w-[72px]" : "lg:w-[252px]";
+
+  const renderSideLink = (item: NavItem) => {
+    const Icon = item.icon;
+    const active = isActivePath(loc.pathname, item.to);
+    const lbl = lang === "ta" ? item.labelTa : item.label;
+    return (
+      <NavLink
+        key={item.to}
+        to={item.to}
+        title={collapsed ? lbl : undefined}
+        className={`nav-link-item group flex items-center ${collapsed ? "justify-center h-11" : "justify-between gap-2 h-10 px-3"} rounded-[10px] text-[13.5px] font-medium ${
+          active ? "is-active bg-white/12 text-white font-semibold" : "text-white/75 hover:bg-white/[0.06] hover:text-white"
+        }`}
+      >
+        <span className="flex items-center gap-3 min-w-0">
+          <Icon className={`w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? "text-[#D4A23C]" : "text-white/60"}`} />
+          {!collapsed && <span className="truncate">{lbl}</span>}
+        </span>
+        {!collapsed && (
+          <span className="flex items-center gap-1.5 shrink-0">
+            {!!item.count && (
+              <span key={item.count} className={`anim-badge px-1.5 min-w-[20px] h-5 rounded-full text-[10.5px] font-bold tabular-nums flex items-center justify-center ${COUNT_TONE_CLASS[item.countTone || "slate"]}`}>
+                {item.count > 99 ? "99+" : item.count}
+              </span>
+            )}
+            {item.restricted && <Lock className="w-3.5 h-3.5 text-[#F5B5B5]" aria-label="Restricted for your role" />}
+          </span>
+        )}
+      </NavLink>
+    );
+  };
 
   return (
     <div className="min-h-[100dvh] bg-[#F6F5F0]">
@@ -334,88 +372,54 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <TnpShieldMark className="w-9 h-9" />
           {!collapsed && (
             <div className="min-w-0 anim-fade-in">
-              <div className="text-[16px] font-bold leading-none tracking-tight">{t("brand")}</div>
-              <div className="text-[11px] text-[#D4A23C] mt-1 truncate">TN Police · Cyber Crime Wing</div>
+              <div className="text-[15.5px] font-bold leading-none tracking-tight">{t("brand")}</div>
+              <div className="text-[11px] text-[#D4A23C] mt-1 truncate">TN Police Cyber Crime</div>
             </div>
           )}
         </div>
 
-        <nav className="flex-1 overflow-y-auto scroll-thin py-3 px-2.5 space-y-5" aria-label="Primary">
-          {navGroups.map((grp) => (
-            <div key={grp.group}>
-              {!collapsed ? (
-                <div className="px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white/45">{grp.group}</div>
-              ) : (
-                <div className="mx-3 mb-1.5 h-px bg-white/10" />
-              )}
-              <div className="space-y-0.5">
-                {grp.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActivePath(loc.pathname, item.to);
-                  return (
-                    <div key={item.to}>
-                      <NavLink
-                        to={item.to}
-                        title={collapsed ? item.label : undefined}
-                        className={`nav-link-item group flex items-center ${collapsed ? "justify-center h-11" : "justify-between gap-2 h-10 px-3"} rounded-[10px] text-[13.5px] font-medium ${
-                          active ? "is-active bg-white/10 text-white font-semibold" : "text-white/75 hover:bg-white/[0.06] hover:text-white"
-                        }`}
-                      >
-                        <span className="flex items-center gap-3 min-w-0">
-                          <Icon className={`w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? "text-[#D4A23C]" : "text-white/60"}`} />
-                          {!collapsed && <span className="truncate">{item.label}</span>}
-                        </span>
-                        {!collapsed && (
-                          <span className="flex items-center gap-1.5 shrink-0">
-                            {!!item.count && (
-                              <span key={item.count} className={`anim-badge px-1.5 min-w-[20px] h-5 rounded-full text-[10.5px] font-bold tabular-nums flex items-center justify-center ${COUNT_TONE_CLASS[item.countTone || "slate"]}`}>
-                                {item.count > 99 ? "99+" : item.count}
-                              </span>
-                            )}
-                            {item.restricted && <Lock className="w-3.5 h-3.5 text-[#F5B5B5]" aria-label="Restricted for your role" />}
-                          </span>
-                        )}
-                      </NavLink>
-                      {!collapsed && item.children && (
-                        <div className={`sub-reveal ${active ? "open" : ""}`} aria-hidden={!active}>
-                          <div>
-                            <div className="ml-[22px] mt-0.5 mb-1 pl-3 border-l border-white/10 space-y-0.5">
-                              {item.children.map((ch) => {
-                                const subActive = `${loc.pathname}${loc.search}` === ch.to;
-                                return (
-                                  <NavLink
-                                    key={ch.to}
-                                    to={ch.to}
-                                    tabIndex={active ? 0 : -1}
-                                    className={`flex items-center justify-between gap-2 h-8 px-2.5 rounded-[8px] text-[12.5px] ${
-                                      subActive ? "bg-white/10 text-[#D4A23C] font-semibold" : "text-white/60 hover:text-white hover:bg-white/[0.05]"
-                                    }`}
-                                  >
-                                    <span className="truncate">{ch.label}</span>
-                                    {!!ch.count && (
-                                      <span className={`px-1.5 rounded-full text-[10px] font-bold tabular-nums ${ch.tone === "red" ? "bg-[#9B1C1C] text-white" : ch.tone === "amber" ? "bg-[#D4A23C] text-[#0B1F3A]" : "bg-white/15"}`}>{ch.count}</span>
-                                    )}
-                                  </NavLink>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+        <nav className="flex-1 overflow-y-auto scroll-thin py-4 px-2.5 space-y-4" aria-label="Primary">
+          {/* 6 Core Items */}
+          <div className="space-y-1">{nav.primary.map(renderSideLink)}</div>
+
+          {/* Collapsible More Tools */}
+          <div className="pt-3 border-t border-white/10">
+            {!collapsed ? (
+              <button
+                type="button"
+                onClick={() => setSidebarMoreOpen((v) => !v)}
+                aria-expanded={sidebarMoreOpen}
+                className="w-full h-9 px-3 rounded-[10px] flex items-center justify-between text-[12px] font-semibold uppercase tracking-[0.08em] text-white/55 hover:text-white hover:bg-white/[0.05]"
+              >
+                <span>{lang === "ta" ? "கூடுதல் கருவிகள்" : "More Tools"}</span>
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${sidebarMoreOpen ? "rotate-180" : ""}`} />
+              </button>
+            ) : (
+              <div className="mx-3 mb-2 h-px bg-white/10" />
+            )}
+
+            <div className={`sub-reveal ${sidebarMoreOpen || collapsed ? "open" : ""}`}>
+              <div>
+                <div className="space-y-0.5 mt-1">{nav.more.map(renderSideLink)}</div>
               </div>
             </div>
-          ))}
+          </div>
         </nav>
 
-        <div className="shrink-0 p-3 border-t border-white/10">
+        <div className="shrink-0 p-3 border-t border-white/10 space-y-1">
+          <NavLink
+            to="/help"
+            title={collapsed ? "Help & Guides" : undefined}
+            className={`flex items-center ${collapsed ? "justify-center h-10" : "gap-3 h-10 px-3"} rounded-[10px] text-[13px] font-medium text-white/75 hover:bg-white/[0.06] hover:text-white`}
+          >
+            <CircleHelp className="w-[18px] h-[18px] text-[#D4A23C] shrink-0" />
+            {!collapsed && <span>{lang === "ta" ? "உதவி & வழிகாட்டி" : "Help & Guides"}</span>}
+          </NavLink>
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className={`w-full h-10 rounded-[10px] flex items-center ${collapsed ? "justify-center" : "gap-3 px-3"} text-[13px] text-white/70 hover:bg-white/[0.06] hover:text-white`}
+            className={`w-full h-10 rounded-[10px] flex items-center ${collapsed ? "justify-center" : "gap-3 px-3"} text-[13px] text-white/60 hover:bg-white/[0.06] hover:text-white`}
           >
             {collapsed ? <PanelLeftOpen className="w-[18px] h-[18px]" /> : <PanelLeftClose className="w-[18px] h-[18px]" />}
             {!collapsed && <span>Collapse</span>}
@@ -424,50 +428,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* ============================ Main ============================ */}
-      <div className={`flex min-h-[100dvh] flex-col transition-[padding] duration-300 ease-[var(--ease-out)] ${collapsed ? "lg:pl-[76px]" : "lg:pl-[272px]"}`}>
-        {/* ----------------------------- Topbar ----------------------------- */}
+      <div className={`flex min-h-[100dvh] flex-col transition-[padding] duration-300 ease-[var(--ease-out)] ${collapsed ? "lg:pl-[72px]" : "lg:pl-[252px]"}`}>
+        {/* ----------------------------- Clean Topbar ----------------------------- */}
         <header className={`sticky top-0 ${profileOpen || notifOpen ? "z-50" : "z-30"} h-[var(--topbar-h)] safe-top box-content`}>
-          <div className="absolute inset-0 bg-white/90 backdrop-blur-md border-b border-[#E4E0D4] pointer-events-none" aria-hidden="true" />
+          <div className="absolute inset-0 bg-white/95 backdrop-blur-md border-b border-[#E4E0D4] pointer-events-none" aria-hidden="true" />
           <div className="relative h-full px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <TnpShieldMark className="w-9 h-9 lg:hidden" />
-              <div className="min-w-0">
-                <div className="hidden sm:flex items-center gap-1.5 text-[11.5px] text-[#6B7280] leading-none">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: routeMeta.accentHex }} aria-hidden="true" />
-                  <span className="truncate">{routeMeta.section}</span>
-                  <ChevronRight className="w-3 h-3 shrink-0" aria-hidden="true" />
-                </div>
-                <div key={routeMeta.title} className="anim-fade-in text-[15px] sm:text-[17px] font-bold text-[#0B1F3A] leading-tight truncate sm:mt-0.5">
-                  {routeMeta.title}
-                </div>
+              <div key={routeMeta.title} className="anim-fade-in text-[16px] sm:text-[18px] font-bold text-[#0B1F3A] leading-tight truncate">
+                {routeMeta.title}
               </div>
             </div>
 
-            <div ref={actionsRef} className="relative flex items-center gap-0.5 sm:gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={() => navigate("/search")}
-                className="hidden md:flex items-center gap-2 h-10 pl-3 pr-2 mr-1 rounded-full bg-[#F1EFE7] text-[13px] text-[#6B7280] hover:bg-[#EAE6D8] w-[220px] lg:w-[260px]"
-                aria-label="Search indicators (Ctrl+K)"
-              >
-                <Search className="w-4 h-4" aria-hidden="true" />
-                <span className="flex-1 text-left">Search phone, UPI, URL…</span>
-                <kbd className="mono text-[10.5px] px-1.5 py-0.5 rounded-md bg-white border border-[#DDD9CE]">Ctrl K</kbd>
-              </button>
-              <IconBtn className="md:hidden" onClick={() => navigate("/search")} aria-label="Search">
-                <Search className="w-[19px] h-[19px]" />
-              </IconBtn>
-
-              {istClock && (
-                <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-8 mr-1 rounded-full text-[12px] mono tabular-nums text-[#374151] bg-[#F1EFE7]">
-                  <span className="w-1.5 h-1.5 bg-[#1F7A45] live-dot" aria-hidden="true" />
-                  {istClock}
-                </span>
-              )}
-
-              <IconBtn onClick={() => navigate("/messages")} badge={unread} aria-label={`Internal messages (${unread} unread)`}>
-                <MessageSquare className="w-[19px] h-[19px]" />
-              </IconBtn>
+            <div ref={actionsRef} className="relative flex items-center gap-1 shrink-0">
               <IconBtn
                 aria-expanded={notifOpen}
                 aria-label={`Alerts (${notifUnread} unread)`}
@@ -491,17 +464,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   setProfileOpen((v) => !v);
                   setNotifOpen(false);
                 }}
-                className="ml-1 h-10 pl-1 pr-1 sm:pr-3 rounded-full inline-flex items-center gap-2 border border-[#E4E0D4] hover:border-[#D4A23C] aria-expanded:border-[#D4A23C] aria-expanded:bg-[#FDF8EC]"
+                className="ml-0.5 h-10 pl-1 pr-1 sm:pr-3 rounded-full inline-flex items-center gap-2 border border-[#E4E0D4] hover:border-[#D4A23C] aria-expanded:border-[#D4A23C] aria-expanded:bg-[#FDF8EC]"
               >
                 <span className="w-8 h-8 rounded-full bg-[#0B1F3A] text-[#D4A23C] font-bold text-[12px] inline-flex items-center justify-center">{initials}</span>
-                <span className="hidden sm:block text-left leading-tight max-w-[120px]">
+                <span className="hidden sm:block text-left leading-tight max-w-[130px]">
                   <span className="block text-[12.5px] font-bold text-[#0B1F3A] truncate">{user?.full_name?.split(" ").slice(0, 2).join(" ")}</span>
                   <span className="block text-[10.5px] text-[#6B7280] truncate">{userDesignation}</span>
                 </span>
                 <ChevronDown className={`hidden sm:block w-4 h-4 text-[#6B7280] transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`} aria-hidden="true" />
               </button>
 
-              {/* Alerts */}
+              {/* Alerts Popover */}
               {notifOpen && (
                 <Popover label="Recent alerts" onClose={() => setNotifOpen(false)}>
                   <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-[#EDEAE0]">
@@ -523,7 +496,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </div>
                   <div className="overflow-y-auto overscroll-contain scroll-thin divide-y divide-[#F0EDE3]">
                     {notifs.length === 0 ? (
-                      <p className="p-6 text-center text-[13px] text-[#6B7280]">You're all caught up.</p>
+                      <p className="p-6 text-center text-[13px] text-[#6B7280]">No new alerts.</p>
                     ) : (
                       notifs.slice(0, 8).map((n, i) => {
                         const sev = n.severity === "CRITICAL" ? "bg-[#9B1C1C]" : n.severity === "WARN" ? "bg-[#D4A23C]" : "bg-[#1F7A45]";
@@ -560,7 +533,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Popover>
               )}
 
-              {/* Profile */}
+              {/* Profile Popover */}
               {profileOpen && (
                 <Popover label="Officer profile and settings" width="sm:w-[340px]" onClose={() => setProfileOpen(false)}>
                   <div className="overflow-y-auto overscroll-contain scroll-thin">
@@ -576,15 +549,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </div>
 
                     <div className="px-5 py-3.5 border-b border-[#EDEAE0] space-y-2.5">
-                      <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">Active role</div>
-                      <p className="text-[12.5px] text-[#4B5563] leading-snug">{currentAccount?.accessSummary || "Full access to investigate cases and draft notices."}</p>
+                      <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#6B7280]">Switch Demo Role</div>
                       <button type="button" onClick={() => setShowAllUsers((v) => !v)} className="text-[12.5px] font-semibold text-[#0B1F3A] hover:underline inline-flex items-center gap-1" aria-expanded={showAllUsers}>
-                        Switch demo officer ({DEMO_ACCOUNTS_CATALOG.length})
+                        Choose another officer ({DEMO_ACCOUNTS_CATALOG.length})
                         <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${showAllUsers ? "rotate-180" : ""}`} />
                       </button>
                       <div className={`sub-reveal ${showAllUsers ? "open" : ""}`}>
                         <div>
-                          <div className="max-h-[220px] overflow-y-auto scroll-thin space-y-2.5 pt-1">
+                          <div className="max-h-[210px] overflow-y-auto scroll-thin space-y-2.5 pt-1">
                             {DEMO_CATEGORIES.map((cat) => (
                               <div key={cat}>
                                 <div className="text-[10.5px] font-bold uppercase tracking-wider text-[#8B8A82] mb-1">{cat}</div>
@@ -639,8 +611,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <Play className="w-4 h-4 text-[#926212]" /> Start guided tour (7 steps)
                       </button>
                       {[
-                        { icon: CircleHelp, label: "Help centre & glossary", to: "/help" },
-                        { icon: ShieldCheck, label: "Audit & settings", to: "/admin" },
+                        { icon: CircleHelp, label: "Help & visual guides", to: "/help" },
+                        { icon: ShieldCheck, label: "Activity log & settings", to: "/admin" },
                       ].map((r) => (
                         <button
                           key={r.to}
@@ -676,10 +648,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         {/* ----------------------------- Content ----------------------------- */}
-        <main id="main-content" className="flex-1 w-full max-w-[1440px] mx-auto min-w-0 px-3 sm:px-5 lg:px-6 pt-4 pb-[calc(var(--bottomnav-h)+1.5rem)] lg:pb-8">
+        <main id="main-content" className="flex-1 w-full max-w-[1360px] mx-auto min-w-0 px-3 sm:px-5 lg:px-6 pt-4 pb-[calc(var(--bottomnav-h)+1.5rem)] lg:pb-8">
           {!bannerHidden && (
             <div className="mb-4 flex items-start gap-2 rounded-[12px] bg-[#FDF8EC] border border-[#EBD9A8] px-3.5 py-2 text-[12px] font-medium text-[#6B4A0C] anim-fade-in">
-              <span className="flex-1 leading-snug">{IS_STATIC_DEMO ? "Static preview: synthetic client-side demo only. The live API and database stay on-premise." : t("demoBanner")}</span>
+              <span className="flex-1 leading-snug">{IS_STATIC_DEMO ? "Demo preview using sample data only — no real victim or police records." : t("demoBanner")}</span>
               <button
                 type="button"
                 aria-label="Dismiss notice"
@@ -705,23 +677,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </footer>
       </div>
 
-      {/* ======================= Mobile bottom nav ======================= */}
+      {/* ======================= 4-Tab Mobile Bottom Nav ======================= */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E4E0D4] safe-bottom" aria-label="Mobile navigation">
-        <div className="relative grid grid-cols-5 h-[var(--bottomnav-h)]">
+        <div className="relative grid grid-cols-4 h-[var(--bottomnav-h)]">
           {activeTabIdx >= 0 && (
             <span
               aria-hidden="true"
-              className="nav-indicator absolute top-0 h-[3px] w-1/5 px-[18px]"
+              className="nav-indicator absolute top-0 h-[3px] w-1/4 px-[22px]"
               style={{ transform: `translateX(${activeTabIdx * 100}%)` }}
             >
               <span className="block h-full w-full rounded-b-full bg-[#D4A23C]" />
             </span>
           )}
-          {tabs.map((tab, i) => {
+          {mobileTabs.map((tab, i) => {
             const Icon = tab.icon;
             const active = i === activeTabIdx;
             return (
-              <NavLink key={tab.to} to={tab.to} className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${active ? "text-[#0B1F3A]" : "text-[#6B7280]"}`}>
+              <NavLink key={tab.to} to={tab.to} className={`flex flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold ${active ? "text-[#0B1F3A]" : "text-[#6B7280]"}`}>
                 <span className={`w-12 h-7 rounded-full inline-flex items-center justify-center transition-all duration-300 ease-[var(--ease-spring)] ${active ? "bg-[#0B1F3A] text-[#D4A23C] scale-100" : "scale-95"}`}>
                   <Icon className="w-[19px] h-[19px]" />
                 </span>
@@ -729,7 +701,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </NavLink>
             );
           })}
-          <button type="button" onClick={() => setMoreOpen(true)} aria-label="Open more menu" aria-expanded={moreOpen} className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[#6B7280]">
+          <button type="button" onClick={() => setMoreOpen(true)} aria-label="Open more menu" aria-expanded={moreOpen} className="flex flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold text-[#6B7280]">
             <span className="w-12 h-7 rounded-full inline-flex items-center justify-center scale-95">
               <Menu className="w-[19px] h-[19px]" />
             </span>
@@ -738,31 +710,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      {/* ========================= Mobile More sheet ========================= */}
+      {/* ========================= Mobile More Sheet ========================= */}
       {moreOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="All modules">
+        <div className="lg:hidden fixed inset-0 z-50 flex items-end" role="dialog" aria-modal="true" aria-label="All tools">
           <div className="absolute inset-0 bg-[#071528]/60 anim-fade-in" onClick={() => setMoreOpen(false)} aria-hidden="true" />
-          <div className="relative w-full max-h-[88dvh] overflow-y-auto overscroll-contain scroll-thin bg-[#F6F5F0] rounded-t-[24px] safe-bottom [animation:sheet-in_360ms_var(--ease-out)]">
+          <div className="relative w-full max-h-[86dvh] overflow-y-auto overscroll-contain scroll-thin bg-[#F6F5F0] rounded-t-[24px] safe-bottom [animation:sheet-in_360ms_var(--ease-out)]">
             <div className="sticky top-0 z-10 bg-[#F6F5F0] pt-2 pb-3 px-4">
               <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#D3CFC2]" aria-hidden="true" />
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="w-11 h-11 rounded-full bg-[#0B1F3A] text-[#D4A23C] font-bold inline-flex items-center justify-center shrink-0">{initials}</span>
-                  <div className="min-w-0">
-                    <div className="font-bold text-[#0B1F3A] truncate">{user?.full_name}</div>
-                    <div className="text-[12px] text-[#4B5563] truncate">{userDesignation} · {user?.station_name}</div>
-                  </div>
-                </div>
-                <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close menu" className="w-11 h-11 rounded-full bg-white border border-[#E4E0D4] inline-flex items-center justify-center shrink-0">
+                <div className="font-bold text-[16px] text-[#0B1F3A]">{lang === "ta" ? "அனைத்து கருவிகள்" : "All Tools"}</div>
+                <button type="button" onClick={() => setMoreOpen(false)} aria-label="Close menu" className="w-10 h-10 rounded-full bg-white border border-[#E4E0D4] inline-flex items-center justify-center shrink-0">
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            <div className="px-4 pb-4 space-y-5">
-              {navGroups.map((grp, gi) => (
-                <section key={grp.group} className="anim-fade-up" style={{ animationDelay: `${gi * 45}ms` }}>
-                  <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#6B7280] mb-2 px-1">{grp.group}</h2>
+            <div className="px-4 pb-5 space-y-5">
+              {[
+                { title: lang === "ta" ? "முக்கிய கருவிகள்" : "Core Tools", items: nav.primary },
+                { title: lang === "ta" ? "கூடுதல் கருவிகள்" : "More Tools", items: nav.more },
+              ].map((grp) => (
+                <section key={grp.title}>
+                  <h2 className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#6B7280] mb-2 px-1">{grp.title}</h2>
                   <div className="grid grid-cols-3 gap-2">
                     {grp.items.map((item) => {
                       const Icon = item.icon;
@@ -771,7 +740,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <NavLink
                           key={item.to}
                           to={item.to}
-                          className={`relative min-h-[84px] rounded-[14px] border p-2 flex flex-col items-center justify-center gap-1.5 text-center text-[12px] font-semibold ${
+                          className={`relative min-h-[82px] rounded-[14px] border p-2 flex flex-col items-center justify-center gap-1.5 text-center text-[12px] font-semibold ${
                             active ? "bg-[#0B1F3A] border-[#0B1F3A] text-white" : "bg-white border-[#E4E0D4] text-[#0B1F3A] active:bg-[#EDEAE0]"
                           }`}
                         >
@@ -793,18 +762,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Button variant="secondary" onClick={() => { setMoreOpen(false); navigate("/help"); }}>
                   <CircleHelp className="w-4 h-4" /> Help
                 </Button>
-                <Button variant="secondary" onClick={() => { setMoreOpen(false); lock(); }}>
-                  <Lock className="w-4 h-4" /> Lock
-                </Button>
-                <Button variant="danger" onClick={logout}>
-                  <LogOut className="w-4 h-4" /> {t("signOut")}
-                </Button>
               </div>
-              <p className="text-[11px] text-[#6B7280] leading-snug">{t("disclaimer")}</p>
             </div>
           </div>
         </div>
       )}
+
       {/* ========================= Interactive Guided Tour ========================= */}
       <GuidedTour open={tourOpen} stepIndex={tourStep} onStepChange={setTourStep} onClose={() => setTourOpen(false)} />
     </div>

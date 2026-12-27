@@ -74,7 +74,7 @@ export function Panel({
   className = "",
 }: {
   title?: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   action?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
@@ -329,5 +329,57 @@ export function EmptyState({ title, description, action }: { title: string; desc
       <p className="text-[13px] text-[#4B5563] max-w-md mx-auto">{description}</p>
       {action && <div className="pt-2">{action}</div>}
     </div>
+  );
+}
+
+/** Plain-language explainer banner for non-technical officers. */
+export function PageGuide({
+  title = "What you can do here",
+  summary,
+  action,
+}: {
+  title?: string;
+  summary: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-[14px] bg-[#EEF3F9] border border-[#C9D8EC] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="flex items-start gap-2.5 min-w-0">
+        <Info className="w-4 h-4 text-[#0B1F3A] shrink-0 mt-0.5" aria-hidden="true" />
+        <div className="text-[13px] text-[#1E3A5F] leading-snug">
+          <strong className="font-bold text-[#0B1F3A]">{title}: </strong>
+          {summary}
+        </div>
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
+  );
+}
+
+/** Inline plain-language explanation on hover or tap for technical/police terms. */
+export function TermHint({ term, meaning }: { term: string; meaning: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-block">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        onBlur={() => setOpen(false)}
+        aria-expanded={open}
+        title={meaning}
+        className="inline border-b border-dashed border-[#926212] text-[#0B1F3A] font-semibold hover:text-[#926212] px-0.5"
+      >
+        {term}
+      </button>
+      {open && (
+        <span
+          role="tooltip"
+          className="anim-pop absolute left-0 bottom-full mb-1.5 z-40 w-[230px] rounded-[10px] bg-[#0B1F3A] text-white text-[12px] font-normal leading-snug p-2.5 shadow-[var(--shadow-3)] text-left"
+        >
+          <strong className="block text-[#D4A23C] text-[11px] uppercase tracking-wide mb-0.5">{term}</strong>
+          {meaning}
+        </span>
+      )}
+    </span>
   );
 }

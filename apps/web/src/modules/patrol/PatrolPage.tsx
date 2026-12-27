@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Bot, CircleHelp, Download, FileCheck2, Globe, Play, RefreshCw, ShieldAlert, Sliders, Upload } from "lucide-react";
 import { apiDownload, apiFetch, getClientSurface } from "../../lib/api";
 import { useAuth } from "../../core/AuthContext";
-import { Button, EmptyState, HashBadge, Panel, StatusBadge } from "../../components/ui/Primitives";
+import { Button, EmptyState, HashBadge, PageGuide, Panel, StatusBadge, TermHint } from "../../components/ui/Primitives";
 
 type PatrolTab = "queue" | "patrol" | "import" | "indicators" | "graph" | "notices" | "rules" | "alerts";
 
@@ -211,32 +211,40 @@ export function PatrolPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-[22px] font-bold text-[#0B1F3A]">P1 · Cyber Patrolling & Digital Intelligence</h1>
-          <p className="text-[13px] text-[#4B5563]">Zone A · Passive capture · Human verification mandatory before Sec 79(3)(b) draft</p>
+          <h1 className="text-[22px] sm:text-[24px] font-bold text-[#0B1F3A] tracking-tight">Check Suspicious Websites &amp; Complaints</h1>
+          <p className="text-[13px] text-[#4B5563] mt-0.5">
+            Passive website review · Officer verification is mandatory before drafting a{" "}
+            <TermHint term="Section 79(3)(b)" meaning="IT Act provision used by authorised police officers to request unlawful content takedown from intermediaries." /> notice.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2 items-center">
-          <Link to="/help?cat=cyber-patrolling" className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 rounded-[6px] border border-[#CBD5E1] bg-white text-[12px] font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF]">
-            <CircleHelp className="w-3.5 h-3.5" aria-hidden="true" /> P1 Guide
+          <Link to="/help?category=cyber-patrolling" className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-[#D3CFC2] bg-white text-[12.5px] font-semibold text-[#0B1F3A] hover:bg-[#EDEAE0]">
+            <CircleHelp className="w-3.5 h-3.5 text-[#926212]" aria-hidden="true" /> How to use
           </Link>
           <Button variant="secondary" size="sm" onClick={() => apiDownload("/api/a/export?format=csv", "tnciip_patrol.csv")}>
-            <Download className="w-4 h-4" aria-hidden="true" /> CSV
+            <Download className="w-4 h-4" aria-hidden="true" /> Export CSV
           </Button>
           <Button variant="secondary" size="sm" onClick={() => apiDownload("/api/a/export?format=xlsx", "tnciip_patrol.xlsx")}>
-            <Download className="w-4 h-4" aria-hidden="true" /> XLSX
+            <Download className="w-4 h-4" aria-hidden="true" /> Export Excel
           </Button>
         </div>
       </div>
 
+      <PageGuide
+        title="How to verify a website"
+        summary="1) Tap any suspicious website in the list below to see why it was flagged. 2) Enter your remarks and confirm or dismiss it. 3) Only after officer confirmation can a takedown notice draft be generated."
+      />
+
       <div className="tab-strip" role="tablist">
         {(
           [
-            ["queue", `Domains (${domains.length})`],
-            ["patrol", "6-Agent Patrol"],
-            ["import", `NCRP (${complaints.length})`],
-            ["indicators", `IOC Explorer (${indicators.length})`],
-            ["graph", `Infra Graph (${graph.nodes.length})`],
-            ["notices", `Notices §79(3)(b) (${notices.length})`],
-            ["rules", "Scoring Rules"],
+            ["queue", `Websites to Verify (${domains.length})`],
+            ["patrol", "Run Auto Scan"],
+            ["import", `Import Complaints (${complaints.length})`],
+            ["indicators", `Phones & Links (${indicators.length})`],
+            ["graph", `Link Map (${graph.nodes.length})`],
+            ["notices", `Draft Notices (${notices.length})`],
+            ["rules", "Risk Rules"],
             ["alerts", `Alerts (${alerts.length})`],
           ] as const
         ).map(([k, lbl]) => (

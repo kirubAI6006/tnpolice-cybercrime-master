@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { AlertTriangle, ArrowRight, Building, GitBranch, IndianRupee, Scale, ShieldAlert } from "lucide-react";
 import { apiFetch } from "../lib/api";
-import { Button, Panel, StatusBadge } from "../components/ui/Primitives";
+import { Button, PageGuide, Panel, StatusBadge, TermHint } from "../components/ui/Primitives";
 import { TrailActionsBar } from "./TrailActionsBar";
 import { HoldRecoveryWorkspace } from "./HoldRecoveryWorkspace";
 import { MoneyTrailIntelPanels } from "./MoneyTrailIntelPanels";
@@ -118,13 +118,13 @@ interface FinData {
 }
 
 const LAYER_LABELS: Record<number, string> = {
-  0: "L0 · ORIGIN",
-  1: "L1 · ENTRY / MULE",
-  2: "L2 · SPLIT / HOLD",
-  3: "L3 · AGGREGATION",
-  4: "L4 · EXIT / CASHOUT",
-  5: "L5 · DOWNSTREAM",
-  6: "L6 · TERMINAL",
+  0: "STEP 0 · VICTIM",
+  1: "STEP 1 · FIRST ACCOUNT",
+  2: "STEP 2 · SPLIT / HOLD",
+  3: "STEP 3 · COMBINED",
+  4: "STEP 4 · CASH / EXIT",
+  5: "STEP 5 · FURTHER",
+  6: "STEP 6 · FINAL",
 };
 
 function statusStroke(status: string, isCycle: boolean, isRev: boolean): string {
@@ -271,9 +271,9 @@ export function FinancialTrailPage() {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h1 className="text-[20px] font-bold text-[#0B1F3A]">Crime Origin-to-Destination Layer Trail (FR-FIN-01..12)</h1>
-          <p className="text-[13px] text-[#4B5563]">
-            Trace any shared crime from <strong>Layer 0 Origin</strong> → every split, mule, escrow, cycle → <strong>where it is heading or stopped</strong>
+          <h1 className="text-[22px] sm:text-[24px] font-bold text-[#0B1F3A] tracking-tight">Trace Stolen Money (Step-by-Step)</h1>
+          <p className="text-[13px] text-[#4B5563] mt-0.5">
+            Follow victim funds from the first payment through every <TermHint term="UPI / VPA" meaning="Unified Payments Interface handle (e.g. name@okbank) used to transfer money." />, bank account, ATM, or <TermHint term="VDA / Crypto" meaning="Virtual Digital Asset or cryptocurrency wallet transfer." /> exit.
           </p>
         </div>
         {cases.length > 0 && (
@@ -287,6 +287,11 @@ export function FinancialTrailPage() {
           </select>
         )}
       </div>
+
+      <PageGuide
+        title="How to read this screen"
+        summary="Tap any account box in the diagram below to highlight where that money came from and where it went. Reported victim loss is counted once (no double counting). This tool helps draft bank requests — it never freezes accounts automatically."
+      />
 
       {err && <div className="rounded-[6px] border border-[#FECACA] bg-[#FEF2F2] text-[#9B1C1C] px-3 py-2 text-[13px]" role="alert">{err}</div>}
       {caseId && <TrailActionsBar caseId={caseId} onUpdated={() => setRefreshTick((n) => n + 1)} />}
