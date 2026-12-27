@@ -68,11 +68,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   });
   const [online, setOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [autoLockMins, setAutoLockMins] = useState<number>(30);
+  const [istClock, setIstClock] = useState<string>("");
   const headerActionsRef = React.useRef<HTMLDivElement>(null);
   const loc = useLocation();
   const routeMeta = resolveRouteMeta(loc.pathname);
   const currentAccount = DEMO_ACCOUNTS_CATALOG.find((a) => a.email === user?.username);
   const userDesignation = currentAccount?.label || user?.role.replace(/_/g, " ") || "Officer";
+
+  React.useEffect(() => {
+    const fmt = () =>
+      new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      }).format(new Date()) + " IST";
+    setIstClock(fmt());
+    const id = window.setInterval(() => setIstClock(fmt()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const refreshNotifs = React.useCallback(() => {
     apiFetch<{ unread_count: number; notifications: HeaderNotif[] }>("/api/core/notifications")
@@ -588,6 +604,47 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </div>
             </div>
             <div ref={headerActionsRef} className="relative flex items-center gap-1.5 sm:gap-2 shrink-0">
+              {/* Live IST Clock (Gokul Kaval Header Parity) */}
+              {istClock && (
+                <span className="hidden xl:inline-flex items-center px-2 py-1 rounded-[6px] border border-[#2B4B77] bg-[#08172B] font-mono text-[11px] text-[#93C5FD] tabular-nums">
+                  {istClock}
+                </span>
+              )}
+
+              {/* Quick IO / Admin Role Segmented Switcher (Gokul FR-1.2 & FR-1.3) */}
+              <div
+                role="group"
+                aria-label="Quick role switcher"
+                className="hidden xl:inline-flex items-center rounded-[6px] border border-[#2B4B77] bg-[#08172B] p-0.5 text-[11px] font-semibold"
+              >
+                {(
+                  [
+                    { email: "io@demo.local", short: "IO", match: user?.role === "INVESTIGATING_OFFICER" },
+                    { email: "admin@demo.local", short: "Admin", match: user?.role === "ADMIN" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.email}
+                    type="button"
+                    disabled={switchingUser !== null}
+                    onClick={async () => {
+                      if (user?.username === opt.email) return;
+                      setSwitchingUser(opt.email);
+                      try {
+                        await login(opt.email, DEMO_PASSWORD_VALUE);
+                      } finally {
+                        setSwitchingUser(null);
+                      }
+                    }}
+                    className={`px-2 py-1 rounded-[4px] transition ${
+                      opt.match ? "bg-[#D4A23C] text-[#0B1F3A] font-bold" : "text-[#CBD5E1] hover:text-white"
+                    }`}
+                  >
+                    {opt.short}
+                  </button>
+                ))}
+              </div>
+
               {/* Internal Messages link */}
               <NavLink
                 to="/messages"
@@ -645,7 +702,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <CircleHelp className="w-4 h-4 text-[#D4A23C]" aria-hidden="true" />
               </NavLink>
 
-              {/* User Profile: Icon on mobile, Name + Designation + Hover Help Dossier on sm+ */}
+              {/* User Profile (Gokul Kaval style): Name + Designation + Badge + Hover Dossier + Lock/Exit */}
               <div className="inline-flex items-stretch rounded-[6px] border border-[#D4A23C]/70 bg-[#132F56] text-white">
                 <button
                   type="button"
@@ -658,9 +715,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className="min-h-[38px] min-w-[38px] sm:min-w-0 sm:px-2.5 lg:min-h-[36px] inline-flex items-center justify-center gap-2 hover:bg-[#1A3F73] rounded-l-[5px]"
                 >
                   <User className="w-4 h-4 text-[#D4A23C] shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:flex flex-col items-start text-left leading-tight max-w-[148px]">
+                  <span className="hidden sm:flex flex-col items-start text-left leading-tight max-w-[158px]">
                     <span className="text-[12px] font-bold text-white truncate max-w-full">{user?.full_name}</span>
-                    <span className="text-[10px] font-medium text-[#D4A23C] truncate max-w-full">{userDesignation}</span>
+                    <span className="text-[10px] font-medium text-[#D4A23C] truncate max-w-full">
+                      {userDesignation} · {currentAccount?.badge || user?.role}
+                    </span>
                   </span>
                 </button>
 
@@ -693,6 +752,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         <dd className="font-mono text-[#111827]">{currentAccount?.badge || "TN-CCW-DEMO"}</dd>
                         <dt className="text-[#4B5563] font-semibold">Station</dt>
                         <dd className="font-mono text-[#111827]">{currentAccount?.station || user?.station_name || "TN-CCW"}</dd>
+                        <dt className="text-[#4B5563] font-semibold">Auto-Lock</dt>
+                        <dd className="font-mono text-[#111827]">{autoLockMins} min inactivity (FR-1.4)</dd>
                         <dt className="text-[#4B5563] font-semibold">Account</dt>
                         <dd className="font-mono text-[#4B5563] truncate">{user?.username}</dd>
                       </dl>
@@ -719,6 +780,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
               </div>
+
+              {/* Direct Lock & LogOut Controls (Gokul Kaval Header FR-1.4) */}
+              <button
+                type="button"
+                onClick={lock}
+                title="Lock Application Screen (FR-1.4)"
+                aria-label={t("lockScreen")}
+                className="hidden md:inline-flex items-center gap-1 min-h-[36px] px-2.5 rounded-[6px] border border-[#2B4B77] text-[#E2E8F0] text-[12px] font-semibold hover:bg-[#132F56]"
+              >
+                <Lock className="w-3.5 h-3.5 text-[#D4A23C]" aria-hidden="true" />
+                <span>Lock</span>
+              </button>
+              <button
+                type="button"
+                onClick={logout}
+                title="Sign out"
+                aria-label={t("signOut")}
+                className="hidden md:inline-flex items-center justify-center min-h-[36px] min-w-[36px] rounded-[6px] border border-[#7F1D1D] text-[#FECACA] hover:bg-[#9B1C1C] hover:text-white"
+              >
+                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
 
               {/* Alerts Dropdown Popover */}
               {notifOpen && (
@@ -810,9 +892,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </div>
                       <div className="min-w-0">
                         <div className="font-bold text-[13px] text-[#0B1F3A] break-words">{user?.full_name}</div>
-                        <div className="text-[11px] font-bold text-[#B47B1A]">{userDesignation} · {user?.role.replace(/_/g, " ")}</div>
+                        <div className="text-[11px] font-bold text-[#B47B1A]">{userDesignation} · {currentAccount?.badge || user?.role}</div>
                         <div className="text-[11px] text-[#4B5563] truncate">{user?.username} · {currentAccount?.station || user?.station_name}</div>
                       </div>
+                    </div>
+
+                    {/* Auto-lock Inactivity Timeout (Gokul FR-1.4) */}
+                    <div className="flex items-center justify-between gap-2 rounded-[6px] border border-[#EDEAE0] bg-[#FAF9F5] px-2.5 py-1.5 text-[11px]">
+                      <span className="font-semibold text-[#4B5563]">Auto-Lock Timeout (FR-1.4)</span>
+                      <select
+                        aria-label="Auto-lock timeout"
+                        value={autoLockMins}
+                        onChange={(e) => setAutoLockMins(Number(e.target.value))}
+                        className="rounded border border-[#DDD9CE] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0B1F3A]"
+                      >
+                        <option value={5}>5 min</option>
+                        <option value={15}>15 min</option>
+                        <option value={30}>30 min</option>
+                      </select>
                     </div>
 
                     {/* Demo User Switcher grouped by Category */}
