@@ -1,8 +1,9 @@
 # TN-CIIP — Implementation Status Register
 
-**Last Updated:** 25 December 2026  
+**Last Updated:** 27 December 2026  
 **Branch / Head:** `main` (`origin/main`)  
-**Verified Metrics:** `173` OpenAPI paths · `70` ORM tables · `78/78` pytest passing · `16` SPA routes (`0` broken links) · `11` Tamil-flower demo accounts · `4` append-only DB triggers
+**Verified Metrics:** `181` OpenAPI paths · `70` ORM tables · `80/80` pytest passing · `16` SPA routes (`0` broken links) · `11` Tamil-flower demo accounts · `4` append-only DB triggers  
+**Audit & Review Pack:** [AUDIT_ARCHITECTURE_CODE_REVIEW_PACK.md](AUDIT_ARCHITECTURE_CODE_REVIEW_PACK.md)
 
 ---
 

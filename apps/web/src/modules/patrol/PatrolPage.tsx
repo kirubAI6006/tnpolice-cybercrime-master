@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Download, FileCheck2, Globe, RefreshCw, ShieldAlert, Upload } from "lucide-react";
+import { Bot, CircleHelp, Download, FileCheck2, Globe, Play, RefreshCw, ShieldAlert, Sliders, Upload } from "lucide-react";
 import { apiDownload, apiFetch, getClientSurface } from "../../lib/api";
 import { useAuth } from "../../core/AuthContext";
 import { Button, EmptyState, HashBadge, Panel, StatusBadge } from "../../components/ui/Primitives";
 
-type PatrolTab = "queue" | "import" | "indicators" | "graph" | "notices" | "alerts";
+type PatrolTab = "queue" | "patrol" | "import" | "indicators" | "graph" | "notices" | "rules" | "alerts";
 
 export function PatrolPage() {
   const { user } = useAuth();
@@ -26,18 +26,23 @@ export function PatrolPage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [importing, setImporting] = useState(false);
+  const [patrolRun, setPatrolRun] = useState<any | null>(null);
+  const [patrolRunning, setPatrolRunning] = useState(false);
+  const [rulesCfg, setRulesCfg] = useState<any | null>(null);
+  const [savingRules, setSavingRules] = useState(false);
 
   const isMobileSurface = getClientSurface() === "MOBILE_PWA";
 
   const loadAll = async () => {
     try {
-      const [d, c, n, a, ind, g] = await Promise.all([
+      const [d, c, n, a, ind, g, rl] = await Promise.all([
         apiFetch<any>("/api/a/domains"),
         apiFetch<any>("/api/a/complaints"),
         apiFetch<any>("/api/a/notices"),
         apiFetch<any>("/api/a/monitor/alerts"),
         apiFetch<any>("/api/a/indicators"),
         apiFetch<any>("/api/a/graph"),
+        apiFetch<any>("/api/a/rules").catch(() => null),
       ]);
       setDomains(d.domains || []);
       setComplaints(c.complaints || []);
@@ -45,8 +50,44 @@ export function PatrolPage() {
       setAlerts(a.alerts || []);
       setIndicators(ind.indicators || []);
       setGraph(g || { nodes: [], edges: [] });
+      if (rl) setRulesCfg(rl);
     } catch (e: any) {
       setErr(e.message);
+    }
+  };
+
+  const runSixAgentPatrol = async () => {
+    setPatrolRunning(true);
+    setErr("");
+    setMsg("");
+    try {
+      const res = await apiFetch<any>("/api/a/patrol/run", { method: "POST" });
+      setPatrolRun(res);
+      setMsg("6-Agent Cyber Patrol Pipeline completed with audit trail entry.");
+      await loadAll();
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setPatrolRunning(false);
+    }
+  };
+
+  const saveScoringRules = async () => {
+    if (!rulesCfg) return;
+    setSavingRules(true);
+    setErr("");
+    setMsg("");
+    try {
+      const res = await apiFetch<any>("/api/a/rules", {
+        method: "PUT",
+        body: JSON.stringify(rulesCfg),
+      });
+      setMsg(`Scoring rules saved & ${res.recalculated_domains} domain(s) recalculated (M≥${res.thresholds.medium}, H≥${res.thresholds.high}, C≥${res.thresholds.critical}).`);
+      await loadAll();
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setSavingRules(false);
     }
   };
 
@@ -173,7 +214,10 @@ export function PatrolPage() {
           <h1 className="text-[22px] font-bold text-[#0B1F3A]">P1 · Cyber Patrolling & Digital Intelligence</h1>
           <p className="text-[13px] text-[#4B5563]">Zone A · Passive capture · Human verification mandatory before Sec 79(3)(b) draft</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 items-center">
+          <Link to="/help?cat=cyber-patrolling" className="inline-flex items-center gap-1.5 min-h-[34px] px-2.5 rounded-[6px] border border-[#CBD5E1] bg-white text-[12px] font-semibold text-[#1D4ED8] hover:bg-[#EFF6FF]">
+            <CircleHelp className="w-3.5 h-3.5" aria-hidden="true" /> P1 Guide
+          </Link>
           <Button variant="secondary" size="sm" onClick={() => apiDownload("/api/a/export?format=csv", "tnciip_patrol.csv")}>
             <Download className="w-4 h-4" aria-hidden="true" /> CSV
           </Button>
@@ -187,10 +231,12 @@ export function PatrolPage() {
         {(
           [
             ["queue", `Domains (${domains.length})`],
+            ["patrol", "6-Agent Patrol"],
             ["import", `NCRP (${complaints.length})`],
             ["indicators", `IOC Explorer (${indicators.length})`],
             ["graph", `Infra Graph (${graph.nodes.length})`],
             ["notices", `Notices §79(3)(b) (${notices.length})`],
+            ["rules", "Scoring Rules"],
             ["alerts", `Alerts (${alerts.length})`],
           ] as const
         ).map(([k, lbl]) => (
@@ -355,7 +401,15 @@ export function PatrolPage() {
       {tab === "import" && (
         <div className="space-y-4">
           {["PATROL_ANALYST", "SUPERVISOR"].includes(user?.role || "") && (
-            <Panel title="Upload Daily NCRP Export (CSV / XLSX)" subtitle="Columns: ncrp_ref, received_at, district, category, narrative">
+            <Panel
+              title="Upload Daily NCRP Export (CSV / XLSX)"
+              subtitle="Columns: ncrp_ref, received_at, district, category, narrative · SHA-256 + duplicate & reject checks"
+              action={
+                <Button size="sm" variant="secondary" onClick={() => apiDownload("/api/a/imports/template", "ncrp-tn-upload-demo.csv")}>
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" /> Demo CSV Template
+                </Button>
+              }
+            >
               <label className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-[6px] bg-[#0B1F3A] text-white text-[14px] font-semibold cursor-pointer hover:bg-[#132F56]">
                 <Upload className="w-4 h-4" aria-hidden="true" />
                 <span>{importing ? "Ingesting…" : "Select CSV / XLSX File"}</span>
@@ -513,6 +567,158 @@ export function PatrolPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </Panel>
+      )}
+
+      {tab === "patrol" && (
+        <Panel
+          title="6-Agent Cyber Patrol Pipeline (Track 2 Parity)"
+          subtitle="Orchestrator sequences Extraction -> Correlation -> Passive Inspection -> Enrichment -> Payment Intel -> Weighted Scoring"
+          action={
+            ["PATROL_ANALYST", "SUPERVISOR"].includes(user?.role || "") ? (
+              <Button size="sm" onClick={runSixAgentPatrol} disabled={patrolRunning}>
+                <Play className="w-3.5 h-3.5" aria-hidden="true" /> {patrolRunning ? "Running Pipeline…" : "Run 6-Agent Patrol"}
+              </Button>
+            ) : undefined
+          }
+        >
+          {!patrolRun ? (
+            <EmptyState
+              title="Ready to execute 6-Agent Patrol Pipeline"
+              description="Click Run 6-Agent Patrol to run deterministic Extraction, Correlation, Passive Inspection, Enrichment, 16-Rule Payment Intelligence, and Weighted Scoring with full audit logging."
+            />
+          ) : (
+            <div className="space-y-3">
+              <div className="rounded-[6px] border border-[#FDE68A] bg-[#FEFCE8] px-3 py-2 text-[12px] text-[#854D0E] font-medium">
+                {patrolRun.advisory_notice}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {(patrolRun.agents || []).map((ag: any) => (
+                  <div key={ag.step} className="rounded-[6px] border border-[#DDD9CE] bg-white p-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-bold text-[13px] text-[#0B1F3A]">
+                        <Bot className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
+                        {ag.step}. {ag.agent}
+                      </span>
+                      <StatusBadge label={ag.status} tone="ok" />
+                    </div>
+                    <p className="text-[12px] text-[#4B5563] leading-relaxed">{ag.summary}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </Panel>
+      )}
+
+      {tab === "rules" && (
+        <Panel
+          title="Configurable Scoring Rules & Risk Thresholds"
+          subtitle="Adjust website & 16 payment red-flag weights (0–20) and risk tier thresholds; Save recalculates all domain tiers deterministically"
+          action={
+            ["PATROL_ANALYST", "SUPERVISOR"].includes(user?.role || "") && rulesCfg ? (
+              <Button size="sm" onClick={saveScoringRules} disabled={savingRules}>
+                <Sliders className="w-3.5 h-3.5" aria-hidden="true" /> {savingRules ? "Saving…" : "Save & Recalculate"}
+              </Button>
+            ) : undefined
+          }
+        >
+          {!rulesCfg ? (
+            <p className="text-[13px] text-[#4B5563]">Loading scoring rules…</p>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#FAF9F5] border border-[#EDEAE0] rounded-[6px] p-3 text-[13px]">
+                {(["medium", "high", "critical"] as const).map((k) => (
+                  <label key={k} className="flex items-center justify-between gap-2 font-semibold text-[#0B1F3A] capitalize">
+                    <span>{k} ≥ (%)</span>
+                    <input
+                      type="number"
+                      min={5}
+                      max={100}
+                      value={rulesCfg.thresholds?.[k] ?? 25}
+                      onChange={(e) =>
+                        setRulesCfg({
+                          ...rulesCfg,
+                          thresholds: { ...rulesCfg.thresholds, [k]: Number(e.target.value) },
+                        })
+                      }
+                      className="w-20 min-h-[34px] rounded border border-[#DDD9CE] bg-white px-2 text-right tabular-nums"
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <h3 className="text-[13px] font-bold text-[#0B1F3A]">Website Red-Flag Rules ({rulesCfg.website_rules?.length || 0})</h3>
+                  <div className="max-h-[340px] overflow-y-auto space-y-1.5 pr-1">
+                    {(rulesCfg.website_rules || []).map((r: any, idx: number) => (
+                      <div key={r.code} className="flex items-center justify-between gap-2 border border-[#DDD9CE] rounded px-2.5 py-1.5 text-[12px] bg-white">
+                        <label className="flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={!!r.enabled}
+                            onChange={(e) => {
+                              const next = [...rulesCfg.website_rules];
+                              next[idx] = { ...r, enabled: e.target.checked };
+                              setRulesCfg({ ...rulesCfg, website_rules: next });
+                            }}
+                          />
+                          <span className="truncate"><strong className="mono">{r.code}</strong> {r.title}</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={20}
+                          aria-label={`Weight for ${r.code}`}
+                          value={r.weight}
+                          onChange={(e) => {
+                            const next = [...rulesCfg.website_rules];
+                            next[idx] = { ...r, weight: Number(e.target.value) };
+                            setRulesCfg({ ...rulesCfg, website_rules: next });
+                          }}
+                          className="w-14 min-h-[28px] rounded border border-[#DDD9CE] px-1.5 text-right tabular-nums"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-[13px] font-bold text-[#0B1F3A]">16 Payment Red-Flag Rules ({rulesCfg.payment_rules?.length || 0})</h3>
+                  <div className="max-h-[340px] overflow-y-auto space-y-1.5 pr-1">
+                    {(rulesCfg.payment_rules || []).map((r: any, idx: number) => (
+                      <div key={r.code} className="flex items-center justify-between gap-2 border border-[#DDD9CE] rounded px-2.5 py-1.5 text-[12px] bg-white">
+                        <label className="flex items-center gap-2 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={!!r.enabled}
+                            onChange={(e) => {
+                              const next = [...rulesCfg.payment_rules];
+                              next[idx] = { ...r, enabled: e.target.checked };
+                              setRulesCfg({ ...rulesCfg, payment_rules: next });
+                            }}
+                          />
+                          <span className="truncate"><strong className="mono">{r.code}</strong> {r.title}</span>
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          max={20}
+                          aria-label={`Weight for ${r.code}`}
+                          value={r.weight}
+                          onChange={(e) => {
+                            const next = [...rulesCfg.payment_rules];
+                            next[idx] = { ...r, weight: Number(e.target.value) };
+                            setRulesCfg({ ...rulesCfg, payment_rules: next });
+                          }}
+                          className="w-14 min-h-[28px] rounded border border-[#DDD9CE] px-1.5 text-right tabular-nums"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </Panel>

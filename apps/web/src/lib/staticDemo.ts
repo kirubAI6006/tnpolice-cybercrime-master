@@ -610,6 +610,54 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       ],
     } as T;
   }
+  if (url.startsWith("/api/b/cases/") && url.includes("/correlation")) {
+    const winMatch = url.match(/window_mins=(\d+)/);
+    const win = winMatch ? Number(winMatch[1]) : 30;
+    return {
+      case_no: "CCW/2026/104",
+      window_mins: win,
+      correlation_count: 2,
+      correlations: [
+        { delta_mins: 6.5, call_ts: "2026-12-10 02:14:05", call_primary: "+919840123456", call_secondary: "+919444112233", call_citation: "cdr_sample.csv | row 4", bank_ts: "2026-12-10 02:20:35", bank_account: "flashdeal.pay@okaxis", bank_amount: 10000, bank_citation: "bank_statement_demo.csv | row 2" },
+        { delta_mins: 11.2, call_ts: "2026-12-10 02:40:10", call_primary: "+919840123456", call_secondary: "+919444112233", call_citation: "cdr_sample.csv | row 5", bank_ts: "2026-12-10 02:51:22", bank_account: "9840123456", bank_amount: 25000, bank_citation: "bank_statement_demo.csv | row 3" },
+      ],
+      fr_8_6_banner: "MANDATORY INDICATOR NOTICE (FR-8.6): Temporal CDR-to-Bank correlations and rapid-transfer patterns are investigative indicators for Investigating Officer verification only — never conclusions of guilt.",
+    } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.includes("/cowork/notes") && method === "POST") {
+    return { note: { id: `note-${Date.now()}`, tag: body.tag || "LEAD", text: body.text || "", author: "SI Malligai", created_at: new Date().toISOString() } } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.includes("/cowork")) {
+    const incLegal = url.includes("include_legal=true");
+    return {
+      case_no: "CCW/2026/104",
+      next_steps: [
+        { step_id: "NS-1", priority: "HIGH", title: "Issue Section 94 BNSS Telecom CAF/CDR Requisition for Unresolved Numbers", rationale: "CAF subscriber & tower records missing for flagged contact +919444112233.", citation: "cdr_sample.csv | row 4", recommended_doc: "BNSS_94_TELECOM" },
+        { step_id: "NS-2", priority: "HIGH", title: "Issue Section 94/106 BNSS Bank Freeze, KYC & ATM CCTV Preservation Notice", rationale: "Rapid Layer-1 to Layer-2 transfers (₹35,000) require immediate nodal lien & CCTV preservation.", citation: "bank_statement_demo.csv | row 2", recommended_doc: "BNSS_94_106_BANK" },
+        { step_id: "NS-3", priority: "MEDIUM", title: "Verify Cross-Case Common Entity Overlaps & Coordinate with Peer Station IO", rationale: "Shared entity +919840123456 detected across 2 cases without leaking chat memory.", citation: "cdr_sample.csv (SHA-256: a1b2c3d4e5f6…)", recommended_doc: "REPORT" },
+      ],
+      memory_notes: [
+        { id: "n1", tag: "LEAD", text: "Initial intake registered for CCW/2026/104 (CCW South). CDR + IPDR + Bank parsed with SHA-256.", author: "SI Malligai", created_at: "2026-12-24T10:05:00Z" },
+        { id: "n2", tag: "GAP", text: "CAF subscriber KYC pending for +919444112233; draft BNSS §94 requisition queued.", author: "SI Malligai", created_at: "2026-12-24T10:12:00Z" },
+      ],
+      legal_revealed: incLegal,
+      legal_provisions: incLegal
+        ? {
+            disclaimer: "ON-DEMAND LEGAL REFERENCE (FR-10.1/10.2): Advisory mapping only — mandatory review by TN Police Legal Cell / Public Prosecutor required.",
+            provisions: [
+              { act: "BNS, 2023", section: "Section 318(4)", title: "Cheating and dishonestly inducing delivery of property", relevance: "Deceptive digital inducement causing wrongful financial loss." },
+              { act: "BNS, 2023", section: "Section 319(2)", title: "Cheating by personation", relevance: "Impersonation of bank/government/law-enforcement officials." },
+              { act: "IT Act, 2000", section: "Section 66C & 66D", title: "Identity theft & cheating by personation using computer resource", relevance: "Fraudulent credentials / spoofed portals." },
+              { act: "BNSS, 2023", section: "Section 94 & Section 106", title: "Summons to produce electronic records & power to attach/freeze property", relevance: "Statutory basis for Telecom & Bank requisitions." },
+              { act: "BSA, 2023", section: "Section 63", title: "Admissibility of electronic records", relevance: "Requires SHA-256 hash verification and custodian certificate." },
+            ],
+          }
+        : null,
+    } as T;
+  }
+  if (url.startsWith("/api/b/cases/") && url.includes("/ocr/") && method === "POST") {
+    return { status: "OCR_DEMO_EXTRACTED", file_name: "scanned_kyc_demo.pdf", confidence_pct: 86, note: "Processed extract (OCR, 86% confidence) generated separately; original evidence untouched." } as T;
+  }
   if (url.startsWith("/api/core/common-cases/") && url.endsWith("/financial/calculations")) {
     return {
       case_ref: "TN-SYN-CHN-2026-0001",
@@ -998,6 +1046,46 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
   if (url === "/api/a/monitor/alerts") return { alerts: [{ id: "al1", domain_fqdn: "sbi-kyc-update-alert.xyz", severity: "CRITICAL", change_type: "DNS_IP_ROTATION", summary: "Synthetic demo alert." }] } as T;
   if (url === "/api/a/indicators") return { count: 2, indicators: [{ id: "in1", ncrp_ref: "NCRP-2026-TN-9001", indicator_type: "DOMAIN", normalized_value: "sbi-kyc-update-alert.xyz", span_start: 41, span_end: 74, correlation_status: "BLACKLISTED_CONFIRMED" }] } as T;
   if (url === "/api/a/graph") return { nodes: [{ id: "dom:sbi-kyc-update-alert.xyz", label: "sbi-kyc-update-alert.xyz", kind: "DOMAIN", risk_level: "HIGH", risk_pct: 64.5 }, { id: "brand:sbi.co.in", label: "sbi.co.in", kind: "BRAND", risk_level: "INFO", risk_pct: 0 }], edges: [{ source: "dom:sbi-kyc-update-alert.xyz", target: "brand:sbi.co.in", label: "look-alike" }] } as T;
+  if (url === "/api/a/patrol/run" && method === "POST") {
+    const now = new Date().toISOString();
+    return {
+      pipeline_status: "COMPLETED",
+      executed_at: now,
+      advisory_notice: "AI output is decision support only — human officer verification is mandatory before Section 79(3)(b) notice generation.",
+      agents: [
+        { step: 1, agent: "Extraction Agent", status: "DONE", summary: "Parsed 2 synthetic NCRP complaints and extracted source-spanned URL, Domain & UPI indicators.", metrics: { complaints: 2, indicators: 4 }, completed_at: now },
+        { step: 2, agent: "Correlation Agent", status: "DONE", summary: "Matched domains against local intel DB; flagged 1 SBI look-alike typosquatting hit.", metrics: { domains: DOMAINS.length, lookalikes: 1 }, completed_at: now },
+        { step: 3, agent: "Passive Inspection Agent", status: "DONE", summary: "Passive sandbox check completed with SHA-256 capture hashing; zero live credential/payment bypass.", metrics: { inspected: DOMAINS.length, capture_failures: 0 }, completed_at: now },
+        { step: 4, agent: "Domain Enrichment Agent", status: "DONE", summary: "Computed passive DNS/IP, registrar age, ASN & blacklist indicators.", metrics: { enriched: DOMAINS.length }, completed_at: now },
+        { step: 5, agent: "Payment Intelligence Agent", status: "DONE", summary: "Evaluated all 16 payment red-flag rules; flagged suspicious personal/third-party UPI patterns.", metrics: { domains_with_payment_risk: 2, payment_rules_total: 16 }, completed_at: now },
+        { step: 6, agent: "Scoring & Classification Agent", status: "DONE", summary: "Scored domains using weighted rules; Section 79(3)(b) notice remains locked pending officer HITL.", metrics: { high_or_critical: 2, monitoring_alerts: 1 }, completed_at: now },
+      ],
+    } as T;
+  }
+  if (url === "/api/a/rules") {
+    if (method === "PUT") {
+      return { status: "UPDATED", recalculated_domains: DOMAINS.length, thresholds: body.thresholds || { medium: 25, high: 50, critical: 75 } } as T;
+    }
+    return {
+      thresholds: { medium: 25, high: 50, critical: 75 },
+      website_rules: [
+        { code: "W01", title: "Recently registered domain (< 90 days)", category: "DOMAIN", weight: 8, enabled: true },
+        { code: "W06", title: "Look-alike / Typosquatting protected brand", category: "DOMAIN", weight: 9, enabled: true },
+        { code: "W07", title: "Confirmed Blacklist / Threat Intel match", category: "DOMAIN", weight: 10, enabled: true },
+        { code: "W12", title: "Fake Government / Bank / Financial identity", category: "CONTENT", weight: 10, enabled: true },
+        { code: "W17", title: "Credential / OTP harvesting form", category: "CONTENT", weight: 9, enabled: true },
+        { code: "W21", title: "Personal / unrelated beneficiary UPI", category: "PAYMENT", weight: 9, enabled: true },
+      ],
+      payment_rules: [
+        { code: "P01", title: "Anonymous fund transfer mechanisms", weight: 7, enabled: true },
+        { code: "P02", title: "Personal/individual bank account for commercial claim", weight: 9, enabled: true },
+        { code: "P04", title: "UPI ID inconsistent with claimed entity", weight: 8, enabled: true },
+        { code: "P06", title: "Payment links redirecting to suspicious domains", weight: 8, enabled: true },
+        { code: "P11", title: "Cryptocurrency-only / hard-to-trace request", weight: 8, enabled: true },
+        { code: "P13", title: "QR codes with unidentified beneficiary", weight: 8, enabled: true },
+      ],
+    } as T;
+  }
   if (url === "/api/c/connectors/status") return { connectors: CONNECTORS } as T;
   if (url === "/api/c/conversations") return { conversations: CONVS } as T;
   if (url.startsWith("/api/c/conversations/")) {

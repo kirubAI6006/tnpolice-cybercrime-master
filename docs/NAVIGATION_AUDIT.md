@@ -14,15 +14,15 @@
 | `/patrol` | P1 Cyber Patrolling | Intelligence (P1) | Teal (`#0F766E`) | **Available** | Non-Admin | `cyber-patrolling` |
 | `/search` | Indicator Registry (IOC) | Intelligence (P1) | Teal (`#0F766E`) | **Available** | Non-Admin | `cyber-patrolling` |
 | `/kaval-ops` | Kaval Ops Suite (T1–T3) | Intelligence (P1) | Teal (`#0F766E`) | **Available** | All authenticated | `cyber-patrolling` |
-| `/stations` | Stations, Cases & 13 Forms | Investigations (P2) | Indigo (`#4F46E5`) | **Available** | All (Admin metadata-only) | `case-management` |
+| `/stations` | Stations & Case Registry | Investigations (P2) | Indigo (`#4F46E5`) | **Available** | All (Admin metadata-only) | `case-management` |
 | `/financial` | Money Trail Intelligence | Investigations (P2) | Emerald (`#047857`) | **Available** | IO, Sup, Analyst, Legal | `financial-trail` |
 | `/workbench` | 5-View Workbench & Custody | Investigations (P2) | Violet (`#6D28D9`) | **Available** | IO, Sup, Analyst, Legal | `digital-evidence-forensics` |
-| `/investigate` | AI Investigation Chat & CoWork | Investigations (P2) | Indigo (`#4F46E5`) | **Available** (Demo online flag active) | IO (`403` Admin) | `ai-assistant` |
+| `/investigate` | P2 AI Investigation & CoWork | Investigations (P2) | Indigo (`#4F46E5`) | **Available** (Demo online flag active) | IO (`403` Admin) | `ai-assistant` |
 | `/honeypot` | P3 Interactive Honeypots | Controlled Engagement (P3) | Amber (`#B45309`) | **Available** (Synthetic demo) | IO, Sup, Legal (`403` Admin/Patrol) | `honeypot-engagement` |
 | `/directory` | Police & Nodal Directory | Collaboration | Blue-Grey (`#475569`) | **Available** | All authenticated | `case-management` |
-| `/messages` | Internal Coordination Messages | Collaboration | Blue-Grey (`#475569`) | **Available** | All authenticated | `case-management` |
-| `/governance` | Legal, Forensics & Citizen Triage | Collaboration | Slate (`#334155`) | **Available** | All authenticated | `reports-court-preparation` |
-| `/admin` | Audit Chain, Flags & Administration | Reports & Governance | Slate (`#334155`) | **Available** | Admin, Sup, Legal, Auditor | `user-roles-security` |
+| `/messages` | Internal Messages | Collaboration | Blue-Grey (`#475569`) | **Available** | All authenticated | `case-management` |
+| `/governance` | Legal, Forensics & Citizen | Collaboration | Slate (`#334155`) | **Available** | All authenticated | `reports-court-preparation` |
+| `/admin` | Audit Chain & Admin | Reports & Governance | Slate (`#334155`) | **Available** | Admin, Sup, Legal, Auditor | `user-roles-security` |
 | `/about` | Public Citizen Portal | Reports & Governance | Slate (`#334155`) | **Available** | Public / All | `platform-introduction` |
 | `/help` | Help & Learning Centre (12 Categories) | Help & Learning (Header Left of Profile) | Blue (`#1D4ED8`) | **Available** | All authenticated | `platform-introduction` |
 

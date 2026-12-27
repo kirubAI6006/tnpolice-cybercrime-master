@@ -254,9 +254,9 @@ def chat_history(case_id: str, user: User = Depends(require_roles("INVESTIGATING
 def generate_doc(case_id: str, body: DocGenRequest, user: User = Depends(require_roles("INVESTIGATING_OFFICER")), db: Session = Depends(get_db)):
     c = _get_owned_case(db, case_id, user)
     dtype = body.doc_type.upper()
-    if dtype not in ("REPORT", "LETTER", "EMAIL_DRAFT"):
+    if dtype not in ("REPORT", "LETTER", "EMAIL_DRAFT", "BNSS_94_TELECOM", "BNSS_94_106_BANK"):
         raise HTTPException(status_code=400, detail="INVALID_DOC_TYPE")
-    if dtype in ("LETTER", "EMAIL_DRAFT") and not (body.recipient and body.recipient.strip()):
+    if dtype in ("LETTER", "EMAIL_DRAFT", "BNSS_94_TELECOM", "BNSS_94_106_BANK") and not (body.recipient and body.recipient.strip()):
         raise HTTPException(status_code=400, detail="MISSING_MANDATORY_FIELD: recipient is required (zero placeholders policy)")
     if dtype == "EMAIL_DRAFT" and not (body.subject and body.subject.strip()):
         raise HTTPException(status_code=400, detail="MISSING_MANDATORY_FIELD: subject is required")
@@ -277,13 +277,21 @@ def generate_doc(case_id: str, body: DocGenRequest, user: User = Depends(require
         ]
         blob = build_pdf_bytes(body.title, paras)
         ext = "pdf"
-    elif dtype == "LETTER":
-        # Letters omit report-only disclaimer/hashes per P2 FR-B-4
+    elif dtype in ("LETTER", "BNSS_94_TELECOM", "BNSS_94_106_BANK"):
+        # Letters & BNSS §94/106 requisition drafts omit report-only disclaimer/hashes per P2 FR-B-4
+        statute_line = (
+            "Statutory Authority: Notice under Section 94 of Bharatiya Nagarik Suraksha Sanhita (BNSS), 2023 — Telecom CDR/IPDR/CAF Requisition (DRAFT — Officer Sign-Off Required)."
+            if dtype == "BNSS_94_TELECOM"
+            else "Statutory Authority: Notice under Sections 94 & 106 of BNSS, 2023 — Bank Account Statement, KYC, ATM CCTV & Lien/Hold Requisition (DRAFT — Officer Sign-Off Required)."
+            if dtype == "BNSS_94_106_BANK"
+            else f"Official Requisition — Crime No. {c.crime_no}."
+        )
         paras = [
             f"Case No: {c.crime_no} | Date: {ts} | Author: {user.full_name} | Version: v{ver}",
+            statute_line,
             f"To: {body.recipient}",
             f"Subject: {body.subject or body.title}",
-            f"Sir/Madam, with reference to Crime No. {c.crime_no} registered at {c.station}, {c.district}, please furnish certified records for investigation purposes.",
+            f"Sir/Madam, with reference to Crime No. {c.crime_no} registered at {c.station}, {c.district}, please furnish certified records for investigation purposes. Note: System never auto-dispatches external notices.",
         ]
         blob = build_docx_bytes(body.title, paras)
         ext = "docx"
@@ -460,3 +468,178 @@ def trigger_ocr(
             "detail": "Local Tesseract (tam+eng) binary not installed; install offline package to extract scanned images.",
         }
     return {"status": "OCR_QUEUED_LOCAL", "file_name": f.file_name, "note": "Local OCR engine detected."}
+
+
+# ---------------------------------------------------------------------------
+# Gokul Track 1 Parity: CDR<->Bank Correlation (±15/30/60m), CoWork & On-Demand Legal
+# ---------------------------------------------------------------------------
+_CASE_COWORK_NOTES: dict[str, list[dict]] = {}
+
+
+def _parse_iso_ts(val: str | None) -> datetime | None:
+    if not val:
+        return None
+    s = val.strip().replace("Z", "+00:00")
+    for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%d-%m-%Y %H:%M:%S"):
+        try:
+            dt = datetime.strptime(s, fmt)
+            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+@router.get("/cases/{case_id}/correlation")
+def cdr_bank_correlation(
+    case_id: str,
+    window_mins: int = Query(default=30, ge=5, le=180),
+    user: User = Depends(require_roles("INVESTIGATING_OFFICER")),
+    db: Session = Depends(get_db),
+):
+    """Correlate CDR calls with Bank transactions within configurable ±window_mins (FR-8.3 & FR-8.6)."""
+    c = _get_owned_case(db, case_id, user)
+    rows = db.execute(select(InvRecord).where(InvRecord.case_id == c.id)).scalars().all()
+    cdrs = [r for r in rows if r.record_type == "CDR"]
+    banks = [r for r in rows if r.record_type == "BANK"]
+
+    correlations = []
+    for b in banks:
+        bts = _parse_iso_ts(b.event_ts)
+        if not bts:
+            continue
+        for call in cdrs:
+            cts = _parse_iso_ts(call.event_ts)
+            if not cts:
+                continue
+            delta_mins = round((bts - cts).total_seconds() / 60.0, 1)
+            if abs(delta_mins) <= window_mins:
+                correlations.append({
+                    "delta_mins": delta_mins,
+                    "call_ts": call.event_ts,
+                    "call_primary": call.primary_entity,
+                    "call_secondary": call.secondary_entity,
+                    "call_citation": f"{call.file_name} | {call.row_ref}",
+                    "bank_ts": b.event_ts,
+                    "bank_account": b.primary_entity,
+                    "bank_amount": b.amount,
+                    "bank_citation": f"{b.file_name} | {b.row_ref}",
+                })
+
+    return {
+        "case_no": c.crime_no,
+        "window_mins": window_mins,
+        "correlation_count": len(correlations),
+        "correlations": correlations[:50],
+        "fr_8_6_banner": (
+            "MANDATORY INDICATOR NOTICE (FR-8.6): Temporal CDR-to-Bank correlations and rapid-transfer patterns "
+            "are investigative indicators for Investigating Officer verification only — never conclusions of guilt."
+        ),
+    }
+
+
+@router.get("/cases/{case_id}/cowork")
+def get_case_cowork(
+    case_id: str,
+    include_legal: bool = Query(default=False),
+    user: User = Depends(require_roles("INVESTIGATING_OFFICER")),
+    db: Session = Depends(get_db),
+):
+    """Return prioritized next steps (FR-9), case-isolated memory notes (FR-11), and on-demand legal provisions (FR-10)."""
+    c = _get_owned_case(db, case_id, user)
+    files = db.execute(select(InvFile).where(InvFile.case_id == c.id)).scalars().all()
+    records = db.execute(select(InvRecord).where(InvRecord.case_id == c.id)).scalars().all()
+
+    has_caf = any(r.record_type == "CAF" for r in records)
+    has_bank = any(r.record_type == "BANK" for r in records)
+    has_cdr = any(r.record_type == "CDR" for r in records)
+    first_cdr = next((r for r in records if r.record_type == "CDR"), None)
+    first_bank = next((r for r in records if r.record_type == "BANK"), None)
+
+    next_steps = [
+        {
+            "step_id": "NS-1",
+            "priority": "HIGH",
+            "title": "Issue Section 94 BNSS Telecom CAF/CDR Requisition for Unresolved Numbers",
+            "rationale": "CAF subscriber & tower records missing or incomplete for flagged contact numbers." if not has_caf else "Verify subscriber KYC against physical device holder (subscriber != user).",
+            "citation": f"{first_cdr.file_name} | {first_cdr.row_ref}" if first_cdr else "Case Intake Summary",
+            "recommended_doc": "BNSS_94_TELECOM",
+        },
+        {
+            "step_id": "NS-2",
+            "priority": "HIGH",
+            "title": "Issue Section 94/106 BNSS Bank Freeze, KYC & ATM CCTV Preservation Notice",
+            "rationale": "Layer-1/Layer-2 credit-to-debit movement requires immediate bank nodal lien & CCTV preservation." if has_bank else "Import bank statements to map Layer-1 and Layer-2 beneficiary accounts.",
+            "citation": f"{first_bank.file_name} | {first_bank.row_ref}" if first_bank else "Case Intake Summary",
+            "recommended_doc": "BNSS_94_106_BANK",
+        },
+        {
+            "step_id": "NS-3",
+            "priority": "MEDIUM",
+            "title": "Verify Cross-Case Common Entity Overlaps & Coordinate with Peer Station IO",
+            "rationale": f"Cross-check shared mobile/IMEI/UPI/IP indicators across {len(files)} hashed case file(s) without sharing raw chat memory.",
+            "citation": f"{files[0].file_name} (SHA-256: {files[0].sha256_raw[:12]}…)" if files else "Cross-Case Links Tab",
+            "recommended_doc": "REPORT",
+        },
+    ]
+
+    notes = _CASE_COWORK_NOTES.setdefault(
+        c.id,
+        [
+            {
+                "id": f"note-init-{c.id[:6]}",
+                "tag": "LEAD",
+                "text": f"Initial intake registered for {c.crime_no} ({c.station}). CDR present: {has_cdr}, Bank present: {has_bank}.",
+                "author": user.full_name,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            }
+        ],
+    )
+
+    legal_provisions = None
+    if include_legal:
+        legal_provisions = {
+            "disclaimer": "ON-DEMAND LEGAL REFERENCE (FR-10.1/10.2): Advisory mapping only — mandatory review and approval by TN Police Legal Cell / Public Prosecutor required before inclusion in FIR or Charge Sheet.",
+            "provisions": [
+                {"act": "BNS, 2023", "section": "Section 318(4)", "title": "Cheating and dishonestly inducing delivery of property", "relevance": "Deceptive digital inducement causing wrongful financial loss."},
+                {"act": "BNS, 2023", "section": "Section 319(2)", "title": "Cheating by personation", "relevance": "Impersonation of bank/government/law-enforcement officials."},
+                {"act": "IT Act, 2000", "section": "Section 66C & 66D", "title": "Identity theft & cheating by personation using computer resource", "relevance": "Fraudulent use of credentials, spoofed portals, or telecom/digital impersonation."},
+                {"act": "BNSS, 2023", "section": "Section 94 & Section 106", "title": "Summons to produce documents/electronic records & power to seize/attach property", "relevance": "Statutory basis for Telecom CDR/IPDR/CAF and Bank KYC/lien requisitions."},
+                {"act": "BSA, 2023", "section": "Section 63", "title": "Admissibility of electronic records", "relevance": "Requires SHA-256 hash verification and officer/custodian certificate for court filing."},
+            ],
+        }
+        record_audit(db, module_name="INVESTIGATE", action_type="ON_DEMAND_LEGAL_REQUESTED", user_id=user.user_id, actor_role=user.role, case_ref=c.crime_no, details={"provisions_count": 5})
+
+    return {
+        "case_no": c.crime_no,
+        "next_steps": next_steps,
+        "memory_notes": notes,
+        "legal_revealed": bool(include_legal),
+        "legal_provisions": legal_provisions,
+    }
+
+
+@router.post("/cases/{case_id}/cowork/notes")
+def add_case_cowork_note(
+    case_id: str,
+    body: dict,
+    user: User = Depends(require_roles("INVESTIGATING_OFFICER")),
+    db: Session = Depends(get_db),
+):
+    """Append a case-isolated memory note (LEAD / VERIFIED / GAP / SUPERVISOR_NOTE — FR-11.2)."""
+    c = _get_owned_case(db, case_id, user)
+    tag = str(body.get("tag", "LEAD")).upper()
+    if tag not in ("LEAD", "VERIFIED", "GAP", "SUPERVISOR_NOTE"):
+        tag = "LEAD"
+    text = str(body.get("text", "")).strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="NOTE_TEXT_REQUIRED")
+    note = {
+        "id": f"note-{datetime.now(timezone.utc).strftime('%H%M%S%f')[:10]}",
+        "tag": tag,
+        "text": text[:1000],
+        "author": user.full_name,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    _CASE_COWORK_NOTES.setdefault(c.id, []).insert(0, note)
+    record_audit(db, module_name="INVESTIGATE", action_type="CASE_MEMORY_NOTE_ADDED", user_id=user.user_id, actor_role=user.role, case_ref=c.crime_no, details={"tag": tag})
+    return {"note": note}

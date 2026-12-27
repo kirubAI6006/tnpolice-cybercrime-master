@@ -6,7 +6,8 @@
 
 - **Live Static Preview (GitHub Pages):** https://kirubai6006.github.io/tnpolice-cybercrime-master/
 - **Repository:** https://github.com/kirubAI6006/tnpolice-cybercrime-master.git
-- **Automated Verification:** **75/75** backend pytest tests passing (`23.29s`), **0** TypeScript errors, **0** broken SPA links, **155** FastAPI endpoints, **64** ORM tables, **4** DB-level append-only immutability triggers.
+- **Audit, Architecture & Code Review Pack:** [docs/AUDIT_ARCHITECTURE_CODE_REVIEW_PACK.md](docs/AUDIT_ARCHITECTURE_CODE_REVIEW_PACK.md)
+- **Automated Verification:** **80/80** backend pytest tests passing (`18.07s`), **0** TypeScript errors, **0** broken SPA links (`16` routes), **181** FastAPI endpoints, **70** ORM tables, **4** DB-level append-only immutability triggers.
 
 ---
 
