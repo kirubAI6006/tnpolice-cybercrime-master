@@ -15,10 +15,10 @@ export interface RouteNavMeta {
 export const MODULE_ACCENTS = {
   command: "#2563EB",      // Command Centre (Navy / Blue)
   intelligence: "#0F766E", // P1 Intelligence (Teal)
-  investigations: "#4F46E5", // P2 Investigations (Indigo)
+  investigations: "#1B3F70", // P2 Investigations (Navy)
   financial: "#047857",    // Financial Trail (Emerald)
   telecom: "#0E7490",      // Telecom (Cyan)
-  evidence: "#6D28D9",     // Digital Evidence (Violet)
+  evidence: "#8A5A12",     // Digital Evidence (Bronze)
   engagement: "#B45309",   // P3 Controlled Engagement (Amber)
   collaboration: "#475569", // Collaboration (Blue-Grey)
   governance: "#334155",   // Reports & Governance (Slate)

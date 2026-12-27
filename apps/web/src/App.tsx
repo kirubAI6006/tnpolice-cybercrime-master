@@ -5,6 +5,7 @@ import { AppShell } from "./core/AppShell";
 import { LoginPage } from "./core/LoginPage";
 import { PublicInfoPage } from "./core/PublicInfoPage";
 import { UnauthorizedScreen } from "./components/ui/UnauthorizedScreen";
+import tnPoliceLogo from "./assets/tn-police-logo.jpg";
 
 const DashboardPage = lazy(() => import("./core/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const SearchPage = lazy(() => import("./core/SearchPage").then((m) => ({ default: m.SearchPage })));
@@ -23,8 +24,14 @@ const HoneypotPage = lazy(() => import("./modules/honeypot/HoneypotPage").then((
 const M4DashboardPage = lazy(() => import("./modules/dashboard/M4DashboardPage").then((m) => ({ default: m.M4DashboardPage })));
 
 const Loader = () => (
-  <div className="min-h-[240px] flex items-center justify-center text-[#0B1F3A] text-[14px] font-semibold">
-    Loading module…
+  <div className="space-y-4" role="status" aria-label="Loading module">
+    <div className="skeleton h-8 w-64" />
+    <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="skeleton h-24" style={{ animationDelay: `${i * 90}ms` }} />
+      ))}
+    </div>
+    <div className="skeleton h-64" />
   </div>
 );
 
@@ -50,8 +57,12 @@ function GuardedApp() {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F6F5F0] flex items-center justify-center text-[#0B1F3A] font-semibold">
-        Loading TN-CIIP…
+      <div className="min-h-[100dvh] bg-[#0B1F3A] flex flex-col items-center justify-center gap-4 text-white" role="status">
+        <img src={tnPoliceLogo} alt="" className="w-16 h-16 rounded-full bg-white p-1 ring-2 ring-[#D4A23C] anim-fade-in" />
+        <div className="w-40 h-1 rounded-full bg-white/15 overflow-hidden">
+          <div className="h-full bg-[#D4A23C] origin-left [animation:draw-bar_1.2s_var(--ease-out)_infinite]" />
+        </div>
+        <span className="text-[13px] text-white/70">Loading TN-CIIP…</span>
       </div>
     );
   }
