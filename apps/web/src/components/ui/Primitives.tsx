@@ -1,25 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, Copy, Eye, Info, ShieldAlert, ShieldCheck, Clock } from "lucide-react";
+import tnPoliceLogo from "../../assets/tn-police-logo.jpg";
 
 export function TnpShieldMark({ className = "w-8 h-8" }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path
-        d="M32 4L10 13V30.5C10 44.8 19.3 56.8 32 60.5C44.7 56.8 54 44.8 54 30.5V13L32 4Z"
-        fill="#0B1F3A"
-        stroke="#D4A23C"
-        strokeWidth="3.2"
-      />
-      <path
-        d="M32 12L18 17.8V30.2C18 40.3 24.1 49.1 32 52C39.9 49.1 46 40.3 46 30.2V17.8L32 12Z"
-        fill="#9B1C1C"
-      />
-      <circle cx="32" cy="31" r="7.5" fill="#D4A23C" />
-      <path
-        d="M32 20L34.4 27.2H42L35.9 31.6L38.2 38.8L32 34.4L25.8 38.8L28.1 31.6L22 27.2H29.6L32 20Z"
-        fill="#0B1F3A"
-      />
-    </svg>
+    <img
+      src={tnPoliceLogo}
+      alt="Tamil Nadu Police Emblem"
+      className={`${className} object-contain rounded-full bg-white p-0.5 ring-1 ring-[#D4A23C]/70 shrink-0`}
+    />
   );
 }
 
