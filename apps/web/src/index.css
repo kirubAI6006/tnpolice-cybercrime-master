@@ -108,7 +108,7 @@ a.bg-white.border:focus-visible {
 }
 
 /* --------------------------------------------------------------------------
-   Forms (base padding/height in @layer base so pl-*/pr-* icon utilities win)
+   Forms (base padding/height in @layer base so pl-x / pr-x icon utilities win)
    -------------------------------------------------------------------------- */
 @layer base {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
