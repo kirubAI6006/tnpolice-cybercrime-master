@@ -18,6 +18,22 @@ cd /Users/apple/projects/tnpolice-ciip/apps/web
 npm run dev
 ```
 
+### Isolated Site Capture (P1, Zone A only)
+Each suspicious site is opened in its own throwaway browser container. That container has no route out except a filtering
+proxy that refuses private addresses. If the sandbox is not ready the site is not opened; there is no fallback.
+
+```bash
+# Needs Docker or Podman on the machine running the API (the API must run on the host, not inside compose)
+docker build -t tnciip-capture:1 services/capture-worker
+export CAPTURE_SANDBOX_ENABLED=true   # only once passive capture is authorised (OD-03)
+```
+Then restart the backend and use **P1 > Domains > a site > Open in sandbox**. Grouped sites appear under **Patterns**.
+Pattern rules, brand list and link weights: `config/rules/site_patterns_v1.yaml`. Evidence: `data/captures/<capture id>/`.
+On an existing PostgreSQL database, run `alembic upgrade head` first. For a second kernel boundary, set `CAPTURE_OCI_RUNTIME=runsc` (gVisor).
+
+Domain intelligence queries public DNS, the site's own certificate, and the official registry (RDAP), so the registry sees the lookup.
+ASN, historical DNS and third-party blacklists are not collected.
+
 ## 2. Synthetic Demo Accounts (Password: `ChangeMe-Demo-2026`)
 
 | Role | Email | Key Demo Flow |

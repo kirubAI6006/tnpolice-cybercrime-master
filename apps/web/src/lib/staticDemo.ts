@@ -131,7 +131,7 @@ const DOMAINS = [
     lookalike_of: "sbi.co.in",
     dns_ip: "NOT_RUN_OFFLINE",
     capture_status: "NOT_RUN_OFFLINE",
-    capture_sha256: "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90",
+    capture_sha256: null,
     payment_modes: ["UPI"],
     payment_flags: ["PAY-04"],
     payment_risk_pct: 20.0,
@@ -163,7 +163,7 @@ const DOMAINS = [
     lookalike_of: null,
     dns_ip: "NOT_RUN_OFFLINE",
     capture_status: "NOT_RUN_OFFLINE",
-    capture_sha256: "f0e1d2c3b4a5968778695a4b3c2d1e0ff0e1d2c3b4a5968778695a4b3c2d1e0f",
+    capture_sha256: null,
     payment_modes: ["UPI"],
     payment_flags: ["PAY-04", "PAY-05", "PAY-16"],
     payment_risk_pct: 38.0,
@@ -1036,6 +1036,10 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
     } as T;
   }
   if (url === "/api/a/domains") return { domains: DOMAINS } as T;
+  if (url === "/api/a/patterns") return { sites_captured: 0, clusters: [], playbooks: [], ncrb_reference: null, relationship_note: "Static preview: no site is ever opened here." } as T;
+  if (/^\/api\/a\/domains\/[^/]+\/captures$/.test(url)) {
+    return { captures: [], reported_urls: [], sandbox: { ready: false, reason: "STATIC_PREVIEW", fix: "Run the backend on a Zone A machine." } } as T;
+  }
   if (url.startsWith("/api/a/domains/")) {
     const id = url.split("/")[4];
     const d = DOMAINS.find((x) => x.id === id) || DOMAINS[0];
@@ -1055,7 +1059,7 @@ export async function staticDemoFetch<T>(path: string, init: RequestInit = {}): 
       agents: [
         { step: 1, agent: "Extraction Agent", status: "DONE", summary: "Parsed 2 synthetic NCRP complaints and extracted source-spanned URL, Domain & UPI indicators.", metrics: { complaints: 2, indicators: 4 }, completed_at: now },
         { step: 2, agent: "Correlation Agent", status: "DONE", summary: "Matched domains against local intel DB; flagged 1 SBI look-alike typosquatting hit.", metrics: { domains: DOMAINS.length, lookalikes: 1 }, completed_at: now },
-        { step: 3, agent: "Passive Inspection Agent", status: "DONE", summary: "Passive sandbox check completed with SHA-256 capture hashing; zero live credential/payment bypass.", metrics: { inspected: DOMAINS.length, capture_failures: 0 }, completed_at: now },
+        { step: 3, agent: "Passive Inspection Agent", status: "PENDING", summary: `0 of ${DOMAINS.length} sites captured in the sandbox; static preview never opens a site.`, metrics: { inspected: 0, not_opened: DOMAINS.length }, completed_at: now },
         { step: 4, agent: "Domain Enrichment Agent", status: "DONE", summary: "Computed passive DNS/IP, registrar age, ASN & blacklist indicators.", metrics: { enriched: DOMAINS.length }, completed_at: now },
         { step: 5, agent: "Payment Intelligence Agent", status: "DONE", summary: "Evaluated all 16 payment red-flag rules; flagged suspicious personal/third-party UPI patterns.", metrics: { domains_with_payment_risk: 2, payment_rules_total: 16 }, completed_at: now },
         { step: 6, agent: "Scoring & Classification Agent", status: "DONE", summary: "Scored domains using weighted rules; Section 79(3)(b) notice remains locked pending officer HITL.", metrics: { high_or_critical: 2, monitoring_alerts: 1 }, completed_at: now },

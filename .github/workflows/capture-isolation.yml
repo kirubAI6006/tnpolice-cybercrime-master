@@ -1,0 +1,29 @@
+name: Capture Sandbox Isolation
+
+# Builds the real capture image and proves its isolation. Opens example.com only.
+# Never add reported or suspicious URLs here: this repository and its logs are public.
+on:
+  pull_request:
+    paths: ["services/capture-worker/**", "services/api/app/modules/patrol/**", ".github/workflows/capture-isolation.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build capture image
+        run: docker build -t tnciip-capture:1 services/capture-worker
+      - name: Install what the launcher imports
+        run: pip install "sqlalchemy>=2.0" "pydantic>=2.7" "pyyaml>=6.0"
+      - name: Check isolation with real containers
+        env:
+          CAPTURE_SANDBOX_ENABLED: "true"
+        run: python services/capture-worker/isolation_check.py
