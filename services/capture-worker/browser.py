@@ -207,6 +207,8 @@ if __name__ == "__main__":
     try:
         result = capture(job)
     except Exception as exc:  # crash of the page or browser is itself a recordable outcome
+        # Browser start-up failures bury the cause in "[err]" log lines after a very long command line.
+        why = " | ".join(l.split("[err]", 1)[1].strip() for l in str(exc).splitlines() if "[err]" in l) or str(exc)
         result = {"schema": 1, "status": "SANDBOX_ERROR", "requested_url": job.get("url"), "finished_at": now(),
-                  "errors": [{"url": "", "error": f"{type(exc).__name__}: {str(exc)[:400]}"}]}
+                  "errors": [{"url": "", "error": f"{type(exc).__name__}: {why[:900]}"}]}
     sys.stdout.write(json.dumps(result))

@@ -62,7 +62,7 @@ def main() -> int:
     check("harmless site is captured", page.status == "CAPTURED" and "Example Domain" in page.title, (page.status, page.errors))
     check("screenshot was taken", bool(shot))
     check("traffic went through the proxy", any(e["action"] == "ALLOW" for e in sandbox.parse_proxy_log(out["proxy_log"])))
-    check("browser's own sandbox was on", out["sandbox"]["chromium_sandbox"])
+    check("browser's own sandbox was on", page.status == "CAPTURED" and out["sandbox"]["chromium_sandbox"])
     check("domain details were collected", bool((out["intel"].get("dns") or {}).get("A")), out["intel"])
 
     out = sandbox.open_site("http://169.254.169.254/", "169.254.169.254")
