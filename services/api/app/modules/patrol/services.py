@@ -19,7 +19,7 @@ class UnsafeURL(ValueError):
 
 
 def _ip_ok(ip: ipaddress._BaseAddress) -> bool:
-    return not (
+    return ip.is_global and not (
         ip.is_private
         or ip.is_loopback
         or ip.is_link_local

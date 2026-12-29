@@ -1,0 +1,81 @@
+version: "site-patterns-1.0.0"
+note: "Initial demonstration patterns and link weights. Requires CCW + Legal Cell approval. Decision support only."
+
+new_domain_days: 90
+
+# Words in page title/text -> the only domains that may legitimately use them.
+brands:
+  - {name: "SBI", match: '\b(sbi|state bank of india|yono)\b', official: [sbi.co.in, onlinesbi.sbi, sbi.bank.in, sbicard.com]}
+  - {name: "HDFC Bank", match: '\bhdfc\b', official: [hdfcbank.com, hdfc.bank.in]}
+  - {name: "ICICI Bank", match: '\bicici\b', official: [icicibank.com, icici.bank.in]}
+  - {name: "India Post", match: '\bindia ?post\b', official: [indiapost.gov.in]}
+  - {name: "Government / Police", match: '\b(tamil nadu police|tn police|cbi|enforcement directorate|income tax department|parivahan|e-?challan|digital arrest|government of india)\b', official: [gov.in, nic.in]}
+  - {name: "NSE / SEBI", match: '\b(national stock exchange|nse|sebi)\b', official: [nseindia.com, sebi.gov.in]}
+
+# Signals read from visible page text. Structural signals (forms, QR, downloads, redirects...) are computed in patterns.py.
+text_signals:
+  RETURNS_CLAIM: '(guaranteed|assured|fixed|daily)\s+(\w+\s+){0,2}(return|profit|income)|double your|\d{2,4}\s?% (daily|weekly|monthly|return|profit)'
+  URGENCY: '(immediately|urgent|within \d+ (hours?|minutes?)|last chance|will be (blocked|suspended|deactivated)|expires? today)'
+  LOAN_OFFER: '(instant|personal|quick) loan|loan approv|processing fee'
+  JOB_TASK: 'part.?time (job|work)|work from home|daily task|complete tasks?|rating task|task income'
+  PREPAID_SHOP: 'prepaid only|cash on delivery (is )?not available|no cod|advance payment'
+  GAMBLING: '\b(casino|satta|matka|betting|bet now|teen patti|rummy|color prediction)\b'
+  GIFT_CARD: 'gift ?card|voucher code|google play code'
+  REMOTE_ACCESS: '\b(anydesk|teamviewer|quicksupport|rustdesk)\b'
+  CUSTOMER_CARE: '(customer care|helpline|toll.?free)'
+  EXTORTION: 'your (video|photos?) will be|pay (or|otherwise)|digital arrest|arrest warrant'
+
+# A pattern matches when every `all` signal is present and at least one of `any` (when given).
+patterns:
+  - {code: PAT-01, title: "Bank / KYC credential harvesting", all: [BRAND_IMPERSONATION], any: [CREDENTIAL_FORM, OTP_FORM, CARD_FORM, IDENTITY_FORM], category: FAKE_BANK, motive: FRAUD}
+  - {code: PAT-02, title: "Investment lure moved to chat or untraceable payment", all: [RETURNS_CLAIM], any: [CHAT_HANDOFF, CRYPTO_PAYMENT, UPI_PAYMENT, BANK_TRANSFER], category: INVESTMENT_SCAM, motive: FRAUD}
+  - {code: PAT-03, title: "App file (APK) pushed from a web page", all: [APK_DOWNLOAD], any: [], category: MALWARE_APK, motive: FRAUD}
+  - {code: PAT-04, title: "Prepaid storefront collecting by UPI or QR", all: [PREPAID_SHOP], any: [UPI_PAYMENT, QR_PAYMENT, BANK_TRANSFER], category: ECOMMERCE_FRAUD, motive: FRAUD}
+  - {code: PAT-05, title: "Task / part-time job lure", all: [JOB_TASK], any: [CHAT_HANDOFF, UPI_PAYMENT, CRYPTO_PAYMENT, CREDENTIAL_FORM], category: TASK_SCAM, motive: FRAUD}
+  - {code: PAT-06, title: "Loan offer with fee or identity collection", all: [LOAN_OFFER], any: [IDENTITY_FORM, UPI_PAYMENT, APK_DOWNLOAD, OTP_FORM], category: LOAN_FRAUD, motive: FRAUD}
+  - {code: PAT-07, title: "Authority impersonation with threat or payment", all: [BRAND_IMPERSONATION, EXTORTION], any: [], category: COURIER_CUSTOMS, motive: EXTORTION}
+  - {code: PAT-08, title: "Fake support line using remote-access tools", all: [CUSTOMER_CARE, REMOTE_ACCESS], any: [], category: TECH_SUPPORT, motive: FRAUD}
+  - {code: PAT-09, title: "Gambling page taking direct payments", all: [GAMBLING], any: [UPI_PAYMENT, QR_PAYMENT, CRYPTO_PAYMENT, CHAT_HANDOFF], category: OTHER, motive: FRAUD}
+  - {code: PAT-10, title: "Form data sent to a different domain", all: [CROSS_DOMAIN_FORM], any: [CREDENTIAL_FORM, OTP_FORM, CARD_FORM, IDENTITY_FORM], category: PHISHING, motive: FRAUD}
+
+# How strongly one shared trait links two sites. Sites are grouped when the total reaches link_threshold.
+# A trait seen on more than max_domains sites is treated as common infrastructure and ignored.
+clustering:
+  link_threshold: 3.0
+  max_domains: 25
+  max_simhash_distance: 5
+  weights:
+    UPI: 3.0
+    CRYPTO_WALLET: 3.0
+    TRACKER_ID: 3.0
+    TELEGRAM: 3.0
+    WHATSAPP: 3.0
+    PHONE: 2.0
+    EMAIL: 2.0
+    CERT_SHA256: 2.0
+    TEXT_SIMILAR: 2.0
+    STRUCTURE_SIMILAR: 1.5
+    REDIRECT_DOMAIN: 1.5
+    IP: 1.5
+    ASSET_SHA256: 1.0
+    FAVICON_SHA256: 1.0
+    NS: 0.5
+    REGISTRAR: 0.25
+  # Shared front-ends: IP, name-server and certificate matches behind these say nothing about who runs the site.
+  shared_infrastructure: [cloudflare, akamai, fastly, cloudfront, amazon, google, microsoft, vercel, netlify, github, shopify, wix, squarespace, hostinger, godaddy, domaincontrol]
+
+# Official statistics, for context only. NEVER summed with operational counts (R12).
+ncrb_reference:
+  year: 2023
+  scope: "All India (States/UTs)"
+  total_cyber_cases: 86420
+  previous_year_cases: 65893
+  motives:
+    FRAUD: {label: "Fraud", cases: 59526, share_pct: 68.9}
+    SEXUAL_EXPLOITATION: {label: "Sexual exploitation", cases: 4199, share_pct: 4.9}
+    EXTORTION: {label: "Extortion", cases: 3326, share_pct: 3.8}
+  source: "NCRB, Crime in India 2023, Highlights (States/UTs), Table 9A.3"
+  source_url: "https://www.ncrb.mha.gov.in/uploads/files/9-2023.pdf"
+  source_sha256: "9d17c42112fe42848397e7d4da9df2b5bef53f1fdca30519739ae6aff3d4f103"
+  retrieved_on: "2026-12-29"
+  note: "NCRB's additional-tables and year-wise pages listed no records for 2024 when checked on 2026-12-29, so 2023 is used."

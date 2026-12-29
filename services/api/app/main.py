@@ -29,6 +29,7 @@ from app.modules.dashboard.router import router as m4_router
 from app.modules.honeypot.router import router as honeypot_router
 from app.modules.investigate.router import router as investigate_router
 from app.modules.mobile.router import router as mobile_router
+from app.modules.patrol.capture_routes import router as patrol_capture_router
 from app.modules.patrol.router import router as patrol_router
 from app.modules.ref.router import router as ref_router
 from app.seed import seed_all
@@ -82,6 +83,7 @@ def build_app(profile_name: str | None = None) -> FastAPI:
         application.include_router(ref_router)
     if prof.load_m1_patrol:
         application.include_router(patrol_router)
+        application.include_router(patrol_capture_router)
     if prof.load_m2_investigation:
         application.include_router(investigate_router)
     if prof.load_m3_honeypot:

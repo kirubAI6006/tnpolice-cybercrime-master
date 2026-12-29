@@ -138,3 +138,38 @@ class PatrolMonitorAlert(Base):
     severity: Mapped[str] = mapped_column(String(24), default="HIGH")
     summary: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class PatrolCapture(Base):
+    """One sandboxed visit to one URL. Files live in data/captures/<id>/ and are re-hashed whenever they are read."""
+    __tablename__ = "patrol_captures"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uid)
+    domain_id: Mapped[str] = mapped_column(String(36), ForeignKey("patrol_domains.id"), index=True)
+    requested_url: Mapped[str] = mapped_column(Text)
+    device: Mapped[str] = mapped_column(String(10), default="desktop")
+    status: Mapped[str] = mapped_column(String(40), default="QUEUED")
+    final_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    http_status: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    title: Mapped[str] = mapped_column(Text, default="")
+    screenshot_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    html_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    manifest_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    signals_json: Mapped[str] = mapped_column(Text, default="{}")
+    patterns_json: Mapped[str] = mapped_column(Text, default="[]")
+    intel_json: Mapped[str] = mapped_column(Text, default="{}")
+    error_detail: Mapped[str] = mapped_column(Text, default="")
+    requested_by: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class PatrolSiteFeature(Base):
+    """A reusable trait seen in one capture (UPI ID, tracker ID, certificate, page fingerprint ...)."""
+    __tablename__ = "patrol_site_features"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    capture_id: Mapped[str] = mapped_column(String(36), ForeignKey("patrol_captures.id"), index=True)
+    domain_id: Mapped[str] = mapped_column(String(36), ForeignKey("patrol_domains.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(32), index=True)
+    value: Mapped[str] = mapped_column(String(300), index=True)

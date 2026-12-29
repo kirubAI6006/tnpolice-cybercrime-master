@@ -5,8 +5,9 @@ import { Bot, CircleHelp, Download, FileCheck2, Globe, Play, RefreshCw, ShieldAl
 import { apiDownload, apiFetch, getClientSurface } from "../../lib/api";
 import { useAuth } from "../../core/AuthContext";
 import { Button, EmptyState, HashBadge, Panel, StatusBadge } from "../../components/ui/Primitives";
+import { PatternsTab, SiteCapturePanel } from "./SiteCapture";
 
-type PatrolTab = "queue" | "patrol" | "import" | "indicators" | "graph" | "notices" | "rules" | "alerts";
+type PatrolTab = "queue" | "patrol" | "import" | "indicators" | "patterns" | "graph" | "notices" | "rules" | "alerts";
 
 export function PatrolPage() {
   const { user } = useAuth();
@@ -234,6 +235,7 @@ export function PatrolPage() {
             ["patrol", "6-Agent Patrol"],
             ["import", `NCRP (${complaints.length})`],
             ["indicators", `IOC Explorer (${indicators.length})`],
+            ["patterns", "Patterns"],
             ["graph", `Infra Graph (${graph.nodes.length})`],
             ["notices", `Notices §79(3)(b) (${notices.length})`],
             ["rules", "Scoring Rules"],
@@ -366,6 +368,15 @@ export function PatrolPage() {
                     </div>
                   </div>
 
+                  <SiteCapturePanel
+                    domainId={selected.id}
+                    canOpen={["PATROL_ANALYST", "SUPERVISOR"].includes(user?.role || "")}
+                    onDone={() => {
+                      openDetail(selected.id);
+                      loadAll();
+                    }}
+                  />
+
                   {["PATROL_ANALYST", "SUPERVISOR"].includes(user?.role || "") && (
                     <div className="border-t border-[#EDEAE0] pt-3 space-y-2.5">
                       <label htmlFor="hitl-remarks" className="block text-[13px] font-semibold text-[#0B1F3A]">Reviewer Remarks</label>
@@ -496,6 +507,15 @@ export function PatrolPage() {
         </Panel>
       )}
 
+      {tab === "patterns" && (
+        <PatternsTab
+          onOpenDomain={(id) => {
+            setTab("queue");
+            openDetail(id);
+          }}
+        />
+      )}
+
       {tab === "graph" && (
         <Panel title="Infrastructure & Co-Occurrence Graph" subtitle="Shared indicator edges indicate possible relationship only — never ownership">
           <div className="overflow-x-auto border border-[#EDEAE0] rounded-[6px] bg-[#FAF9F5]">
@@ -602,7 +622,7 @@ export function PatrolPage() {
                         <Bot className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />
                         {ag.step}. {ag.agent}
                       </span>
-                      <StatusBadge label={ag.status} tone="ok" />
+                      <StatusBadge label={ag.status} tone={ag.status === "DONE" ? "ok" : "warn"} />
                     </div>
                     <p className="text-[12px] text-[#4B5563] leading-relaxed">{ag.summary}</p>
                   </div>

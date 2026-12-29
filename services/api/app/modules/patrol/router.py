@@ -17,7 +17,7 @@ from app.core.audit import record_audit
 from app.core.auth import get_current_user, require_roles
 from app.core.config import OUTPUT_DIR
 from app.core.db import get_db
-from app.core.evidence import build_docx_bytes, build_pdf_bytes, load_disclaimers, sha256_bytes, sha256_text
+from app.core.evidence import build_docx_bytes, build_pdf_bytes, load_disclaimers, sha256_bytes
 from app.core.models import User
 from app.core.rules import index_indicator
 from app.modules.patrol.models import (
@@ -55,6 +55,12 @@ class NoticeRequest(BaseModel):
     recipient: str = "Intermediary / Registrar Abuse Desk"
 
 
+def _evidence_sha(d: PatrolDomain) -> str | None:
+    """Screenshot hash, only if a page was really opened (older rows hold a hash of a placeholder string)."""
+    never_ran = d.capture_status == "NOT_RUN_OFFLINE" or d.capture_status.startswith("BLOCKED_")
+    return None if never_ran else d.capture_sha256
+
+
 def _domain_dict(d: PatrolDomain) -> dict:
     return {
         "id": d.id,
@@ -68,7 +74,7 @@ def _domain_dict(d: PatrolDomain) -> dict:
         "ssl_status": d.ssl_status,
         "capture_status": d.capture_status,
         "capture_final_url": d.capture_final_url,
-        "capture_sha256": d.capture_sha256,
+        "capture_sha256": _evidence_sha(d),
         "capture_http_status": d.capture_http_status,
         "payment_modes": json.loads(d.payment_modes_json or "[]"),
         "payment_flags": json.loads(d.payment_flags_json or "[]"),
@@ -367,41 +373,6 @@ def get_domain(domain_id: str, _user: User = Depends(require_roles("PATROL_ANALY
     return data
 
 
-@router.post("/domains/{domain_id}/capture")
-def capture_domain_passive(
-    domain_id: str,
-    user: User = Depends(require_roles("PATROL_ANALYST", "SUPERVISOR")),
-    db: Session = Depends(get_db),
-):
-    """SSRF-guarded passive capture record (no form submit, no creds, no downloads, honest offline state)."""
-    d = db.execute(select(PatrolDomain).where(PatrolDomain.id == domain_id)).scalar_one_or_none()
-    if not d:
-        raise HTTPException(status_code=404, detail="DOMAIN_NOT_FOUND")
-    url = f"https://{d.fqdn}/"
-    try:
-        assert_public_url(url, resolve=False)
-    except UnsafeURL as exc:
-        d.capture_status = f"BLOCKED_{exc}"
-        db.commit()
-        return {"status": d.capture_status, "detail": "SSRF guard blocked unsafe target URL."}
-    # Offline-safe honest state (sandboxed Playwright egress worker runs under Docker profile p1-capture)
-    d.capture_status = "NOT_RUN_OFFLINE"
-    d.capture_final_url = url
-    d.capture_sha256 = sha256_text(f"passive-manifest|{d.fqdn}|{datetime.now(timezone.utc).isoformat()}")
-    db.commit()
-    record_audit(
-        db,
-        module_name="PATROL",
-        action_type="DOMAIN_CAPTURE_REQUESTED",
-        user_id=user.user_id,
-        actor_role=user.role,
-        case_ref=d.fqdn,
-        artifact_sha256=d.capture_sha256,
-        details={"capture_status": d.capture_status},
-    )
-    return {"domain": _domain_dict(d), "note": "Isolated egress capture worker not attached in offline mode."}
-
-
 @router.post("/domains/{domain_id}/verify")
 def verify_domain(
     domain_id: str,
@@ -489,7 +460,7 @@ def generate_notice(
         f"Triggered Website Flags: {', '.join(json.loads(d.website_flags_json or '[]')) or 'None'}",
         f"Triggered Payment Flags: {', '.join(json.loads(d.payment_flags_json or '[]')) or 'None'}",
         f"Human Reviewer Remarks: {d.reviewer_remarks or 'Verified against NCRP intelligence indicators.'}",
-        f"Evidence Integrity Digest (SHA-256): {d.capture_sha256 or 'Pending capture'}",
+        f"Evidence Integrity Digest (SHA-256): {_evidence_sha(d) or 'No website capture on record'}",
         load_disclaimers()["global_en"],
     ]
     docx_bytes = build_docx_bytes(title, paras)
@@ -583,7 +554,7 @@ def export_domains(
     rows = db.execute(select(PatrolDomain).order_by(PatrolDomain.risk_pct.desc())).scalars().all()
     headers = ["fqdn", "correlation_status", "risk_pct", "risk_level", "payment_risk_pct", "ai_category", "human_status", "complaints", "dns_ip", "capture_sha256"]
     data_rows = [
-        [d.fqdn, d.correlation_status, d.risk_pct, d.risk_level, d.payment_risk_pct, d.ai_category, d.human_status, d.complaint_count, d.dns_ip, d.capture_sha256 or ""]
+        [d.fqdn, d.correlation_status, d.risk_pct, d.risk_level, d.payment_risk_pct, d.ai_category, d.human_status, d.complaint_count, d.dns_ip, _evidence_sha(d) or ""]
         for d in rows
     ]
     if format.lower() == "xlsx":
@@ -779,7 +750,8 @@ def run_six_agent_patrol(
     high_crit = sum(1 for d in domains if d.risk_level in ("HIGH", "CRITICAL"))
     pay_hits = sum(1 for d in domains if (d.payment_risk_pct or 0) > 0)
     lookalikes = sum(1 for d in domains if d.lookalike_of)
-    capture_failures = sum(1 for d in domains if d.capture_status not in ("CAPTURED", "OK", "SNAPSHOT_CAPTURED"))
+    not_opened = sum(1 for d in domains if d.capture_status == "NOT_RUN_OFFLINE")
+    capture_failures = sum(1 for d in domains if d.capture_status not in ("CAPTURED", "LOGIN_REQUIRED", "NOT_RUN_OFFLINE"))
 
     agents = [
         {
@@ -801,9 +773,9 @@ def run_six_agent_patrol(
         {
             "step": 3,
             "agent": "Passive Inspection Agent",
-            "status": "DONE",
-            "summary": f"Passive sandbox check completed across {len(domains)} domains ({capture_failures} capture failure(s) recorded honestly without bypass).",
-            "metrics": {"inspected": len(domains), "capture_failures": capture_failures},
+            "status": "DONE" if not not_opened else "PENDING",
+            "summary": f"{len(domains) - not_opened - capture_failures} of {len(domains)} sites captured in the sandbox; {capture_failures} could not be captured; {not_opened} not opened yet.",
+            "metrics": {"inspected": len(domains) - not_opened, "capture_failures": capture_failures, "not_opened": not_opened},
             "completed_at": now_iso,
         },
         {

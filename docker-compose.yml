@@ -37,14 +37,14 @@ services:
       - "127.0.0.1:11434:11434"
     networks: [internal]
 
+  # Build-only. The API host starts one throwaway set of these containers per site (app/modules/patrol/sandbox.py);
+  # nothing long-running here ever opens a suspicious page. Build: docker compose --profile p1-capture build capture-worker
   capture-worker:
-    image: mcr.microsoft.com/playwright/python:v1.49.0-noble
+    image: tnciip-capture:1
+    build: ./services/capture-worker
     profiles: ["p1-capture"]
-    user: "1000:1000"
-    read_only: true
-    tmpfs: ["/tmp"]
-    security_opt: ["no-new-privileges:true"]
-    networks: [egress]
+    network_mode: none
+    command: ["-c", "print('tnciip-capture image ready')"]
 
 volumes:
   pgdata:
@@ -52,4 +52,3 @@ volumes:
 networks:
   internal:
     internal: true
-  egress: {}
