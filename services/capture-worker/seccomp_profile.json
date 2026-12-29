@@ -51,8 +51,9 @@
 	],
 	"syscalls": [
 		{
-			"comment": "Allow create user namespaces",
+			"comment": "Allow create user namespaces, and chroot inside them (Chromium's own sandbox). The kernel still requires CAP_SYS_CHROOT, which the container lacks outside such a namespace.",
 			"names": [
+				"chroot",
 				"clone",
 				"setns",
 				"unshare"

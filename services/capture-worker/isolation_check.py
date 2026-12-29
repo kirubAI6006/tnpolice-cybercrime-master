@@ -31,8 +31,11 @@ def write(p):
     try: open(p, "w").close(); return True
     except OSError: return False
 caps = next(l.split()[1] for l in open("/proc/self/status") if l.startswith("CapEff"))
+def chroot():
+    try: os.chroot("/tmp"); return True
+    except OSError: return False
 print(os.getuid() != 0, not write("/worker/x"), write("/tmp/x"), int(caps, 16) == 0,
-      not reach("1.1.1.1", 443), not reach("169.254.169.254", 80))
+      not reach("1.1.1.1", 443), not reach("169.254.169.254", 80), not chroot())
 """
 
 
@@ -52,7 +55,8 @@ def main() -> int:
         subprocess.run([rt, "network", "rm", net], capture_output=True)
     got = r.stdout.split()
     names = ["runs as non-root", "image is read-only", "scratch space works", "has no capabilities",
-             "cannot reach the internet directly", "cannot reach the metadata address"]
+             "cannot reach the internet directly", "cannot reach the metadata address",
+             "cannot chroot by itself"]
     check("probe ran", len(got) == len(names), r.stderr[-500:])
     for name, val in zip(names, got):
         check(f"browser container {name}", val == "True")
